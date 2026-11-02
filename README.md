@@ -45,3 +45,23 @@ const TUBE6_PH = 4.1; // qo'llanma qiymati. Hisob bo'yicha ≈4.46 — o'qituvch
 Jamoa nomlari, ballar va joriy bo'lim brauzerda (`localStorage`) saqlanadi.
 
 > Animatsiyalar — jarayonning soddalashtirilgan ta'limiy modeli, haqiqiy o'lchov natijasi emas.
+
+---
+
+# Cu₂O Virtual Laboratoriya
+
+Laboratoriya ishi: **Mis (I) oksid (Cu₂O) zarrachalarini glyukoza yordamida qaytarib sintez qilish** (“yashil kimyo”). Talabalar uchun interaktiv simulyator: realistik laboratoriya stoli.
+
+**Onlayn:** https://hayitali21.github.io/kolloid-detektiv/cu2o/ · Fayl: [`cu2o/index.html`](cu2o/index.html) (internet kerak emas)
+
+| № | Bosqich | Talaba nima qiladi |
+|---|---|---|
+| 1 | Eritmalar | Tarozida tortadi (qayiqcha + TARA), 50 ml suvda eritadi: 1.25 g CuSO₄·5H₂O, 0.90 g glyukoza, 2.00 g NaOH |
+| 2 | Reaksiya | CuSO₄ ni quyadi, magnit aralashtirgichni yoqadi, byuretkadan NaOH tomizadi (≥ 12.5 ml), glyukoza qoʻshadi |
+| 3 | Kuzatish | 60–70 °C da qizdiradi, rangni jurnalga yozadi, datalogger (T va A₄₉₀) orqali kinetikani kuzatadi |
+| 4 | Ajratish | Sovutadi, rotorga muvozanatli joylaydi, sentrifugalaydi, suv/etanol bilan yuvadi, quritadi, tortadi |
+| 5 | Natija | 100 ballik baho, unum va tozalik, kinetika grafigi, nazorat savollari, PDF hisobot |
+
+Xato rejimlari (oʻquv maqsadida): NaOH kam boʻlsa qaytarilish toʻliq bormaydi; glyukozasiz qizdirilsa qora CuO hosil boʻladi; 85 °C dan yuqori haroratda ogohlantirish beriladi; muvozanatsiz rotor titraydi; havoda quritilganda mahsulot qisman oksidlanadi; yuvilmagan choʻkma massani oshirib koʻrsatadi.
+
+> Simulyatsiya — jarayonning soddalashtirilgan taʼlimiy modeli, haqiqiy oʻlchov natijasi emas.

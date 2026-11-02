@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cu₂O Virtual Laboratoriya</title>
+<style>
+:root{
+  --top:#263238; --top2:#37474f; --accent:#ff7043; --accent2:#f4511e;
+  --paper:#fffdf7; --ink:#263238; --muted:#607d8b; --line:#e3e0d6;
+  --ok:#43a047; --warn:#f9a825; --err:#e53935;
+  --wall1:#d5dde1; --wall2:#b0bec5; --bench1:#795548; --bench2:#5d4037;
+  --mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--top);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:none;border-radius:8px;padding:9px 14px;background:#eceff1;color:var(--ink);transition:background .15s,transform .05s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{background:#dfe4e7}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--accent);color:#fff;font-weight:600}
+button.pri:hover{background:var(--accent2)}
+button.dark{background:var(--top);color:#fff}
+button.dark:hover{background:#1c262b}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button.hold{background:#e3f2fd;color:#0d47a1;font-weight:600}
+button.hold.on{background:#1565c0;color:#fff}
+
+/* header */
+header{display:flex;align-items:center;gap:18px;padding:0 20px;height:58px;background:var(--top);color:#eceff1}
+header .brand{font-weight:700;font-size:17px;white-space:nowrap}
+header .who{opacity:.65;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tabs button{background:var(--top2);color:#cfd8dc;font-size:13px;padding:7px 12px}
+.tabs button.on{background:var(--accent);color:#fff}
+.tabs button.done{color:#a5d6a7}
+.clock{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:14px;background:#1c262b;padding:6px 10px;border-radius:8px}
+.clock button{padding:3px 7px;font-size:12px;background:var(--top2);color:#cfd8dc;border-radius:5px}
+.clock button.on{background:var(--accent);color:#fff}
+
+/* main */
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0;min-width:0}
+#stageWrap{position:relative;min-height:0;background:var(--wall2);overflow:hidden}
+#scene{width:100%;height:100%;display:block}
+#scene .clk{cursor:pointer}
+#scene .clk:hover{filter:brightness(1.08) drop-shadow(0 0 6px rgba(255,112,67,.8))}
+#scene .glow{filter:drop-shadow(0 0 7px #ff7043) drop-shadow(0 0 2px #ff7043)}
+aside{background:var(--paper);overflow-y:auto;padding:18px 18px 24px;border-left:1px solid #cfd8dc}
+aside h2{font-size:18px;margin-bottom:4px}
+aside .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.tasks{list-style:none;margin:0 0 14px;padding:0;font-size:14px}
+.tasks li{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);color:var(--muted)}
+.tasks li .b{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid #b0bec5;margin-top:1px;display:grid;place-items:center;font-size:11px;color:#fff}
+.tasks li.done{color:#90a4ae;text-decoration:line-through}
+.tasks li.done .b{background:var(--ok);border-color:var(--ok)}
+.tasks li.cur{color:var(--ink);font-weight:600}
+.tasks li.cur .b{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,112,67,.2)}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.box h4{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.row button{flex:1 1 auto}
+.big{font-family:var(--mono);font-size:22px;font-weight:600}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.kv b{font-family:var(--mono)}
+.hint{background:#fff3e0;border-left:4px solid var(--accent);padding:9px 11px;font-size:13px;color:#5d4037;border-radius:4px;margin-bottom:12px;line-height:1.45}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+.reag{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.reag button{padding:8px 4px;font-size:12px;line-height:1.3;background:#fff;border:2px solid var(--line)}
+.reag button.on{border-color:var(--accent);background:#fff3ee}
+.reag button .st{display:block;font-size:11px;color:var(--muted)}
+.reag button.ok .st{color:var(--ok);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sw button{display:flex;align-items:center;gap:6px;font-size:12px;padding:7px 6px;background:#fff;border:2px solid var(--line)}
+.sw button.on{border-color:var(--accent)}
+.sw i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);flex:none}
+table.j{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+table.j th,table.j td{text-align:left;padding:4px;border-bottom:1px solid var(--line)}
+table.j th{color:var(--muted);font-weight:600}
+.next{width:100%;margin-top:6px;padding:12px}
+.toggle{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+
+/* footer inventory */
+footer{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#1c262b;color:#eceff1;overflow-x:auto}
+footer b{font-size:12px;letter-spacing:1px;opacity:.7;margin-right:4px}
+footer button{background:var(--top2);color:#eceff1;font-size:13px;white-space:nowrap;padding:8px 12px}
+footer button.on{background:#2e7d32}
+footer .sp{flex:1}
+
+/* toasts & modal */
+#toasts{position:fixed;left:16px;top:70px;display:flex;flex-direction:column;gap:8px;z-index:50;pointer-events:none;width:min(440px,calc(100vw - 32px))}
+.toast{background:var(--top);color:#fff;padding:11px 16px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);border-left:5px solid #90a4ae;animation:tin .25s ease-out;line-height:1.4}
+.toast.ok{border-color:var(--ok)}.toast.warn{border-color:var(--warn)}.toast.err{border-color:var(--err)}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#modal{position:fixed;inset:0;background:rgba(20,28,32,.7);display:none;place-items:center;z-index:40;padding:16px}
+#modal.on{display:grid}
+#modal .card{background:var(--paper);border-radius:14px;max-width:760px;width:100%;max-height:92vh;overflow-y:auto;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#modal h1{font-size:24px;margin-bottom:6px}
+#modal h3{font-size:16px;margin:16px 0 6px}
+#modal p,#modal li{font-size:14px;line-height:1.55}
+#modal ul{padding-left:20px}
+#modal input[type=text]{font:inherit;padding:10px 12px;border:1px solid #cfd8dc;border-radius:8px;width:100%}
+.eq{font-family:var(--mono);background:#f4f1e8;padding:8px 10px;border-radius:6px;font-size:13px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+
+/* report */
+.rep h2{font-size:20px;margin:4px 0 10px}
+.score{display:flex;align-items:center;gap:14px;background:var(--top);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.score .n{font-size:40px;font-weight:700;font-family:var(--mono)}
+.crit{font-size:13px}
+.crit div{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.crit .p{font-family:var(--mono);font-weight:600;min-width:44px;text-align:right}
+.crit .t{flex:1}
+.crit .t small{display:block;color:var(--muted)}
+.q{margin-bottom:12px;font-size:13px}
+.q p{font-weight:600;margin-bottom:6px}
+.q button{display:block;width:100%;text-align:left;margin-bottom:4px;background:#fff;border:1px solid var(--line);font-size:13px}
+.q button.right{background:#e8f5e9;border-color:var(--ok)}
+.q button.wrong{background:#ffebee;border-color:var(--err)}
+
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,-1px)}}
+.shake{animation:shake .12s linear infinite}
+
+@media (max-width:900px){
+  body{overflow:auto;height:auto;grid-template-rows:auto auto auto}
+  header{flex-wrap:wrap;height:auto;padding:10px 16px;gap:8px}
+  .tabs{margin-left:0;width:100%;overflow-x:auto}
+  main{grid-template-columns:minmax(0,1fr)}
+  .tabs button{flex:none}
+  #toasts{top:auto;bottom:70px}
+  #stageWrap{height:62vw;min-height:260px}
+  aside{border-left:none;border-top:1px solid #cfd8dc}
+}
+@media print{
+  header,footer,#stageWrap,#toasts,.noprint{display:none!important}
+  body{display:block;height:auto;overflow:visible;background:#fff}
+  main{display:block}
+  aside{border:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🧪 Cu₂O Virtual Laboratoriya</div>
+  <div class="who" id="who"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="clock" id="clock" style="display:none">
+    ⏱ <span id="clockT">00:00</span>
+    <span style="opacity:.5">|</span>
+    <button data-sp="1">1×</button><button data-sp="10">10×</button><button data-sp="30">30×</button><button data-sp="60">60×</button>
+  </div>
+</header>
+<main>
+  <div id="stageWrap"><svg id="scene" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <aside id="panel"></aside>
+</main>
+<footer>
+  <b>INVENTAR</b>
+  <button data-ppe="goggles">🥽 Koʻzoynak</button>
+  <button data-ppe="gloves">🧤 Qoʻlqop</button>
+  <button data-ppe="coat">🥼 Xalat</button>
+  <span class="sp"></span>
+  <button id="btnHint">💡 Maslahat</button>
+  <button id="btnTheory">📘 Nazariya</button>
+  <button id="btnFull">⛶ Toʻliq ekran</button>
+</footer>
+<div id="toasts"></div>
+<div id="modal"><div class="card" id="modalCard"></div></div>
+
+<script>
+"use strict";
+/* ================== MA'LUMOTLAR ================== */
+const REAG = {
+  cu:  {short:"CuSO₄·5H₂O", full:"Mis (II) sulfat pentagidrati", target:1.25, M:249.69, liq:"#3d9be0", op:.62, powder:"#2b7bd0", jar:"#4fc3f7"},
+  glu: {short:"Glyukoza", full:"D-Glyukoza (C₆H₁₂O₆)", target:0.90, M:180.16, liq:"#e3f0f8", op:.45, powder:"#f5f5ef", jar:"#ffffff"},
+  naoh:{short:"NaOH", full:"Natriy gidroksid", target:2.00, M:40.00, liq:"#e3f0f8", op:.45, powder:"#fbfbfb", jar:"#f1f8e9", danger:true}
+};
+const BOAT = 1.85;          // tortish qayiqchasi massasi, g
+const TAMB = 25;
+const M_CU2O = 143.09, M_CUO = 79.55;
+const RAMP = [[0,[107,184,232]],[.25,[95,174,132]],[.5,[214,194,58]],[.75,[229,138,42]],[1,[176,58,34]]];
+const COLORS = [
+  {k:"koʻk", c:"#6bb8e8"},{k:"yashil", c:"#5fae84"},{k:"sariq", c:"#d6c23a"},
+  {k:"toʻq sariq", c:"#e58a2a"},{k:"gʻisht-qizil", c:"#b03a22"},{k:"qora", c:"#2b2622"}
+];
+const STAGES = ["1. Eritmalar","2. Reaksiya","3. Kuzatish","4. Ajratish","Natija"];
+
+const S = {
+  stage:1, unlocked:1, student:{name:"",group:""},
+  ppe:{goggles:false,gloves:false,coat:false}, ppeViol:0,
+  sel:"cu", boatOn:false, tare:0, sample:0, holdWater:false,
+  prep:{cu:mkPrep(), glu:mkPrep(), naoh:mkPrep()},
+  rx:{V:0,nCu:0,nGlu:0,nOH:0,vNaOH:0,cuPoured:false,stirBar:false,gluAdded:false,x:0,c:0,T:TAMB,tStable:null,hist:[]},
+  bur:{V:0}, naohStock:0, drip:false, dripAcc:0, drops:[],
+  heat:{on:false,set:65,everWithGlu:false,offAt:null,onBeforeGlu:false},
+  stir:{rpm:0},
+  simT:0, speed:10, t0:null, logAcc:0, log:[], journal:[], jColor:null, events:[], flags:{},
+  m:{tActive:0,tInRange:0,reached:false,noStirNaOH:false,noStirHeat:false,overheat:false,maxT:TAMB},
+  cf:{poured:false,slots:[],rpm:3500,min:10,spun:false,sep:0,washW:0,washE:0,dry:null,mass:null,spin:0,busy:false,res:null},
+  oven:0, quiz:{}
+};
+function mkPrep(){return {m:null,V:0,step:0,over:false}} // step:0 tortilmagan,1 stakanda kukun,2 suv qoʻshilmoqda,3 eritilgan
+
+/* ================== YORDAMCHILAR ================== */
+const $ = s=>document.querySelector(s);
+const svg = $("#scene");
+const fmt = (v,d=2)=>Number(v).toFixed(d);
+const mmss = s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rgb(a){return `rgb(${a.map(v=>Math.round(v)).join(",")})`}
+function mix(a,b,t){return a.map((v,i)=>lerp(v,b[i],t))}
+function ramp(s){s=clamp(s,0,1);for(let i=1;i<RAMP.length;i++){if(s<=RAMP[i][0]){const[p0,c0]=RAMP[i-1],[p1,c1]=RAMP[i];return mix(c0,c1,(s-p0)/(p1-p0))}}return RAMP[RAMP.length-1][1]}
+function toast(msg,type="",ms=3200){const d=document.createElement("div");d.className="toast "+type;d.innerHTML=msg;const T=$("#toasts");T.appendChild(d);while(T.children.length>3)T.firstChild.remove();setTimeout(()=>d.remove(),ms)}
+function logEv(key,msg,type="warn"){if(S.flags[key])return;S.flags[key]=true;S.events.push({type,msg,t:S.simT});toast((type==="err"?"⛔ ":"⚠️ ")+msg,type,5200)}
+function el(id){return document.getElementById(id)}
+function attr(id,o){const e=el(id);if(!e)return;for(const k in o)e.setAttribute(k,o[k])}
+function ppeOK(){if(S.ppe.goggles&&S.ppe.gloves)return true;S.ppeViol++;toast("🥽🧤 Avval himoya vositalarini kiying: <b>koʻzoynak</b> va <b>qoʻlqop</b> (pastdagi inventar).","err");return false}
+
+/* ================== KIMYO / FIZIKA MODELI ================== */
+function rxState(){
+  const r=S.rx; if(r.nCu<=0) return {pF:0,free:1,r:0};
+  const pF=Math.min(1,r.nOH/(2*r.nCu));
+  return {pF, free:1-pF, r:Math.max(0,pF-r.x-r.c)};
+}
+function progress(){const st=rxState();return st.pF>0? S.rx.x/st.pF : 0}
+function liquidColor(){
+  const r=S.rx;
+  if(r.V<=0) return {c:"#dbefff",o:.3};
+  if(r.nCu<=0) return {c:"#e3f0f8",o:.4};
+  const st=rxState();
+  if(st.pF<0.02) return {c:"#3d9be0",o:.6};
+  let col=ramp(progress());
+  col=mix(col,[61,155,224],st.free*0.55);         // eritmada qolgan Cu²⁺
+  col=mix(col,[40,34,30],clamp(r.c*1.6,0,0.92));  // CuO (qora)
+  return {c:rgb(col),o:lerp(.62,.95,clamp(st.pF*1.5,0,1))};
+}
+function absorb(){const r=S.rx,st=rxState();return 0.04+0.28*st.r+1.15*r.x+0.95*r.c+0.03*st.free*(r.nCu>0?1:0)}
+function colorName(){
+  if(S.rx.c>0.35) return "qora";
+  const st=rxState(); if(st.pF<0.02) return "koʻk";
+  const s=progress();
+  return s<0.13?"koʻk":s<0.37?"yashil":s<0.62?"sariq":s<0.87?"toʻq sariq":"gʻisht-qizil";
+}
+function physics(dt){
+  const r=S.rx;
+  S.simT+=dt;
+  // harorat
+  const heating=S.heat.on && S.stage>=2 && S.stage<=3 && r.V>0;
+  const stirring=S.stir.rpm>0 && r.stirBar;
+  if(heating){const tau=stirring?90:150; r.T+= (Math.min(S.heat.set,100)-r.T)*dt/tau}
+  else r.T+= (TAMB-r.T)*dt/600;
+  r.T=Math.min(r.T,100);
+  if(r.V<=0) r.T=TAMB;
+  S.m.maxT=Math.max(S.m.maxT,r.T);
+  if(r.T>=85 && r.nCu>0){S.m.overheat=true; logEv("hot","Harorat 85 °C dan oshdi! Eritma qaynab sachrashi va CuO hosil boʻlishi mumkin. 60–70 °C ni ushlang.")}
+  if(r.nCu>0){
+    const st=rxState(), TK=r.T+273.15;
+    const arr=Ea=>Math.exp(-Ea/8.314*(1/TK-1/338.15));
+    const exc=Math.max(0,r.nOH-2*r.nCu);
+    const fOH=0.03+0.97*Math.min(1,exc/(r.nCu/2));
+    const fG=r.gluAdded?Math.min(1,r.nGlu/(r.nCu/2)):0;
+    const sF=stirring?1:0.6;
+    const lim=Math.min(st.pF*Math.min(fOH,fG), st.pF-r.c);
+    const rem=Math.max(0,lim-r.x);
+    const k=0.0095*arr(60000)*sF;
+    r.x+=Math.min(rem, k*(r.x+0.04)*rem*dt);
+    const rr=Math.max(0,st.pF-r.x-r.c);
+    const kc=0.006*arr(90000)*(r.gluAdded?0.01:1)*(stirring?1:3)*(r.T>90?3:1);
+    r.c+=Math.min(rr,kc*rr*dt);
+    if(!r.gluAdded && r.c>0.08) logEv("cuo","Stakan qorayapti! Glyukozasiz qizdirilgan Cu(OH)₂ parchalanib <b>qora CuO</b> hosil qilmoqda: Cu(OH)₂ → CuO + H₂O","err");
+    // metrikalar
+    if(heating && r.gluAdded){
+      S.heat.everWithGlu=true;
+      if(r.T>=55) S.m.reached=true;
+      if(S.m.reached && r.x<0.95*Math.max(0.05,lim||st.pF)){S.m.tActive+=dt; if(r.T>=58&&r.T<=72)S.m.tInRange+=dt}
+      if(!stirring) S.m.noStirHeat=true;
+    }
+    // barqarorlashish
+    r.hist.push([S.simT,progress()]); while(r.hist.length&&S.simT-r.hist[0][0]>60) r.hist.shift();
+    if(heating && r.gluAdded && r.tStable===null && r.x>0.03 && r.T>50 && S.simT-r.hist[0][0]>=55){
+      const ds=progress()-r.hist[0][1]; if(ds<0.004) r.tStable=S.simT;
+    }
+  }
+  // datalogger
+  if(S.t0!==null){S.logAcc+=dt; if(S.logAcc>=10){S.logAcc=0; if(S.log.length<3000)S.log.push({t:S.simT-S.t0,T:r.T,A:absorb()+ (Math.random()-.5)*0.012})}}
+}
+
+/* ================== SAHNA (SVG) ================== */
+const DEFS=`<defs>
+<linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dde4e8"/><stop offset="1" stop-color="#b0bec5"/></linearGradient>
+<linearGradient id="gBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d6e63"/><stop offset=".06" stop-color="#795548"/><stop offset="1" stop-color="#4e342e"/></linearGradient>
+<linearGradient id="gGlass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity=".15"/><stop offset=".8" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+<linearGradient id="gMetal" x1="0" x2="1"><stop offset="0" stop-color="#90a4ae"/><stop offset=".5" stop-color="#eceff1"/><stop offset="1" stop-color="#78909c"/></linearGradient>
+<radialGradient id="gHot" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ff7043"/><stop offset="1" stop-color="#b71c1c"/></radialGradient>
+<filter id="fShadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity=".25"/></filter>
+</defs>`;
+function room(){return `<rect x="-3000" y="-3000" width="7000" height="3440" fill="url(#gWall)"/>
+<g stroke="#c3ccd1" stroke-width="1" opacity=".6">${Array.from({length:12},(_,i)=>`<line x1="-3000" y1="${i*40}" x2="4000" y2="${i*40}"/>`).join("")}</g>
+<rect x="-3000" y="440" width="7000" height="3000" fill="url(#gBench)"/>
+<rect x="-3000" y="440" width="7000" height="6" fill="#a1887f"/>`}
+
+function beaker(id,x,y,w,h,{cap=100,marks=true,label="",act=""}={}){
+  const p=`M${x} ${y} L${x} ${y+h-8} Q${x} ${y+h} ${x+8} ${y+h} L${x+w-8} ${y+h} Q${x+w} ${y+h} ${x+w} ${y+h-8} L${x+w} ${y}`;
+  let mk=""; if(marks){for(let i=1;i<=4;i++){const yy=y+h-(h*0.88)*i/5;mk+=`<line x1="${x+4}" y1="${yy}" x2="${x+16}" y2="${yy}" stroke="#78909c" stroke-width="1.2"/>`+(i%2===0?`<text x="${x+19}" y="${yy+4}" font-size="9" fill="#607d8b">${cap*i/5}</text>`:"")}}
+  return `<g id="${id}" ${act?`class="clk" data-act="${act}"`:""}>
+  <clipPath id="${id}-cp"><path d="M${x+2} ${y} L${x+2} ${y+h-8} Q${x+2} ${y+h-2} ${x+8} ${y+h-2} L${x+w-8} ${y+h-2} Q${x+w-2} ${y+h-2} ${x+w-2} ${y+h-8} L${x+w-2} ${y} Z"/></clipPath>
+  <path d="${p} Z" fill="rgba(235,245,250,.25)"/>
+  <g clip-path="url(#${id}-cp)"><rect id="${id}-liq" x="${x}" y="${y+h}" width="${w}" height="0" fill="#dbefff" opacity=".4"/>
+   <rect id="${id}-surf" x="${x}" y="${y+h}" width="${w}" height="3" fill="#fff" opacity="0"/>
+   <g id="${id}-ppt"></g>
+   <ellipse id="${id}-pow" cx="${x+w/2}" cy="${y+h-3}" rx="0" ry="0" fill="#fff"/></g>
+  <path d="${p}" fill="url(#gGlass)" stroke="#78909c" stroke-width="2.5"/>
+  <path d="M${x-4} ${y} L${x+w+4} ${y}" stroke="#78909c" stroke-width="3" stroke-linecap="round"/>
+  ${mk}
+  ${label?`<text x="${x+w/2}" y="${y+h+22}" text-anchor="middle" font-size="12" font-weight="600" fill="#f3e5d0">${label}</text>`:""}
+  </g>`;
+}
+function setBeaker(id,{V=0,cap=100,col="#dbefff",op=.4,h,y,x,w,powder=0,powCol="#fff",ppt=0,pptCol="#fff"}){
+  const liq=el(id+"-liq"); if(!liq)return;
+  const lh=h*0.88*clamp(V/cap,0,1.12);
+  liq.setAttribute("y",y+h-lh);liq.setAttribute("height",lh);liq.setAttribute("fill",col);liq.setAttribute("opacity",op);
+  attr(id+"-surf",{y:y+h-lh-1.5,opacity:V>0?.35:0});
+  attr(id+"-pow",{rx:powder>0?Math.min(w*0.32,8+powder*14):0,ry:powder>0?Math.min(9,3+powder*4):0,fill:powCol});
+  const g=el(id+"-ppt");
+  if(g&&(g._t=(g._t||0)+1)%8!==1)return;
+  if(g){ if(ppt>0.02&&lh>6){let s="";const n=Math.round(10+ppt*30);for(let i=0;i<n;i++){const px=x+6+Math.random()*(w-12),py=y+h-4-Math.random()*(lh-6);s+=`<circle cx="${px}" cy="${py}" r="${1+Math.random()*1.6}" fill="${pptCol}" opacity=".55"/>`}g.innerHTML=s}else g.innerHTML=""}
+}
+function jar(id,x,y,key,act){
+  const R=REAG[key];let cont="";
+  if(key==="cu"){for(let i=0;i<14;i++){const cx=x+12+(i%7)*9,cy=y+70-Math.floor(i/7)*10;cont+=`<polygon points="${cx},${cy-5} ${cx+5},${cy} ${cx},${cy+5} ${cx-5},${cy}" fill="#1e88e5" stroke="#90caf9" stroke-width=".8"/>`}}
+  else if(key==="glu"){cont=`<path d="M${x+6} ${y+80} Q${x+40} ${y+50} ${x+74} ${y+80} Z" fill="#fafafa"/>`}
+  else {for(let i=0;i<16;i++){cont+=`<circle cx="${x+12+(i%8)*8}" cy="${y+76-Math.floor(i/8)*8}" r="3.5" fill="#fff" stroke="#cfd8dc"/>`}}
+  return `<g id="${id}" class="clk" data-act="${act}" filter="url(#fShadow)">
+   <rect x="${x+14}" y="${y-14}" width="52" height="16" rx="3" fill="${key==="naoh"?"#c62828":"#455a64"}"/>
+   <rect x="${x}" y="${y}" width="80" height="90" rx="8" fill="rgba(255,255,255,.55)" stroke="#90a4ae" stroke-width="2"/>
+   ${cont}
+   <rect x="${x+8}" y="${y+14}" width="64" height="30" rx="3" fill="#fff" stroke="#cfd8dc"/>
+   <text x="${x+40}" y="${y+28}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#263238">${R.short}</text>
+   <text x="${x+40}" y="${y+39}" text-anchor="middle" font-size="7.5" fill="#607d8b">${key==="naoh"?"⚠ OʻYUVCHI":key==="cu"?"M = 249.69":"M = 180.16"}</text>
+  </g>`;
+}
+function washBottle(x,label,col="#e3f2fd"){return `<g filter="url(#fShadow)"><path d="M${x+6} ${440} L${x+6} ${385} Q${x+6} ${372} ${x+20} ${370} L${x+28} ${370} Q${x+42} ${372} ${x+42} ${385} L${x+42} 440 Z" fill="${col}" stroke="#90a4ae" stroke-width="2"/><rect x="${x+16}" y="358" width="16" height="13" fill="#eceff1" stroke="#90a4ae"/><path d="M${x+24} 358 L${x+24} 344 L${x+46} 330" stroke="#90a4ae" stroke-width="3" fill="none"/><text x="${x+24}" y="415" text-anchor="middle" font-size="9" font-weight="700" fill="#263238">${label}</text></g>`}
+
+function scene1(){
+  return DEFS+room()+`
+  <rect x="40" y="200" width="390" height="12" rx="2" fill="#8d6e63"/><rect x="60" y="212" width="8" height="26" fill="#6d4c41"/><rect x="400" y="212" width="8" height="26" fill="#6d4c41"/>
+  ${jar("jar-cu",60,110,"cu","jar:cu")}${jar("jar-glu",190,110,"glu","jar:glu")}${jar("jar-naoh",320,110,"naoh","jar:naoh")}
+  <text x="235" y="236" text-anchor="middle" font-size="12" fill="#455a64">Reaktivlar javoni — tortish uchun bosing</text>
+  ${washBottle(60,"H₂O")}
+  <g transform="translate(140 430) rotate(-4)"><rect x="0" y="0" width="120" height="5" rx="2" fill="url(#gMetal)"/><ellipse cx="124" cy="2.5" rx="12" ry="5" fill="url(#gMetal)"/></g>
+  <text x="200" y="465" font-size="11" fill="#d7ccc8" text-anchor="middle">shpatel</text>
+  <!-- tarozi -->
+  <g id="balance" filter="url(#fShadow)">
+   <rect x="440" y="375" width="250" height="65" rx="8" fill="#eceff1" stroke="#b0bec5" stroke-width="2"/>
+   <rect x="455" y="230" width="220" height="145" rx="4" fill="rgba(225,240,248,.35)" stroke="#90a4ae" stroke-width="2"/>
+   <line x1="565" y1="232" x2="565" y2="373" stroke="#90a4ae" stroke-width="1" opacity=".5"/>
+   <rect x="460" y="234" width="20" height="137" fill="#fff" opacity=".2"/>
+   <rect x="560" y="358" width="10" height="16" fill="#90a4ae"/><ellipse cx="565" cy="358" rx="52" ry="7" fill="url(#gMetal)" stroke="#78909c"/>
+   <g id="boat" opacity="0"><path d="M525 352 L605 352 L595 342 L535 342 Z" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/></g>
+   <ellipse id="heap" cx="565" cy="342" rx="0" ry="0" fill="#fff"/>
+   <rect x="462" y="388" width="130" height="38" rx="5" fill="#102027"/>
+   <text id="bal-disp" x="584" y="414" text-anchor="end" font-size="20" font-family="ui-monospace,monospace" fill="#69f0ae">0.00 g</text>
+   <g class="clk" data-act="tare"><rect x="606" y="390" width="70" height="34" rx="6" fill="#37474f"/><text x="641" y="412" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">TARA</text></g>
+  </g>
+  <text x="565" y="465" text-anchor="middle" font-size="12" font-weight="600" fill="#f3e5d0">Analitik tarozi</text>
+  ${beaker("bk-cu",730,345,72,95,{label:"CuSO₄",act:"bk:cu"})}
+  ${beaker("bk-glu",815,345,72,95,{label:"Glyukoza",act:"bk:glu"})}
+  ${beaker("bk-naoh",900,345,72,95,{label:"NaOH",act:"bk:naoh"})}
+  <g id="stream"></g>`;
+}
+function plateAndStand(){
+  let mk="";for(let v=0;v<=25;v+=5){const yy=20+v/25*120;mk+=`<line x1="550" y1="${yy}" x2="558" y2="${yy}" stroke="#455a64"/><text x="546" y="${yy+3}" text-anchor="end" font-size="8" fill="#455a64">${v}</text>`}
+  return `
+  <rect x="250" y="428" width="150" height="12" rx="3" fill="#455a64"/><rect x="318" y="10" width="7" height="420" fill="url(#gMetal)"/>
+  <rect x="322" y="66" width="232" height="6" fill="#607d8b"/><rect x="546" y="58" width="26" height="22" rx="4" fill="none" stroke="#37474f" stroke-width="4"/>
+  <!-- byuretka -->
+  <g id="burette">
+   <rect x="550" y="8" width="18" height="142" rx="2" fill="rgba(235,245,250,.45)" stroke="#78909c" stroke-width="2"/>
+   <rect id="bur-liq" x="552" y="140" width="14" height="0" fill="#b3d9f2" opacity=".85"/>
+   ${mk}
+   <g class="clk" data-hold="tap"><rect x="540" y="150" width="38" height="12" rx="3" fill="#455a64"/><rect id="tap-h" x="528" y="152" width="62" height="7" rx="3" fill="#90a4ae"/></g>
+   <path d="M553 162 L557 182 L561 182 L565 162 Z" fill="rgba(235,245,250,.7)" stroke="#78909c" stroke-width="1.5"/>
+   <text x="578" y="28" font-size="11" font-weight="600" fill="#37474f">Byuretka</text><text x="578" y="42" font-size="10" fill="#607d8b">NaOH 1 M · 25 ml</text>
+   <text x="440" y="160" font-size="10" fill="#bf360c">kran (bosib turing) ▶</text>
+  </g>
+  <!-- plitka -->
+  <g filter="url(#fShadow)">
+   <rect x="430" y="368" width="270" height="72" rx="12" fill="#eceff1" stroke="#90a4ae" stroke-width="2.5"/>
+   <rect id="plate-top" x="450" y="356" width="230" height="14" rx="4" fill="#455a64"/>
+   <g id="knob-h" class="clk" data-act="heatToggle"><circle cx="475" cy="404" r="19" fill="#37474f"/><line id="knob-h-l" x1="475" y1="404" x2="475" y2="389" stroke="#ff7043" stroke-width="4" stroke-linecap="round"/></g>
+   <g id="knob-s"><circle cx="655" cy="404" r="19" fill="#37474f"/><line id="knob-s-l" x1="655" y1="404" x2="655" y2="389" stroke="#4fc3f7" stroke-width="4" stroke-linecap="round"/></g>
+   <rect x="520" y="386" width="90" height="36" rx="4" fill="#102027"/>
+   <text id="plate-disp" x="565" y="410" text-anchor="middle" font-size="16" font-family="ui-monospace,monospace" fill="#ff7043">OFF</text>
+   <circle id="led-h" cx="502" cy="424" r="4" fill="#5d4037"/><circle id="led-s" cx="628" cy="424" r="4" fill="#37474f"/>
+   <text x="475" y="436" text-anchor="middle" font-size="8" fill="#455a64">ISITISH</text><text x="655" y="436" text-anchor="middle" font-size="8" fill="#455a64">AYLANISH</text>
+  </g>
+  ${beaker("rb",495,188,140,168,{cap:250,label:""})}
+  <g id="stirbar"><ellipse id="sb-e" cx="565" cy="349" rx="0" ry="3.5" fill="#fafafa" stroke="#90a4ae"/></g>
+  <g id="drops"></g><g id="bubbles"></g><g id="steam"></g>
+  <!-- termometr -->
+  <g transform="rotate(8 612 230)"><rect x="606" y="100" width="12" height="240" rx="6" fill="rgba(255,255,255,.9)" stroke="#78909c" stroke-width="1.5"/><rect id="th-m" x="609" y="300" width="6" height="40" fill="#e53935"/><circle cx="612" cy="342" r="8" fill="#e53935"/></g>
+  <g><rect x="630" y="112" width="74" height="26" rx="6" fill="#263238"/><text id="th-t" x="667" y="130" text-anchor="middle" font-size="14" font-family="ui-monospace,monospace" fill="#ffab91">25.0°C</text></g>`;
+}
+function logger(){
+  return `<g filter="url(#fShadow)"><rect x="725" y="215" width="250" height="215" rx="12" fill="#37474f"/>
+  <rect x="738" y="228" width="224" height="150" rx="4" fill="#0f1a1f"/>
+  <g stroke="#1f3038">${[0,1,2,3].map(i=>`<line x1="760" y1="${240+i*40}" x2="955" y2="${240+i*40}"/>`).join("")}</g>
+  <text x="744" y="243" font-size="8" fill="#ef5350">100°</text><text x="744" y="364" font-size="8" fill="#ef5350">0°</text>
+  <polyline id="dl-T" fill="none" stroke="#ef5350" stroke-width="1.8" points=""/>
+  <polyline id="dl-A" fill="none" stroke="#ffb74d" stroke-width="2" points=""/>
+  <text id="dl-t" x="955" y="372" text-anchor="end" font-size="8" fill="#90a4ae">0 daq</text>
+  <text x="745" y="396" font-size="10" fill="#cfd8dc" font-weight="700">DATALOGGER</text>
+  <text x="745" y="412" font-size="9" fill="#ef9a9a">━ T, °C</text><text x="800" y="412" font-size="9" fill="#ffcc80">━ A (490 nm)</text>
+  <text id="dl-v" x="962" y="412" text-anchor="end" font-size="10" font-family="ui-monospace,monospace" fill="#fff"></text>
+  </g>
+  <path d="M740 300 C690 290 690 210 516 210" stroke="#263238" stroke-width="3" fill="none"/>
+  <rect id="probe" x="508" y="200" width="9" height="138" rx="3" fill="#546e7a"/>`;
+}
+function scene23(){
+  const sb=(id,x,key,lab)=>beaker(id,x,350,66,90,{label:lab,act:"sb:"+key});
+  return DEFS+room()+`
+  ${sb("sb-cu",30,"cu","CuSO₄ 0.1 M")}${sb("sb-glu",110,"glu","Glyukoza")}${sb("sb-naoh",190,"naoh","NaOH 1 M")}
+  <g id="sbar-bench" class="clk" data-act="stirbar"><rect x="380" y="428" width="34" height="9" rx="4.5" fill="#fafafa" stroke="#90a4ae"/><text x="397" y="460" text-anchor="middle" font-size="10" fill="#d7ccc8">magnit tayoqcha</text></g>
+  ${plateAndStand()}${logger()}`;
+}
+function scene4(){
+  let slots="";for(let i=0;i<8;i++){const a=i*Math.PI/4,cx=490+Math.cos(a)*52,cy=232+Math.sin(a)*52;slots+=`<g class="clk" data-act="slot:${i}"><circle cx="${cx}" cy="${cy}" r="12" fill="#263238" stroke="#90a4ae" stroke-width="2"/><circle id="slot-${i}" cx="${cx}" cy="${cy}" r="8" fill="transparent"/><text x="${490+Math.cos(a)*76}" y="${232+Math.sin(a)*76+4}" text-anchor="middle" font-size="9" fill="#cfd8dc">${i+1}</text></g>`}
+  let tubes="";for(let i=0;i<4;i++){tubes+=`<g id="tube${i}" opacity="0"><rect x="${248+i*20}" y="355" width="12" height="62" rx="5" fill="rgba(235,245,250,.6)" stroke="#78909c"/><rect x="${249.5+i*20}" y="378" width="9" height="36" rx="4" fill="#d8641f"/></g>`}
+  return DEFS+room()+`
+  ${beaker("rb",50,272,140,168,{cap:250,label:"Reaksion aralashma"})}
+  <g><rect x="80" y="236" width="80" height="24" rx="6" fill="#263238"/><text id="rb-T" x="120" y="253" text-anchor="middle" font-size="13" font-family="ui-monospace,monospace" fill="#ffab91">25°C</text></g>
+  <rect x="240" y="410" width="94" height="30" rx="3" fill="#90a4ae"/><rect x="240" y="370" width="94" height="6" fill="#90a4ae"/>
+  ${tubes}
+  <text x="287" y="460" text-anchor="middle" font-size="12" font-weight="600" fill="#f3e5d0">Probirkalar</text>
+  <!-- sentrifuga -->
+  <g id="cf" filter="url(#fShadow)">
+   <rect x="380" y="300" width="220" height="140" rx="18" fill="#eceff1" stroke="#90a4ae" stroke-width="2.5"/>
+   <ellipse cx="490" cy="232" rx="104" ry="104" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2.5"/>
+   <circle cx="490" cy="232" r="92" fill="#37474f"/>
+   <g id="rotor"><circle cx="490" cy="232" r="70" fill="#546e7a"/>${slots}<circle cx="490" cy="232" r="10" fill="#90a4ae"/></g>
+   <rect x="425" y="350" width="130" height="34" rx="5" fill="#102027"/><text id="cf-disp" x="490" y="373" text-anchor="middle" font-size="15" font-family="ui-monospace,monospace" fill="#69f0ae">0 rpm</text>
+   <text x="490" y="420" text-anchor="middle" font-size="10" fill="#455a64">SENTRIFUGA · rotor ustidan koʻrinish</text>
+  </g>
+  ${washBottle(625,"H₂O")}${washBottle(680,"EtOH","#fff8e1")}
+  <!-- quritish shkafi -->
+  <g filter="url(#fShadow)">
+   <rect x="770" y="230" width="210" height="210" rx="8" fill="#cfd8dc" stroke="#78909c" stroke-width="2.5"/>
+   <rect id="oven-win" x="788" y="250" width="174" height="120" rx="4" fill="#263238"/>
+   <rect x="800" y="335" width="150" height="5" fill="#90a4ae"/>
+   <ellipse id="dish" cx="875" cy="330" rx="40" ry="6" fill="#eceff1" opacity="0"/><ellipse id="dish-p" cx="875" cy="328" rx="26" ry="3.5" fill="#b03a22" opacity="0"/>
+   <rect x="800" y="385" width="80" height="26" rx="4" fill="#102027"/><text id="oven-disp" x="840" y="403" text-anchor="middle" font-size="13" font-family="ui-monospace,monospace" fill="#ffab91">OFF</text>
+   <text x="930" y="403" text-anchor="middle" font-size="10" fill="#37474f">Quritish shkafi</text>
+  </g>
+  <g id="vial" opacity="0"><rect x="738" y="392" width="24" height="46" rx="4" fill="rgba(255,255,255,.6)" stroke="#78909c"/><rect x="736" y="384" width="28" height="10" rx="2" fill="#455a64"/><rect id="vial-p" x="740" y="420" width="20" height="16" rx="3" fill="#b03a22"/><text x="750" y="460" text-anchor="middle" font-size="11" font-weight="600" fill="#f3e5d0">Cu₂O</text></g>`;
+}
+function scene5(){
+  return DEFS+room()+`<g id="vial2" filter="url(#fShadow)"><rect x="440" y="250" width="120" height="190" rx="14" fill="rgba(255,255,255,.55)" stroke="#78909c" stroke-width="3"/><rect x="430" y="222" width="140" height="34" rx="6" fill="#455a64"/><rect id="vial2-p" x="448" y="340" width="104" height="94" rx="10" fill="#b03a22"/><rect x="458" y="280" width="84" height="40" rx="4" fill="#fff"/><text x="500" y="300" text-anchor="middle" font-size="15" font-weight="700" fill="#263238">Cu₂O</text><text id="vial2-m" x="500" y="314" text-anchor="middle" font-size="10" fill="#607d8b"></text></g>
+  <text x="500" y="490" text-anchor="middle" font-size="16" font-weight="600" fill="#f3e5d0">Sintezlangan mahsulot</text>`;
+}
+
+/* ================== SAHNANI YANGILASH ================== */
+let phase=0;
+function updateScene(dtReal){
+  phase+=dtReal;
+  const st=S.stage;
+  if(st===1){
+    const R=REAG[S.sel];
+    const gross=(S.boatOn?BOAT:0)+S.sample;
+    let read=gross-S.tare;
+    el("bal-disp").textContent=(Math.abs(read)<0.005?"0.00":fmt(read))+" g";
+    attr("boat",{opacity:S.boatOn?1:0});
+    attr("heap",{rx:S.sample>0?Math.min(30,6+S.sample*12):0,ry:S.sample>0?Math.min(9,2.5+S.sample*3):0,fill:R.powder,stroke:S.sel==="cu"?"#1565c0":"#cfd8dc"});
+    for(const k of ["cu","glu","naoh"]){
+      const p=S.prep[k],RR=REAG[k];
+      const dissolved=p.step===3;
+      setBeaker("bk-"+k,{V:p.V,cap:100,x:{cu:730,glu:815,naoh:900}[k],y:345,w:72,h:95,col:dissolved?RR.liq:(p.V>0?"#dbefff":"#dbefff"),op:dissolved?RR.op:.4,powder:(p.step>=1&&p.step<3)?(p.m||0):0,powCol:RR.powder});
+      el("jar-"+k).classList.toggle("glow",S.sel===k&&p.step===0);
+    }
+    el("stream").innerHTML=S.holdWater?(()=>{const x={cu:766,glu:851,naoh:936}[S.sel];return `<path d="M${x-30} 300 Q${x-8} 300 ${x} 345 L${x} 438" stroke="#90caf9" stroke-width="3" fill="none" opacity=".8"/>`})():"";
+  }
+  if(st===2||st===3){
+    const r=S.rx,lc=liquidColor(),sF=rxState();
+    setBeaker("rb",{V:r.V,cap:250,x:495,y:188,w:140,h:168,col:lc.c,op:lc.o,ppt:sF.pF>0.02?Math.min(1,sF.pF):0,pptCol:r.x>0.3?"#7f1d0e":"#e3f2fd"});
+    for(const k of ["cu","glu","naoh"]){
+      const p=S.prep[k],RR=REAG[k];let V=p.V;
+      if(k==="cu"&&r.cuPoured)V=0; if(k==="glu"&&r.gluAdded)V=0; if(k==="naoh")V=S.naohStock;
+      setBeaker("sb-"+k,{V,cap:100,x:{cu:30,glu:110,naoh:190}[k],y:350,w:66,h:90,col:RR.liq,op:RR.op});
+    }
+    // burette
+    const bh=S.bur.V/25*120; attr("bur-liq",{y:140-bh,height:bh});
+    attr("tap-h",{transform:S.drip?"rotate(90 559 155.5)":""});
+    // plate
+    const on=S.heat.on;
+    attr("plate-top",{fill:on?(r.T>40?"url(#gHot)":"#6d4c41"):"#455a64"});
+    el("plate-disp").textContent=on?`${S.heat.set}°C`:"OFF";
+    attr("led-h",{fill:on?"#ff3d00":"#5d4037"});attr("led-s",{fill:S.stir.rpm>0?"#00b0ff":"#37474f"});
+    const ah=-135+(S.heat.set-25)/(100-25)*270, as=-135+S.stir.rpm/1000*270;
+    attr("knob-h-l",{transform:`rotate(${ah} 475 404)`});attr("knob-s-l",{transform:`rotate(${as} 655 404)`});
+    // stir bar
+    const sb=el("sb-e"); if(sb){ if(r.stirBar){const w=S.stir.rpm>0?4+16*Math.abs(Math.cos(phase*S.stir.rpm/40)):18;sb.setAttribute("rx",w)}else sb.setAttribute("rx",0)}
+    attr("sbar-bench",{opacity:r.stirBar?0:1});
+    // thermometer
+    const mh=clamp(r.T/110,0,1)*230; attr("th-m",{y:340-mh,height:mh});
+    el("th-t").textContent=fmt(r.T,1)+"°C";
+    attr("probe",{opacity:r.cuPoured?1:0});
+    // drops
+    const lh=168*0.88*clamp(r.V/250,0,1.1), surf=356-lh;
+    S.drops=S.drops.filter(d=>{d.y+=dtReal*420;return d.y<surf});
+    el("drops").innerHTML=S.drops.map(d=>`<ellipse cx="559" cy="${d.y}" rx="3" ry="4" fill="#bbdefb" stroke="#64b5f6"/>`).join("");
+    // bubbles & steam
+    let bb="";
+    if(r.V>0&&r.T>55){const n=Math.round((r.T-55)/4);for(let i=0;i<n;i++){const bx=505+((i*37+Math.floor(phase*3)*13)%120),by=352-((phase*60+i*29)%Math.max(10,lh-4));bb+=`<circle cx="${bx}" cy="${by}" r="${1.5+(i%3)}" fill="rgba(255,255,255,.55)"/>`}}
+    el("bubbles").innerHTML=bb;
+    let sm="";
+    if(r.V>0&&r.T>70){const n=r.T>85?6:3;for(let i=0;i<n;i++){const t=(phase*0.5+i/n)%1;sm+=`<ellipse cx="${520+i*20+Math.sin(phase+i)*8}" cy="${185-t*90}" rx="${8+t*14}" ry="${5+t*8}" fill="#fff" opacity="${0.35*(1-t)}"/>`}}
+    el("steam").innerHTML=sm;
+    // logger
+    drawLogger();
+  }
+  if(st===4){
+    const r=S.rx,lc=liquidColor(),sF=rxState();
+    const vLeft=S.cf.poured?0:r.V;
+    setBeaker("rb",{V:vLeft,cap:250,x:50,y:272,w:140,h:168,col:lc.c,op:lc.o,ppt:vLeft>0?sF.pF:0,pptCol:"#7f1d0e"});
+    el("rb-T").textContent=fmt(r.T,1)+"°C";
+    const placed=S.cf.slots;
+    for(let i=0;i<4;i++){attr("tube"+i,{opacity:(S.cf.poured&&placed.length<=i)?1:0})}
+    for(let i=0;i<8;i++){attr("slot-"+i,{fill:placed.includes(i)?rgb(ramp(progress())):"transparent"})}
+    const cf=S.cf;
+    if(cf.spin>0){cf.spin-=dtReal;cf.ang=(cf.ang||0)+dtReal*1400;attr("rotor",{transform:`rotate(${cf.ang} 490 232)`});el("cf-disp").textContent=(cf.bad?Math.round(cf.rpm*0.4):cf.rpm)+" rpm";if(cf.spin<=0){cf.spinDone&&cf.spinDone();attr("rotor",{transform:""});el("cf-disp").textContent="0 rpm"}}
+    el("cf").classList.toggle("shake",cf.spin>0&&!!cf.bad);
+    // oven
+    if(S.oven>0){S.oven-=dtReal; if(S.oven<=0&&S.ovenDone)S.ovenDone()}
+    const ovenOn=S.oven>0;
+    attr("oven-win",{fill:ovenOn?"#bf360c":"#263238"});
+    el("oven-disp").textContent=ovenOn?"60°C":(cf.dry?"✓":"OFF");
+    attr("dish",{opacity:(ovenOn||cf.dry)&&!cf.mass?1:0});attr("dish-p",{opacity:(ovenOn||cf.dry)&&!cf.mass?1:0,fill:productColor()});
+    attr("vial",{opacity:cf.mass!=null?1:0});attr("vial-p",{fill:productColor()});
+  }
+  if(st===5){attr("vial2-p",{fill:productColor()});const res=S.cf.res;if(res&&el("vial2-m"))el("vial2-m").textContent=fmt(res.mass,3)+" g"}
+  // dynamic texts in panel
+  document.querySelectorAll("[data-live]").forEach(e=>{const f=LIVE[e.dataset.live];if(f)e.innerHTML=f()});
+}
+function drawLogger(){
+  const pT=el("dl-T");if(!pT)return;
+  const L=S.log; const tmax=Math.max(1200,L.length?L[L.length-1].t:0);
+  const X=t=>760+t/tmax*195, YT=T=>360-T/100*120, YA=A=>360-A/1.6*120;
+  pT.setAttribute("points",L.map(p=>`${X(p.t).toFixed(1)},${YT(p.T).toFixed(1)}`).join(" "));
+  el("dl-A").setAttribute("points",L.map(p=>`${X(p.t).toFixed(1)},${YA(p.A).toFixed(1)}`).join(" "));
+  el("dl-t").textContent=Math.round(tmax/60)+" daq";
+  el("dl-v").textContent=S.t0!==null?`A=${fmt(absorb(),2)}`:"";
+}
+function productColor(){
+  const res=S.cf.res; let pur=res?res.pur:1, cuo=res?res.cuoFrac:S.rx.c;
+  return rgb(mix([176,58,34],[40,34,30],clamp(cuo*1.4,0,.9)));
+}
+
+/* ================== PANEL ================== */
+const LIVE={
+  bal:()=>{const g=(S.boatOn?BOAT:0)+S.sample-S.tare;return (Math.abs(g)<0.005?"0.00":fmt(g))+" g"},
+  water:()=>fmt(S.prep[S.sel].V,1)+" ml",
+  bur:()=>fmt(S.bur.V,1)+" ml",
+  naoh:()=>fmt(S.rx.vNaOH,2)+" ml",
+  T:()=>fmt(S.rx.T,1)+" °C",
+  rt:()=>S.t0!==null?mmss(S.simT-S.t0):"—",
+  col:()=>`<i style="display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;background:${liquidColor().c}"></i>`,
+  stock:()=>fmt(S.naohStock,1)+" ml",
+  heat:()=>S.heat.on?`<b style="color:#e64a19">YOQIQ · ${S.heat.set} °C</b>`:"oʻchiq",
+};
+function tasks(){
+  const p=S.prep,r=S.rx,cf=S.cf;
+  if(S.stage===1) return [
+    ["Himoya vositalarini kiying (koʻzoynak, qoʻlqop, xalat)",S.ppe.goggles&&S.ppe.gloves],
+    ["CuSO₄·5H₂O: 0.1 M, 50 ml eritma",p.cu.step===3],
+    ["Glyukoza: 0.1 M, 50 ml eritma",p.glu.step===3],
+    ["NaOH: 1 M, 50 ml eritma",p.naoh.step===3]];
+  if(S.stage===2) return [
+    ["CuSO₄ eritmasini reaksion stakanga quying",r.cuPoured],
+    ["Magnit tayoqchani tashlang, aralashtirishni yoqing",r.stirBar&&S.stir.rpm>0],
+    ["Byuretkani NaOH bilan toʻldiring",S.bur.V>0||r.vNaOH>0],
+    ["NaOH ni tomchilab qoʻshing (Cu(OH)₂ choʻkmasi)",r.vNaOH>=10],
+    ["Glyukoza eritmasini qoʻshing",r.gluAdded]];
+  if(S.stage===3) return [
+    ["Plitkani yoqing va 60–70 °C ga oʻrnating",S.heat.everWithGlu],
+    ["Rang oʻzgarishini jurnalga yozing (kamida 4 ta)",S.journal.length>=4],
+    ["Rang barqarorlashgach yana 10–15 daqiqa qizdiring",S.heat.offAt!==null],
+    ["Plitkani oʻchiring",S.heat.offAt!==null&&!S.heat.on]];
+  if(S.stage===4) return [
+    ["Xona haroratigacha sovuting (≤ 30 °C)",r.T<=30||cf.poured],
+    ["Aralashmani 4 ta probirkaga quying",cf.poured],
+    ["Probirkalarni rotorga muvozanatli joylang",cf.slots.length===4&&balanced()],
+    ["Sentrifugalang (3000–4000 rpm, 10 daq)",cf.spun],
+    ["2–3 marta yuving (suv va etanol)",cf.washW+cf.washE>=2],
+    ["60 °C da quriting",!!cf.dry],
+    ["Mahsulotni torting",cf.mass!=null]];
+  return [];
+}
+function taskList(){const t=tasks();let cur=t.findIndex(x=>!x[1]);return `<ul class="tasks">${t.map((x,i)=>`<li class="${x[1]?"done":i===cur?"cur":""}"><span class="b">${x[1]?"✓":""}</span><span>${x[0]}</span></li>`).join("")}</ul>`}
+function stageDone(){return tasks().every(x=>x[1])}
+
+function renderPanel(){
+  const P=$("#panel");let h="";
+  if(S.stage===1){
+    const k=S.sel,p=S.prep[k],R=REAG[k];
+    h+=`<h2>1-bosqich · Eritmalar tayyorlash</h2><div class="sub">Har bir reaktivni tarozida torting va 50 ml distillangan suvda eriting.</div>${taskList()}`;
+    h+=`<div class="reag">${["cu","glu","naoh"].map(q=>{const pp=S.prep[q];const s=pp.step===3?"✓ tayyor":pp.step>0?"jarayonda":"—";return `<button class="${q===k?"on":""} ${pp.step===3?"ok":""}" onclick="selReag('${q}')">${REAG[q].short}<span class="st">${s}</span></button>`}).join("")}</div>`;
+    h+=`<div class="box"><h4>${R.full}</h4>`;
+    if(p.step===0){
+      h+=`<div class="kv"><span>Kerak: 0.1 M × 50 ml${k==="naoh"?" (1 M!)":""}</span><span>M = ${R.M} g/mol</span></div>
+      <div class="row" style="margin:8px 0"><span>Tarozi:</span><span class="big" data-live="bal"></span></div>
+      <div class="row"><button onclick="act('boat')">${S.boatOn?"Qayiqchani olish":"① Qayiqchani qoʻyish"}</button><button class="dark" onclick="act('tare')">② TARA</button></div>
+      <div class="note" style="margin:8px 0 4px">③ Shpatel bilan kukun soling:</div>
+      <div class="row"><button onclick="spat(1)">+1 g</button><button onclick="spat(.1)">+0.1 g</button><button onclick="spat(.01)">+0.01 g</button></div>
+      <div class="row"><button onclick="spat(-.1)">−0.1 g</button><button onclick="spat(-.01)">−0.01 g</button></div>
+      <div class="row"><button class="pri" onclick="act('transfer')" ${S.sample>0?"":"disabled"}>④ Stakanga oʻtkazish</button></div>`;
+    } else if(p.step<3){
+      h+=`<div class="kv"><span>Tortilgan massa</span><b>${fmt(p.m,2)} g</b></div>
+      <div class="row" style="margin:8px 0"><span>Suv hajmi:</span><span class="big" data-live="water"></span><span class="note">(maqsad: 50 ml)</span></div>
+      <div class="row"><button class="hold" data-hold="water">💧 Suv quyish (bosib turing)</button></div>
+      <div class="row"><button onclick="addWater(1)">+1 ml</button><button onclick="addWater(.2)">+0.2 ml</button></div>
+      <div class="row"><button class="pri" onclick="act('dissolve')" ${p.V>0?"":"disabled"}>⑤ Aralashtirib eritish</button></div>`;
+    } else {
+      const C=p.m/R.M/(p.V/1000);
+      h+=`<div class="kv"><span>Massa</span><b>${fmt(p.m,2)} g</b></div><div class="kv"><span>Hajm</span><b>${fmt(p.V,1)} ml</b></div><div class="kv"><span>Konsentratsiya</span><b>${fmt(C,3)} M</b></div>`;
+    }
+    if(p.step>0) h+=`<div class="row" style="margin-top:8px"><button class="ghost" onclick="resetPrep('${k}')">↺ Qayta tayyorlash</button></div>`;
+    h+=`</div>`;
+    h+=`<div class="hint">📐 Hisoblash: <b>m = C · V · M</b>. Masalan, 0.1 mol/l · 0.050 l · M. Tarozini qayiqcha bilan <b>TARA</b> qilishni unutmang, aks holda qayiqcha massasi ham hisoblanadi.</div>`;
+    h+=`<button class="pri next" onclick="goStage(2)" ${stageDone()?"":"disabled"}>2-bosqichga oʻtish →</button>`;
+  }
+  if(S.stage===2||S.stage===3){
+    const r=S.rx;
+    h+= S.stage===2?`<h2>2-bosqich · Reaksiya</h2><div class="sub">Cu(OH)₂ choʻkmasini hosil qiling va glyukoza qoʻshing.</div>`:`<h2>3-bosqich · Kuzatish</h2><div class="sub">Qizdiring, rang oʻzgarishini va datalogger grafigini kuzating.</div>`;
+    h+=taskList();
+    if(S.stage===2){
+      h+=`<div class="box"><h4>Reagentlar</h4><div class="row"><button onclick="act('pourCu')" ${r.cuPoured?"disabled":""}>CuSO₄ ni quyish</button><button onclick="act('stirbar')" ${r.stirBar?"disabled":""}>Magnit tayoqcha</button></div>
+      <div class="row"><button onclick="act('fillBur')">Byuretkani toʻldirish</button><button onclick="act('pourGlu')" ${r.gluAdded?"disabled":""}>Glyukoza qoʻshish</button></div>
+      <div class="kv" style="margin-top:8px"><span>Byuretkada</span><b data-live="bur"></b></div><div class="kv"><span>NaOH zaxirasi</span><b data-live="stock"></b></div>
+      <div class="row"><button class="hold" data-hold="tap">💧 Kranni ochish (bosib turing)</button></div>
+      <div class="kv"><span>Qoʻshilgan NaOH</span><b data-live="naoh" style="font-size:16px"></b></div></div>`;
+    }
+    h+=`<div class="box"><h4>Magnitli aralashtirgich-plitka</h4>
+      <div class="toggle"><span>Isitish: <span data-live="heat"></span></span><button class="${S.heat.on?"pri":""}" onclick="act('heatToggle')">${S.heat.on?"Oʻchirish":"Yoqish"}</button></div>
+      <div class="kv"><span>Oʻrnatilgan harorat</span><b id="setv">${S.heat.set} °C</b></div><input type="range" min="25" max="100" step="1" value="${S.heat.set}" oninput="setHeat(this.value)">
+      <div class="kv"><span>Aralashtirish</span><b id="rpmv">${S.stir.rpm} rpm</b></div><input type="range" min="0" max="1000" step="50" value="${S.stir.rpm}" oninput="setStir(this.value)">
+      <div class="kv" style="margin-top:6px"><span>Eritma harorati</span><b data-live="T"></b></div>
+      <div class="kv"><span>Rang</span><span data-live="col"></span></div></div>`;
+    if(S.stage===3){
+      h+=`<div class="box"><h4>Kuzatuvlar jurnali · <span data-live="rt"></span></h4><div class="note" style="margin-bottom:6px">Hozir eritma qanday rangda? Tanlang va yozing:</div>
+      <div class="sw">${COLORS.map((c,i)=>`<button class="${S.jColor===i?"on":""}" onclick="S.jColor=${i};renderPanel()"><i style="background:${c.c}"></i>${c.k}</button>`).join("")}</div>
+      <div class="row"><button class="dark" onclick="act('journal')" ${S.jColor===null?"disabled":""}>✍️ Kuzatuvni yozish</button></div>
+      <table class="j"><tr><th>t, daq</th><th>T, °C</th><th>Rang</th></tr>${S.journal.map(j=>`<tr><td>${fmt(j.t/60,1)}</td><td>${fmt(j.T,1)}</td><td>${COLORS[j.ci].k}</td></tr>`).join("")}</table></div>`;
+      h+=`<div class="hint">📈 Datalogger yashil-sariq-qizil oʻzgarishni <b>A (490 nm)</b> egri chizigʻi sifatida koʻrsatadi. Egri chiziq tekislanib qolsa, rang oʻzgarishi toʻxtagan boʻladi. Vaqtni tezlashtirish uchun yuqoridagi <b>10× / 30× / 60×</b> tugmalaridan foydalaning.</div>`;
+    }
+    h+= S.stage===2?`<button class="pri next" onclick="goStage(3)" ${(r.gluAdded&&r.vNaOH>0)?"":"disabled"}>3-bosqichga oʻtish →</button>`
+      :`<button class="pri next" onclick="goStage(4)" ${(S.heat.offAt!==null&&!S.heat.on)?"":"disabled"}>4-bosqichga oʻtish →</button>`;
+  }
+  if(S.stage===4){
+    const cf=S.cf;
+    h+=`<h2>4-bosqich · Ajratish va quritish</h2><div class="sub">Choʻkmani sentrifugada ajrating, yuving va quriting.</div>${taskList()}
+    <div class="box"><h4>Sovutish</h4><div class="kv"><span>Aralashma harorati</span><b data-live="T"></b></div><div class="note">Vaqtni tezlashtirish uchun yuqoridagi 30× / 60× tugmalaridan foydalaning.</div></div>
+    <div class="box"><h4>Sentrifuga</h4>
+     <div class="row"><button onclick="act('pourTubes')" ${cf.poured?"disabled":""}>Probirkalarga quyish</button><button class="ghost" onclick="S.cf.slots=[];renderPanel()">Rotorni boʻshatish</button></div>
+     <div class="note" style="margin:6px 0">Rotordagi uyachalarni bosib 4 ta probirkani joylang. Joylangan: <b>${cf.slots.map(s=>s+1).join(", ")||"—"}</b></div>
+     <div class="kv"><span>Tezlik</span><b id="cfr">${cf.rpm} rpm</b></div><input type="range" min="1000" max="6000" step="500" value="${cf.rpm}" oninput="S.cf.rpm=+this.value;el('cfr').textContent=this.value+' rpm'">
+     <div class="kv"><span>Vaqt</span><b id="cfm">${cf.min} daq</b></div><input type="range" min="1" max="20" step="1" value="${cf.min}" oninput="S.cf.min=+this.value;el('cfm').textContent=this.value+' daq'">
+     <div class="row"><button class="pri" onclick="act('spin')" ${cf.busy?"disabled":""}>▶ Ishga tushirish</button></div></div>
+    <div class="box"><h4>Yuvish · ${cf.washW} × suv, ${cf.washE} × etanol</h4><div class="row"><button onclick="act('washW')" ${cf.busy?"disabled":""}>💧 Suv bilan yuvish</button><button onclick="act('washE')" ${cf.busy?"disabled":""}>🧴 Etanol bilan</button></div></div>
+    <div class="box"><h4>Quritish (60 °C)</h4><div class="row"><button onclick="act('dryAir')" ${cf.busy||cf.dry?"disabled":""}>Quritish shkafi (havoda)</button><button onclick="act('dryVac')" ${cf.busy||cf.dry?"disabled":""}>Vakuum-quritgich</button></div>
+     <div class="row"><button class="dark" onclick="act('weigh')" ${cf.dry&&cf.mass==null?"":"disabled"}>⚖️ Mahsulotni tortish</button></div>
+     ${cf.mass!=null?`<div class="kv" style="margin-top:8px"><span>Mahsulot massasi</span><b style="font-size:18px">${fmt(cf.mass,3)} g</b></div>`:""}</div>
+    <button class="pri next" onclick="goStage(5)" ${cf.mass!=null?"":"disabled"}>Natijalarni koʻrish →</button>`;
+  }
+  if(S.stage===5) h=report();
+  P.innerHTML=h;
+  bindHolds(P);
+  renderTabs();
+}
+
+/* ================== HARAKATLAR ================== */
+function selReag(k){S.sel=k;S.boatOn=false;S.sample=0;renderPanel()}
+function spat(d){
+  const k=S.sel;
+  if(!ppeOK())return;
+  if(!S.boatOn){toast("Avval tortish qayiqchasini tarozi ustiga qoʻying.","warn");return}
+  S.sample=Math.max(0,+(S.sample+d).toFixed(2));
+}
+function addWater(v){const p=S.prep[S.sel];if(p.step<1||p.step===3)return;p.step=2;p.V+=v;checkOver(p)}
+function checkOver(p){if(p.V>51&&!p.over){p.over=true;logEv("over_"+S.sel,"Suv 50 ml dan oshib ketdi, konsentratsiya pasayadi. Qayta tayyorlash mumkin.","warn")}}
+function resetPrep(k){S.prep[k]=mkPrep();S.sample=0;S.boatOn=false;renderPanel()}
+function balanced(){const s=S.cf.slots;if(s.length===0)return false;let x=0,y=0;s.forEach(i=>{x+=Math.cos(i*Math.PI/4);y+=Math.sin(i*Math.PI/4)});return Math.hypot(x,y)<0.01}
+
+function act(a){
+  const r=S.rx,cf=S.cf;
+  if(a.startsWith("jar:")){const k=a.slice(4);if(!ppeOK())return;if(k!==S.sel){S.sample=0;S.boatOn=false}S.sel=k;renderPanel();toast(`${REAG[k].full} tanlandi. Qayiqchani qoʻyib, TARA qiling.`);return}
+  if(a.startsWith("bk:")){S.sel=a.slice(3);renderPanel();return}
+  switch(a){
+    case "boat": if(!ppeOK())return; S.boatOn=!S.boatOn; if(!S.boatOn)S.sample=0; break;
+    case "tare": S.tare=(S.boatOn?BOAT:0)+S.sample; toast("Tarozi nolga keltirildi (TARA).","ok",1800); break;
+    case "transfer":{
+      const p=S.prep[S.sel],R=REAG[S.sel];
+      p.m=S.sample;p.step=1;S.sample=0;S.boatOn=false;
+      const dev=Math.abs(p.m-R.target)/R.target;
+      if(dev>0.02) logEv("mass_"+S.sel,`${R.short}: ${fmt(p.m,2)} g tortildi (kerak ${fmt(R.target,2)} g). Konsentratsiya notoʻgʻri chiqadi.`);
+      else toast(`✓ ${fmt(p.m,2)} g ${R.short} stakanga oʻtkazildi. Endi 50 ml gacha suv quying.`,"ok");
+      break;}
+    case "dissolve":{
+      const p=S.prep[S.sel];if(p.V<=0)return;
+      if(Math.abs(p.V-50)>1) logEv("vol_"+S.sel,`Hajm ${fmt(p.V,1)} ml (kerak 50 ml).`);
+      p.step=3;
+      if(S.sel==="naoh"){S.naohStock=p.V;toast("✓ NaOH eridi. Eritish <b>ekzotermik</b>: stakan isidi. Ehtiyot boʻling!","ok")}
+      else toast(`✓ ${REAG[S.sel].short} eritmasi tayyor.`,"ok");
+      break;}
+    case "pourCu": if(r.cuPoured)return; if(!ppeOK())return; r.cuPoured=true;r.V+=S.prep.cu.V;r.nCu=S.prep.cu.m/REAG.cu.M;S.t0=S.simT;S.log=[];toast("✓ CuSO₄ eritmasi reaksion stakanga quyildi (havorang, tiniq).","ok"); break;
+    case "stirbar": if(S.stage>3)return; if(!r.cuPoured){toast("Avval CuSO₄ eritmasini stakanga quying.","warn");return} r.stirBar=true; toast("Magnit tayoqcha stakanga tashlandi. Endi aralashtirishni yoqing (200–600 rpm).","ok"); break;
+    case "fillBur":{ if(!ppeOK())return; const add=Math.min(25-S.bur.V,S.naohStock); if(add<=0.01){toast(S.naohStock<=0?"NaOH eritmasi tugadi.":"Byuretka toʻla.","warn");return} S.bur.V+=add;S.naohStock-=add;toast(`Byuretkaga ${fmt(add,1)} ml NaOH quyildi.`,"ok");break;}
+    case "pourGlu": if(r.gluAdded)return; if(!r.cuPoured){toast("Avval CuSO₄ ni quying.","warn");return}
+      if(r.vNaOH<1) logEv("gluFirst","Glyukoza NaOH dan oldin qoʻshildi. Protokol boʻyicha avval Cu(OH)₂ choʻkmasi hosil qilinadi.");
+      r.gluAdded=true;r.V+=S.prep.glu.V;r.nGlu=S.prep.glu.m/REAG.glu.M; if(r.vNaOH<12.5&&r.vNaOH>=1) toast("Glyukoza qoʻshildi. ⚠️ NaOH hajmi kam boʻlishi mumkin: qaytarilish uchun ortiqcha OH⁻ kerak.","warn"); else toast("✓ Glyukoza qoʻshildi. Endi qizdirishni boshlang.","ok"); break;
+    case "heatToggle":
+      if(S.stage>3)return;
+      if(!S.heat.on && r.V<=0){toast("Stakan boʻsh: boʻsh idishni qizdirmang.","warn");return}
+      S.heat.on=!S.heat.on;
+      if(S.heat.on){ if(!r.gluAdded){S.heat.onBeforeGlu=true;toast("⚠️ Glyukoza hali qoʻshilmagan! Cu(OH)₂ qizdirilsa parchalanadi.","warn")} else {S.heat.everWithGlu=true;S.heat.offAt=null} if(S.stir.rpm===0||!r.stirBar) toast("Aralashtirgich ishlamayapti: harorat notekis taqsimlanadi.","warn") }
+      else { if(r.gluAdded&&S.heat.everWithGlu){S.heat.offAt=S.simT} }
+      break;
+    case "journal":{
+      if(S.jColor===null)return; if(S.t0===null)return;
+      S.journal.push({t:S.simT-S.t0,T:r.T,ci:S.jColor,real:colorName()});S.jColor=null;toast("Kuzatuv yozildi.","ok",1500);break;}
+    case "pourTubes":
+      if(r.T>30){toast(`Aralashma hali issiq (${fmt(r.T,1)} °C). Avval xona haroratigacha sovuting.`,"warn");return}
+      cf.poured=true;toast("Aralashma 4 ta probirkaga teng boʻlindi. Ularni rotorga joylang.","ok");break;
+    case "spin":{
+      if(!cf.poured){toast("Avval aralashmani probirkalarga quying.","warn");return}
+      if(cf.slots.length!==4){toast("Rotorga 4 ta probirkani joylang.","warn");return}
+      if(!balanced()){logEv("unbal","Rotor muvozanatsiz! Sentrifuga titrab, avtomatik toʻxtadi. Probirkalarni bir-biriga qarama-qarshi joylang.","err");cf.bad=true;cf.busy=true;cf.spin=1.6;cf.spinDone=()=>{cf.bad=false;cf.busy=false;renderPanel()};break}
+      cf.busy=true;cf.bad=false;cf.spin=2.6;cf.spinDone=()=>{
+        const sep=1-Math.exp(-3*Math.pow(cf.rpm/3500,2)*(cf.min/10));cf.sep=Math.max(cf.sep,sep);cf.spun=true;cf.busy=false;cf.spinRec=cf.spinRec||{rpm:cf.rpm,min:cf.min};
+        if(sep<0.9) logEv("lowsep",`Ajralish yomon: ${cf.rpm} rpm · ${cf.min} daq yetarli emas. Supernatant loyqa, mahsulot yoʻqotiladi.`); else toast("✓ Choʻkma ajraldi. Supernatant (tiniq qism) toʻkildi.","ok");
+        renderPanel()};
+      break;}
+    case "washW": case "washE":{
+      if(!cf.spun){toast("Avval sentrifugalang.","warn");return}
+      cf.busy=true;cf.spin=1.4;cf.spinDone=()=>{if(a==="washW")cf.washW++;else cf.washE++;cf.busy=false;toast(`✓ Yuvildi va qayta sentrifugalandi (${a==="washW"?"suv":"etanol"}).`,"ok",1800);renderPanel()};break;}
+    case "dryAir": case "dryVac":{
+      if(!cf.spun){toast("Avval choʻkmani ajrating.","warn");return}
+      if(cf.washW+cf.washE<2) logEv("fewwash","Choʻkma yetarlicha yuvilmadi: mahsulotda Na₂SO₄ va glyukoza qoldiqlari qoladi.");
+      cf.busy=true;S.oven=2.6;S.ovenDone=()=>{cf.dry=a==="dryAir"?"air":"vac";cf.busy=false;if(cf.dry==="air")toast("Quritildi. ⚠️ Havoda qizdirilganda Cu₂O sirtining bir qismi CuO ga oksidlanadi.","warn");else toast("✓ Vakuumda quritildi, oksidlanish minimal.","ok");renderPanel()};break;}
+    case "weigh":{
+      cf.res=computeProduct();cf.mass=cf.res.mass;toast(`⚖️ Mahsulot massasi: <b>${fmt(cf.mass,3)} g</b>`,"ok");break;}
+  }
+  renderPanel();
+}
+function computeProduct(){
+  const r=S.rx,cf=S.cf,st=rxState();
+  const mTh=r.nCu/2*M_CU2O;
+  const nw=cf.washW+cf.washE;
+  const retain=cf.sep*Math.pow(0.985,nw);
+  let mCu2O=r.nCu*r.x/2*M_CU2O*retain;
+  let mCuO=r.nCu*(r.c+st.r)*M_CUO*retain;   // qolgan Cu(OH)₂ quritishda CuO ga aylanadi
+  if(cf.dry==="air"){const ox=0.04*mCu2O;mCu2O-=ox;mCuO+=ox*(2*M_CUO/M_CU2O)}
+  const imp=nw===0?0.06:nw===1?0.02:0.003;
+  const mass=mCu2O+mCuO+imp;
+  return {mass,mCu2O,mCuO,imp,mTh,yield:mCu2O/mTh,pur:mCu2O/mass,cuoFrac:mCuO/Math.max(mass,1e-6)};
+}
+
+/* ================== BOSIB TURISH (hold) ================== */
+function bindHolds(root){
+  root.querySelectorAll("[data-hold]").forEach(b=>{
+    const k=b.dataset.hold;
+    const on=e=>{e.preventDefault();startHold(k,b)};const off=()=>stopHold(k,b);
+    b.addEventListener("pointerdown",on);["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,off));
+  });
+}
+function startHold(k,b){
+  if(k==="water"){const p=S.prep[S.sel];if(p.step<1||p.step===3)return;p.step=2;S.holdWater=true}
+  if(k==="tap"){
+    if(!ppeOK())return;
+    if(S.bur.V<=0){toast("Byuretka boʻsh: avval NaOH bilan toʻldiring.","warn");return}
+    if(!S.rx.cuPoured){toast("Reaksion stakan boʻsh. Avval CuSO₄ ni quying.","warn");return}
+    if(S.rx.gluAdded&&S.heat.on){toast("Reaksiya ketmoqda: NaOH ni glyukoza va qizdirishdan oldin qoʻshish kerak edi.","warn")}
+    S.drip=true;
+  }
+  b&&b.classList&&b.classList.add("on");
+}
+function stopHold(k,b){if(k==="water"){S.holdWater=false;checkOver(S.prep[S.sel]);if(S.stage===1)renderPanel()}if(k==="tap"){if(S.drip){S.drip=false;renderPanel()}}b&&b.classList&&b.classList.remove("on")}
+
+function holdTick(dt){
+  if(S.holdWater){const p=S.prep[S.sel];const rate=p.V<45?8:1.5;p.V+=rate*dt}
+  if(S.drip){
+    const r=S.rx;const dv=Math.min(S.bur.V,0.7*dt);
+    S.bur.V-=dv;r.vNaOH+=dv;r.V+=dv;r.nOH+=dv/1000*(S.prep.naoh.m/REAG.naoh.M/(S.prep.naoh.V/1000));
+    if(!(S.stir.rpm>0&&r.stirBar)) {S.m.noStirNaOH=true;logEv("nostir","Aralashtirgich ishlamayapti: NaOH tomchilari mahalliy choʻkma hosil qiladi. Aralashtirishni yoqing.")}
+    S.dripAcc+=dt;if(S.dripAcc>0.09){S.dripAcc=0;S.drops.push({y:182})}
+    if(S.bur.V<=0){S.drip=false;document.querySelectorAll('[data-hold="tap"]').forEach(x=>x.classList.remove("on"));toast("Byuretka boʻshadi.","warn");renderPanel()}
+    if(r.vNaOH>25) logEv("muchnaoh","NaOH juda koʻp qoʻshildi (>25 ml). Ortiqcha ishqor kerak emas.");
+  }
+}
+
+/* ================== BOSHQARUV ================== */
+function setHeat(v){S.heat.set=+v;el("setv").textContent=v+" °C"}
+function setStir(v){S.stir.rpm=+v;el("rpmv").textContent=v+" rpm";if(+v>0&&!S.rx.stirBar&&performance.now()-(S._st||0)>3000&&(S._st=performance.now()))toast("Stakanda magnit tayoqcha yoʻq: aralashtirish ishlamaydi.","warn",2200)}
+function goStage(n){
+  if(n>S.unlocked){if(!stageDone()&&n>S.stage)return;S.unlocked=n}
+  if(n===4&&S.heat.on){S.heat.on=false;S.heat.offAt=S.simT}
+  S.stage=n;S.drip=false;S.holdWater=false;
+  svg.innerHTML=n===1?scene1():(n===2||n===3)?scene23():n===4?scene4():scene5();
+  $("#clock").style.display=n>=2&&n<=4?"flex":"none";
+  renderPanel();
+  bindScene();
+  $("#panel").scrollTop=0;
+}
+function renderTabs(){
+  $("#tabs").innerHTML=STAGES.map((s,i)=>{const n=i+1;return `<button class="${n===S.stage?"on":""} ${n<S.unlocked?"done":""}" ${n>S.unlocked?"disabled":""} onclick="goStage(${n})">${n<S.unlocked?"✓ ":""}${s}</button>`}).join("");
+  document.querySelectorAll(".clock button").forEach(b=>b.classList.toggle("on",+b.dataset.sp===S.speed));
+  document.querySelectorAll("footer [data-ppe]").forEach(b=>b.classList.toggle("on",S.ppe[b.dataset.ppe]));
+}
+function bindScene(){
+  svg.querySelectorAll("[data-act]").forEach(g=>g.addEventListener("click",()=>{const a=g.dataset.act;if(a.startsWith("slot:"))return slot(+a.slice(5));if(a.startsWith("sb:")){const k=a.slice(3);return act(k==="cu"?"pourCu":k==="glu"?"pourGlu":"fillBur")}act(a)}));
+  bindHolds(svg);
+}
+function slot(i){const cf=S.cf;if(!cf.poured){toast("Avval aralashmani probirkalarga quying.","warn");return}if(cf.busy)return;const j=cf.slots.indexOf(i);if(j>=0)cf.slots.splice(j,1);else if(cf.slots.length<4)cf.slots.push(i);else{toast("4 ta probirka joylandi.","warn");return}renderPanel()}
+
+/* ================== HISOBOT ================== */
+function grade(){
+  const p=S.prep,r=S.rx,cf=S.cf,m=S.m,out=[];
+  const add=(pts,max,t,d)=>out.push({pts,max,t,d});
+  add(S.ppeViol===0?5:S.ppeViol<3?3:0,5,"Xavfsizlik texnikasi",S.ppeViol?`${S.ppeViol} marta himoya vositasisiz harakat`:"Himoya vositalari vaqtida kiyildi");
+  let mp=0,md=[];for(const k of ["cu","glu","naoh"]){const dev=Math.abs(p[k].m-REAG[k].target)/REAG[k].target;mp+=dev<=0.02?5:dev<=0.06?2:0;md.push(`${REAG[k].short}: ${fmt(p[k].m,2)} g`)}
+  add(mp,15,"Tortish aniqligi",md.join(" · "));
+  const vok=["cu","glu","naoh"].filter(k=>Math.abs(p[k].V-50)<=1).length;add(vok===3?5:vok===2?3:0,5,"Eritma hajmlari",["cu","glu","naoh"].map(k=>fmt(p[k].V,1)+" ml").join(" · "));
+  const v=r.vNaOH;add(v>=12.5&&v<=17?10:v>=10&&v<=20?5:0,10,"NaOH hajmi",`${fmt(v,1)} ml qoʻshildi. Toʻliq qaytarilish uchun ≥ 12.5 ml kerak (10 ml Cu(OH)₂ ga, yana 2.5 ml OH⁻ glyukon kislotasini neytrallashga)`);
+  add(S.heat.onBeforeGlu||S.flags.gluFirst?(r.c>0.1?0:4):10,10,"Reaktivlar ketma-ketligi",S.heat.onBeforeGlu?"Glyukozadan oldin qizdirildi":S.flags.gluFirst?"Glyukoza NaOH dan oldin qoʻshildi":"CuSO₄ → NaOH → glyukoza → qizdirish ✓");
+  const fr=m.tActive>0?m.tInRange/m.tActive:0;add(m.overheat?Math.round(fr*5):Math.round(fr*10),10,"Harorat rejimi",`Reaksiya vaqtining ${Math.round(fr*100)}% i 58–72 °C oraligʻida${m.overheat?" · 85 °C dan oshgan":""}`);
+  add((m.noStirNaOH||m.noStirHeat)?2:5,5,"Aralashtirish",m.noStirNaOH||m.noStirHeat?"Aralashtirgichsiz bosqichlar boʻldi":"Uzluksiz aralashtirildi");
+  let ext=null,ep=0;if(r.tStable!==null&&S.heat.offAt!==null){ext=(S.heat.offAt-r.tStable)/60;ep=ext>=9&&ext<=16?10:ext>=5&&ext<=25?5:2}
+  add(ep,10,"Reaksiyani yakunlash",ext===null?`Rang barqarorlashmasidan oldin toʻxtatildi (oʻzgarish ${Math.round(progress()*100)}%)`:`Rang barqarorlashgach ${fmt(ext,1)} daqiqa qizdirildi (kerak: 10–15)`);
+  const jc=S.journal.filter(j=>COLORS[j.ci].k===j.real).length,jn=S.journal.length;
+  add(Math.min(5,Math.round(jn*5/4))+ (jn?Math.round(5*jc/jn):0),10,"Kuzatuvlar jurnali",`${jn} ta yozuv, ${jc} tasi rang boʻyicha toʻgʻri`);
+  const sr=cf.spinRec;add((S.flags.unbal?0:2)+(sr&&sr.rpm>=3000&&sr.rpm<=4500&&sr.min>=8?3:sr?1:0),5,"Sentrifugalash",sr?`${sr.rpm} rpm · ${sr.min} daq${S.flags.unbal?" · muvozanatsiz yuklangan":""}`:"—");
+  const nw=cf.washW+cf.washE;add((nw>=2?3:nw)+(cf.washE>0?2:0),5,"Yuvish",`${cf.washW} × suv, ${cf.washE} × etanol`);
+  add(cf.dry==="vac"?5:2,5,"Quritish",cf.dry==="vac"?"Vakuumda, oksidlanishsiz":"Havoda: Cu₂O qisman CuO ga oksidlandi");
+  const qn=QUIZ.filter((q,i)=>S.quiz[i]===q[2]).length;add(qn,5,"Nazorat savollari",`${qn}/5 toʻgʻri`);
+  return out;
+}
+const QUIZ=[
+  ["Glyukozaning qaysi funksional guruhi Cu²⁺ ni qaytaradi?",["Gidroksil (–OH)","Aldegid (–CHO)","Karboksil (–COOH)","Efir (–O–)"],1],
+  ["Reaksiyada mis qanday oksidlanish darajasiga oʻtadi?",["+2 → 0","+1 → +2","+2 → +1","0 → +1"],2],
+  ["Nima uchun NaOH ni 10 ml emas, kamida 12.5–15 ml qoʻshish kerak?",["Eritma tezroq qiziydi","Ortiqcha OH⁻ hosil boʻlgan glyukon kislotasini neytrallaydi va qaytarilish uchun ishqoriy muhit beradi","Cu(OH)₂ ni eritish uchun","Glyukozani parchalash uchun"],1],
+  ["Glyukozasiz qizdirilgan Cu(OH)₂ bilan nima sodir boʻladi?",["Cu₂O hosil boʻladi","Oʻzgarmaydi","Qora CuO ga parchalanadi","Metall mis ajraladi"],2],
+  ["Cu₂O kristall fazasini qaysi usul eng aniq tasdiqlaydi?",["UV-Vis","XRD (rentgen difraksiyasi)","pH-metriya","Tortish"],1]];
+function answer(q,i){if(S.quiz[q]!==undefined)return;S.quiz[q]=i;renderPanel()}
+function report(){
+  const g=grade(),tot=g.reduce((s,x)=>s+x.pts,0),res=S.cf.res||computeProduct();
+  const mark=tot>=86?"aʼlo (5)":tot>=71?"yaxshi (4)":tot>=56?"qoniqarli (3)":"qoniqarsiz (2)";
+  const L=S.log,tmax=Math.max(600,L.length?L[L.length-1].t:1);
+  const X=t=>30+t/tmax*300,YT=T=>150-T/100*130,YA=A=>150-A/1.6*130;
+  return `<div class="rep">
+  <h2>Laboratoriya ishi natijalari</h2><div class="sub">${S.student.name||"Talaba"}${S.student.group?" · "+S.student.group:""} · ${new Date().toLocaleDateString("uz-UZ")}</div>
+  <div class="score"><div class="n">${tot}</div><div>/100 ball<br><b>${mark}</b></div></div>
+  <div class="box"><h4>Mahsulot</h4>
+   <div class="kv"><span>Nazariy Cu₂O massasi</span><b>${fmt(res.mTh,3)} g</b></div>
+   <div class="kv"><span>Olingan massa</span><b>${fmt(res.mass,3)} g</b></div>
+   <div class="kv"><span>Shundan sof Cu₂O</span><b>${fmt(res.mCu2O,3)} g</b></div>
+   <div class="kv"><span>Unum (Cu₂O boʻyicha)</span><b>${fmt(res.yield*100,1)} %</b></div>
+   <div class="kv"><span>Tozalik</span><b>${fmt(res.pur*100,1)} %</b></div>
+   <div class="note" style="margin-top:6px">${res.cuoFrac>0.08?"⚠️ Mahsulotda sezilarli CuO (qora) bor. ":""}${res.imp>0.01?"⚠️ Yuvilmagan tuz qoldiqlari massani oshirib koʻrsatmoqda. ":""}Stabilizatorsiz (PVP, sitrat) bu usulda zarrachalar odatda 200 nm–1 µm boʻladi. Haqiqiy nanoʻlcham uchun stabilizator qoʻshish kerak.</div></div>
+  <div class="box"><h4>Kinetika · datalogger yozuvi</h4>
+   <svg viewBox="0 0 340 175" width="100%"><rect x="30" y="20" width="300" height="130" fill="#fafafa" stroke="#e0e0e0"/>
+   <polyline fill="none" stroke="#e53935" stroke-width="1.5" points="${L.map(p=>X(p.t).toFixed(1)+","+YT(p.T).toFixed(1)).join(" ")}"/>
+   <polyline fill="none" stroke="#fb8c00" stroke-width="2" points="${L.map(p=>X(p.t).toFixed(1)+","+YA(p.A).toFixed(1)).join(" ")}"/>
+   <text x="30" y="166" font-size="9" fill="#607d8b">0</text><text x="330" y="166" font-size="9" fill="#607d8b" text-anchor="end">${Math.round(tmax/60)} daq</text>
+   <text x="34" y="14" font-size="9" fill="#e53935">— T, °C</text><text x="100" y="14" font-size="9" fill="#fb8c00">— A (490 nm)</text></svg>
+   <div class="kv"><span>Rang barqarorlashgan vaqt</span><b>${S.rx.tStable!==null&&S.t0!==null?fmt((S.rx.tStable-S.t0)/60,1)+" daq":"—"}</b></div>
+   <div class="kv"><span>Maksimal harorat</span><b>${fmt(S.m.maxT,1)} °C</b></div></div>
+  <div class="box"><h4>Baholash mezonlari</h4><div class="crit">${g.map(x=>`<div><span class="t">${x.t}<small>${x.d}</small></span><span class="p">${x.pts}/${x.max}</span></div>`).join("")}</div></div>
+  ${S.events.length?`<div class="box"><h4>Xatolar va ogohlantirishlar</h4><ul style="padding-left:18px;font-size:13px;line-height:1.5">${S.events.map(e=>`<li>${e.msg}</li>`).join("")}</ul></div>`:""}
+  <div class="box"><h4>Kuzatuvlar jurnali</h4><table class="j"><tr><th>t, daq</th><th>T, °C</th><th>Siz yozgan</th><th>Haqiqiy</th></tr>${S.journal.map(j=>`<tr><td>${fmt(j.t/60,1)}</td><td>${fmt(j.T,1)}</td><td>${COLORS[j.ci].k}</td><td>${j.real===COLORS[j.ci].k?"✓":j.real}</td></tr>`).join("")||"<tr><td colspan=4>Yozuv yoʻq</td></tr>"}</table></div>
+  <div class="box"><h4>Nazorat savollari</h4>${QUIZ.map((q,qi)=>`<div class="q"><p>${qi+1}. ${q[0]}</p>${q[1].map((o,oi)=>{const a=S.quiz[qi];let c="";if(a!==undefined){if(oi===q[2])c="right";else if(oi===a)c="wrong"}return `<button class="${c}" onclick="answer(${qi},${oi})" ${a!==undefined?"disabled":""}>${o}</button>`}).join("")}</div>`).join("")}</div>
+  <div class="box"><h4>Keyingi tahlillar (tavsiya)</h4><div class="note"><b>XRD</b>: Cu₂O kubik fazasi, (111) choʻqqisi 2θ ≈ 36.4°; Scherrer formulasi orqali kristallit oʻlchami. <b>UV-Vis</b>: yutilish chegarasi ~ 450–600 nm (Eg ≈ 2.1 eV). <b>SEM/TEM</b>: shakl (kubik, oktaedr, sfera) va oʻlcham.</div></div>
+  <div class="row noprint"><button class="dark" onclick="window.print()">🖨 Hisobotni PDF / chop etish</button><button class="ghost" onclick="if(confirm('Ishni qaytadan boshlaysizmi?'))location.reload()">↺ Qaytadan</button></div>
+  </div>`;
+}
+
+/* ================== MODALLAR ================== */
+function modal(html){$("#modalCard").innerHTML=html;$("#modal").classList.add("on")}
+function closeModal(){$("#modal").classList.remove("on")}
+function intro(){
+  modal(`<h1>🧪 Mis (I) oksid (Cu₂O) sintezi</h1>
+  <p style="color:#607d8b">Virtual laboratoriya ishi · Glyukoza yordamida qaytarish · “Yashil kimyo”</p>
+  <h3>Ishning maqsadi</h3><p>Ekologik xavfsiz qaytaruvchi (glyukoza) yordamida Cu₂O zarrachalarini sintez qilish va jarayon kinetikasini (rang va optik zichlikning vaqtga bogʻliqligi) oʻrganish.</p>
+  <h3>Bosqichlar</h3><ul><li><b>1.</b> Eritmalarni tayyorlash: tortish, eritish</li><li><b>2.</b> Cu(OH)₂ choʻktirish va glyukoza qoʻshish</li><li><b>3.</b> 60–70 °C da qizdirish va rang oʻzgarishini kuzatish</li><li><b>4.</b> Sentrifugalash, yuvish, quritish</li></ul>
+  <h3>Xavfsizlik</h3><p>NaOH <b>oʻyuvchi</b> modda. Har doim koʻzoynak va qoʻlqop kiying (pastdagi <b>INVENTAR</b>).</p>
+  <h3>Talaba</h3>
+  <div class="row"><input type="text" id="inName" placeholder="Ism, familiya" style="flex:2"><input type="text" id="inGroup" placeholder="Guruh" style="flex:1"></div>
+  <div class="row" style="margin-top:16px"><button class="pri" style="padding:12px" onclick="start()">Laboratoriyaga kirish →</button></div>
+  <p class="note" style="margin-top:12px">Simulyatsiya — jarayonning soddalashtirilgan taʼlimiy modeli, haqiqiy oʻlchov natijasi emas.</p>`);
+}
+function start(){S.student.name=($("#inName").value||"").trim();S.student.group=($("#inGroup").value||"").trim();$("#who").textContent=[S.student.name,S.student.group].filter(Boolean).join(" · ");closeModal();toast("Boshlash uchun pastdagi inventardan 🥽 koʻzoynak va 🧤 qoʻlqopni kiying.","",5000)}
+function theory(){
+  modal(`<h1>📘 Nazariya</h1>
+  <h3>1. Ishqoriy muhitda mis (II) gidroksid hosil boʻlishi</h3><div class="eq">CuSO₄ + 2NaOH → Cu(OH)₂↓ (och koʻk) + Na₂SO₄</div>
+  <h3>2. Glyukoza bilan qaytarish (qizdirilganda)</h3><div class="eq">2Cu(OH)₂ + C₆H₁₂O₆ + NaOH → Cu₂O↓ (gʻisht-qizil) + C₆H₁₁O₇Na + 3H₂O</div>
+  <p>Molekulyar shaklda: <span class="eq" style="display:inline-block">2Cu(OH)₂ + C₆H₁₂O₆ → Cu₂O + C₆H₁₂O₇ + 2H₂O</span>. Hosil boʻlgan glyukon kislotasi ishqor bilan neytrallanadi. Shuning uchun NaOH <b>ortiqcha</b> boʻlishi kerak: 0.005 mol Cu uchun 10 ml (Cu(OH)₂) + 2.5 ml (neytrallash) = <b>≥ 12.5 ml</b> 1 M NaOH.</p>
+  <h3>3. Yon reaksiya</h3><div class="eq">Cu(OH)₂ —(t°, glyukozasiz)→ CuO (qora) + H₂O</div>
+  <h3>Hisoblashlar</h3><ul><li>m = C · V · M</li><li>CuSO₄·5H₂O: 0.1 · 0.05 · 249.69 = 1.25 g</li><li>Glyukoza: 0.1 · 0.05 · 180.16 = 0.90 g</li><li>NaOH: 1 · 0.05 · 40.00 = 2.00 g</li><li>Nazariy Cu₂O: 0.005/2 · 143.09 = 0.358 g</li></ul>
+  <h3>Rang ketma-ketligi</h3><p>Koʻk → yashil → sariq → toʻq sariq → gʻisht-qizil. Sariq rang mayda Cu₂O zarrachalariga, qizil rang esa kattalashgan zarrachalarga xos.</p>
+  <div class="row" style="margin-top:16px"><button class="pri" onclick="closeModal()">Yopish</button></div>`);
+}
+function hint(){
+  const t=tasks(),i=t.findIndex(x=>!x[1]);
+  const H={1:["Pastdagi inventardan koʻzoynak va qoʻlqopni bosing.","Javondagi CuSO₄ bankasini bosing → qayiqcha → TARA → 1.25 g gacha kukun soling → stakanga → 50 ml suv → eritish.","Glyukoza uchun: m = 0.1 · 0.05 · 180.16 = 0.90 g.","NaOH 1 M: m = 1 · 0.05 · 40 = 2.00 g. Qoʻlqopsiz ishlamang!"],
+    2:["Chapdagi CuSO₄ stakanini bosing yoki panelda «CuSO₄ ni quyish».","Magnit tayoqcha → panelda aralashtirish slayderini 300–500 rpm ga qoʻying.","«Byuretkani toʻldirish» tugmasini bosing.","Kranni bosib turing. 15 ml atrofida toʻxtating: och koʻk Cu(OH)₂ choʻkmasi tushadi.","Glyukoza stakanini bosing. Faqat shundan keyin qizdiring!"],
+    3:["Haroratni 65 °C ga qoʻying va «Yoqish» tugmasini bosing.","Har 2–3 daqiqada rangni tanlab, jurnalga yozing.","Datalogger A egri chizigʻi tekislangach, yana 10–15 daqiqa kuting (tezlikni 30× qiling).","«Oʻchirish» tugmasini bosing."],
+    4:["Tezlikni 60× qiling va 30 °C gacha kuting.","«Probirkalarga quyish».","Qarama-qarshi uyachalarni bosing: masalan 1, 3, 5, 7 yoki 1, 5, 2, 6.","3500 rpm, 10 daq → Ishga tushirish.","Avval suv, keyin etanol bilan yuving.","Vakuum-quritgich oksidlanishni oldini oladi.","«Mahsulotni tortish»."]};
+  const arr=H[S.stage];toast("💡 "+(arr&&i>=0?arr[i]:"Bu bosqich bajarildi. Keyingisiga oʻting."),"",6500);
+}
+
+/* ================== ISHGA TUSHIRISH ================== */
+document.querySelectorAll("footer [data-ppe]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.ppe;S.ppe[k]=!S.ppe[k];renderTabs();if(S.stage===1)renderPanel();toast(S.ppe[k]?"✓ Kiyildi":"Yechildi",S.ppe[k]?"ok":"warn",1200)}));
+document.querySelectorAll(".clock button").forEach(b=>b.addEventListener("click",()=>{S.speed=+b.dataset.sp;renderTabs()}));
+$("#btnHint").onclick=hint;$("#btnTheory").onclick=theory;
+$("#btnFull").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal"&&!$("#inName"))closeModal()});
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="f"||e.key==="F")$("#btnFull").click();if(e.key==="Escape")closeModal()});
+window.addEventListener("pointerup",()=>{if(S.holdWater||S.drip){stopHold("water");stopHold("tap");document.querySelectorAll("[data-hold]").forEach(x=>x.classList&&x.classList.remove("on"))}});
+
+let last=performance.now();
+function loop(now){
+  const dtR=Math.min(0.1,(now-last)/1000);last=now;
+  holdTick(dtR);
+  if(S.stage>=2&&S.stage<=4){let simDt=dtR*S.speed;while(simDt>0){const d=Math.min(1,simDt);physics(d);simDt-=d}}
+  if(S.t0!==null) el("clockT").textContent=mmss(S.simT-S.t0);
+  updateScene(dtR);
+  requestAnimationFrame(loop);
+}
+goStage(1);intro();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
