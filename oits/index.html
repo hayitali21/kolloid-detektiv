@@ -59,6 +59,7 @@ footer .sp{flex:1}
 .t-poster .fb.main{background:var(--red);border-color:var(--red);color:#fff}
 .t-arcade .fb{background:rgba(255,255,255,.1)} .t-arcade .fb:hover{background:rgba(255,255,255,.2)}
 .t-arcade .fb.main{background:#fff;color:var(--pur);box-shadow:0 4px 0 var(--pur2)}
+.fb.off{opacity:.55}
 .fb:disabled{opacity:.3;cursor:default}
 .prog{display:flex;gap:.3rem}
 .prog i{width:1.6rem;height:.3rem;border-radius:3px;background:currentColor;opacity:.2;cursor:pointer}
@@ -581,6 +582,7 @@ kbd{font-family:var(--mono);font-size:.75rem;border:1px solid #bbb;border-bottom
   <span class="sp"></span>
   <div class="prog" id="prog"></div>
   <span class="sp"></span>
+  <button class="fb" id="f-snd" title="Ovoz (M)" aria-label="Ovoz">🔊</button>
   <button class="fb" id="f-reset">Qaytadan</button>
   <button class="fb" id="f-full" title="To'liq ekran (F)">⛶</button>
   <button class="fb main" id="f-nextb">Keyingi →</button>
@@ -751,7 +753,7 @@ function freshGame(){
           cI:0, cStarted:false, cAns:{}, cHint:{}, fI:0, fStarted:false, fAns:{}, cred:{}};
 }
 function defaults(){
-  return Object.assign(freshGame(), {n:3, teams:["Qizil lenta","Immunitet","Mitsella"].map(name => ({name, score:0})), timersOn:true});
+  return Object.assign(freshGame(), {n:3, teams:["Qizil lenta","Immunitet","Mitsella"].map(name => ({name, score:0})), timersOn:true, snd:true});
 }
 function load(){
   try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && Array.isArray(r.teams) && r.teams.length === 3) return Object.assign(defaults(), r); } catch(e) {}
@@ -760,6 +762,57 @@ function load(){
 const S = load();
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 const teamIdx = () => [...Array(S.n).keys()];
+/* ----- Ovoz effektlari (Web Audio, fayl kerak emas) ----- */
+const Sfx = {
+  ac:null, out:null,
+  init(){
+    if (this.ac) { if (this.ac.state === "suspended") this.ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ac = new AC(); this.out = this.ac.createGain(); this.out.gain.value = .55; this.out.connect(this.ac.destination);
+    // iOS: bo'sh bufer chalib audio'ni "ochish"
+    const b = this.ac.createBuffer(1, 1, 22050), src = this.ac.createBufferSource(); src.buffer = b; src.connect(this.out); src.start(0);
+  },
+  tone(f, t, d, o = {}){
+    const ac = this.ac, g = ac.createGain(), osc = ac.createOscillator(), st = ac.currentTime + t;
+    osc.type = o.type || "sine"; osc.frequency.setValueAtTime(f, st);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, st + d);
+    const v = o.vol || .3;
+    g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(v, st + .012); g.gain.exponentialRampToValueAtTime(0.0001, st + d);
+    osc.connect(g); g.connect(this.out); osc.start(st); osc.stop(st + d + .05);
+  },
+  noise(t, d, o = {}){
+    const ac = this.ac, n = Math.floor(ac.sampleRate * d), buf = ac.createBuffer(1, n, ac.sampleRate), x = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = Math.random()*2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), st = ac.currentTime + t;
+    src.buffer = buf; f.type = o.ft || "bandpass"; f.frequency.setValueAtTime(o.f || 1200, st); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, st + d);
+    g.gain.setValueAtTime(o.vol || .25, st); g.gain.exponentialRampToValueAtTime(0.0001, st + d);
+    src.connect(f); f.connect(g); g.connect(this.out); src.start(st);
+  },
+  play(name){
+    if (!S.snd) return; this.init(); if (!this.ac || this.ac.state !== "running" && this.ac.state !== "suspended") return;
+    const P = this.P[name]; if (P) try { P.call(this); } catch(e) {}
+  },
+  P:{
+    click(){ this.tone(660, 0, .07, {type:"triangle", vol:.15}); },
+    open(){ this.noise(0, .25, {f:600, to:3000, vol:.18}); this.tone(520, .05, .12, {type:"triangle", vol:.15, to:880}); },
+    ok(){ [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i*.08, .22, {type:"triangle", vol:.25})); this.tone(1568, .32, .35, {vol:.1}); },
+    bad(){ this.tone(220, 0, .18, {type:"square", vol:.12, to:180}); this.tone(165, .18, .35, {type:"square", vol:.12, to:110}); },
+    timeout(){ for (let i = 0; i < 3; i++) this.tone(150, i*.16, .13, {type:"sawtooth", vol:.16}); },
+    tick(){ this.tone(1200, 0, .05, {type:"square", vol:.07}); },
+    tock(){ this.tone(900, 0, .08, {type:"square", vol:.12}); },
+    coin(){ this.tone(988, 0, .08, {type:"square", vol:.09}); this.tone(1319, .07, .25, {type:"square", vol:.09}); },
+    minus(){ this.tone(400, 0, .15, {type:"triangle", vol:.15, to:250}); },
+    dbl(){ [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone(f, i*.06, .3, {type:"triangle", vol:.16})); this.noise(0, .6, {f:6000, ft:"highpass", vol:.06}); },
+    steal(){ this.noise(0, .2, {f:2500, to:500, vol:.2}); this.P.coin.call(this); },
+    reveal(){ this.noise(0, .18, {f:900, to:2600, vol:.12}); this.tone(1047, .1, .3, {type:"triangle", vol:.18}); },
+    soap(){ for (let i = 0; i < 7; i++) this.tone(300 + Math.random()*500, i*.07 + Math.random()*.03, .09, {vol:.18, to:1200 + Math.random()*600}); },
+    water(){ this.noise(0, .5, {f:500, to:1500, vol:.15}); },
+    slide(){ this.noise(0, .22, {f:400, to:1800, vol:.1}); },
+    win(){ [[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f, t]) => this.tone(f, t, .3, {type:"triangle", vol:.22}));
+           [523, 659, 784].forEach(f => this.tone(f*2, .8, 1.1, {type:"triangle", vol:.12})); this.noise(.8, 1.2, {f:7000, ft:"highpass", vol:.05}); },
+  },
+};
+["pointerdown", "keydown", "touchend"].forEach(ev => addEventListener(ev, () => { if (S.snd) Sfx.init(); }, {passive:true}));
 
 /* =====================================================================
    JAMOALAR VA BALLAR
@@ -777,6 +830,7 @@ teamsEl.addEventListener("click", e => { const b = e.target.closest("[data-d]");
 function addScore(i, d){
   const t = S.teams[i]; if (!t) return;
   t.score = Math.max(0, t.score + d); save(); renderTeams();
+  if (!addScore.quiet) Sfx.play(d > 0 ? "coin" : "minus");
   const el = teamsEl.children[i]; if (el && d > 0){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
   if (S.view === 6) V[6].renderRank(false);
 }
@@ -831,8 +885,12 @@ function openHelp(){
     <kbd>Shift + 1 – 3</kbd><span>Shu jamoadan −100</span>
     <kbd>T</kbd><span>Bo'lim taymeri: start / pauza</span>
     <kbd>F</kbd><span>To'liq ekran</span>
+    <kbd>M</kbd><span>Ovozni yoqish / o'chirish</span>
     <kbd>Esc</kbd><span>Oyna / savolni yopish</span></div>`, [{label:"Yopish", cls:"solid"}]);
 }
+function renderSnd(){ const b = $("#f-snd"); b.textContent = S.snd ? "🔊" : "🔇"; b.classList.toggle("off", !S.snd); }
+function toggleSnd(){ S.snd = !S.snd; save(); renderSnd(); if (S.snd){ Sfx.init(); Sfx.play("click"); } }
+$("#f-snd").addEventListener("click", toggleSnd); renderSnd();
 function openSettings(){
   openModal("Jamoalar", `<div class="lb">Nomlar</div>` + teamIdx().map(i => `<label class="tn"><i style="width:1rem;height:1rem;border-radius:50%;background:${TEAM_COLORS[i]}"></i><input type="text" maxlength="24" data-tn="${i}" value="${esc(S.teams[i].name)}" aria-label="${i + 1}-jamoa nomi"></label>`).join("")
     + `<div class="lb" style="margin-top:.6rem">Bo'lim taymeri</div><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="set-tm" ${S.timersOn ? "checked" : ""}> Yuqorida ko'rinsin</label>`,
@@ -956,8 +1014,8 @@ V[1] = { el:$("#v1"),
 V[2] = { el:$("#v2"),
   init(){
     this.vir = new Virion("c-vir2");
-    $("#soap").addEventListener("click", () => { this.vir.add("soap"); $("#vcap").innerHTML = "SFM dumlari qobiqqa kirib, lipidlarni <b>mitsellalarga</b> olib ketmoqda → qobiq parchalanadi, virus faolsizlanadi."; });
-    $("#water").addEventListener("click", () => { this.vir.add("water"); $("#vcap").innerHTML = "Suv lipid qobiqni erita olmaydi — virus o'zgarmaydi. Shuning uchun qo'lni <b>sovun bilan</b> yuvamiz."; });
+    $("#soap").addEventListener("click", () => { Sfx.play("soap"); this.vir.add("soap"); $("#vcap").innerHTML = "SFM dumlari qobiqqa kirib, lipidlarni <b>mitsellalarga</b> olib ketmoqda → qobiq parchalanadi, virus faolsizlanadi."; });
+    $("#water").addEventListener("click", () => { Sfx.play("water"); this.vir.add("water"); $("#vcap").innerHTML = "Suv lipid qobiqni erita olmaydi — virus o'zgarmaydi. Shuning uchun qo'lni <b>sovun bilan</b> yuvamiz."; });
     $("#vreset").addEventListener("click", () => { this.vir.reset(); $("#vcap").textContent = "Tugmani bosing: virus qobig'iga nima bo'ladi?"; });
   },
   frame(dt){ this.vir.frame(dt); },
@@ -965,7 +1023,7 @@ V[2] = { el:$("#v2"),
 
 /* ----- O'yinlar uchun umumiy savol taymeri ----- */
 const Q = {left:0, run:false, el:null, onEnd:null};
-function qtStart(el, sec, onEnd){ Q.el = el; Q.left = sec; Q.run = true; Q.onEnd = onEnd || null; el.classList.remove("off", "low"); el.textContent = sec; }
+function qtStart(el, sec, onEnd){ Q.last = sec; Q.el = el; Q.left = sec; Q.run = true; Q.onEnd = onEnd || null; el.classList.remove("off", "low"); el.textContent = sec; }
 function qtStop(){ Q.run = false; Q.onEnd = null; if (Q.el){ Q.el.classList.add("off"); Q.el.classList.remove("low"); } }
 
 /* ----- O'yin 1: Kolloid doskasi ----- */
@@ -1005,6 +1063,7 @@ V[3] = { el:$("#v3"), cur:null,
     $("#q-opts").innerHTML = q.a.map((t, k) => `<button class="opt" data-o="${k}"><span class="sh">${SHAPES[k]}</span><span>${esc(t)}</span></button>`).join("");
     $("#q-res").classList.remove("show"); $("#q-cancel").style.display = ""; $("#qov").classList.remove("answered");
     $("#qov").classList.add("show");
+    Sfx.play(dbl ? "dbl" : "open");
     qtStart($("#q-clock"), BOARD_SEC, () => this.answer(-1));
   },
   answer(k){
@@ -1015,7 +1074,8 @@ V[3] = { el:$("#v3"), cur:null,
     $("#q-exp").innerHTML = (ok ? `<b>To'g'ri! +${C.pts}</b> · ` : k < 0 ? `<b>Vaqt tugadi!</b> ` : `<b>Xato.</b> `) + C.q.ex;
     S.turn = (C.team + 1) % S.n; renderTeams();
     const nt = $("#q-nt"); nt.style.background = TEAM_COLORS[S.turn]; nt.textContent = `Keyingi savol: ${S.teams[S.turn].name}`;
-    if (ok){ addScore(C.team, C.pts); S.board[C.idx] = {team:C.team, pts:C.pts}; $("#q-steal").innerHTML = ""; }
+    Sfx.play(ok ? "ok" : k < 0 ? "timeout" : "bad");
+    if (ok){ addScore.quiet = true; addScore(C.team, C.pts); addScore.quiet = false; S.board[C.idx] = {team:C.team, pts:C.pts}; $("#q-steal").innerHTML = ""; }
     else {
       S.board[C.idx] = {team:null, pts:0};
       const half = C.pts / 2;
@@ -1025,7 +1085,7 @@ V[3] = { el:$("#v3"), cur:null,
   },
   steal(i){
     const C = this.cur; if (!C || S.board[C.idx].team != null) return;
-    const half = C.pts / 2; addScore(i, half); S.board[C.idx] = {team:i, pts:half}; save();
+    const half = C.pts / 2; Sfx.play("steal"); addScore.quiet = true; addScore(i, half); addScore.quiet = false; S.board[C.idx] = {team:i, pts:half}; save();
     $("#q-steal").innerHTML = `<span class="l">O'g'irlandi: ${esc(S.teams[i].name)} +${half}</span>`;
   },
   closeQ(silent){
@@ -1053,7 +1113,7 @@ V[4] = { el:$("#v4"),
     const c = CASES[S.cI], a = S.cAns[S.cI];
     $("#c-pill").textContent = `🕵️ ISH ${S.cI + 1} / ${CASES.length}`;
     $("#c-file").innerHTML = `<span class="stamp">${a === undefined ? "TAHLILDA" : "YOPILDI"}</span><span class="lvl">${c.lvl}</span><span class="no">${c.no}</span><h3>${esc(c.title)}</h3><p>${c.text}</p><div class="ask">❓ ${esc(c.ask)}</div>` + (a === undefined ? (S.cHint[S.cI] ? `<div class="hint">💡 ${esc(c.hint)}</div>` : `<button class="hintb" id="c-hint">💡 Maslahat</button>`) : "");
-    const hb = $("#c-hint"); if (hb) hb.addEventListener("click", () => { S.cHint[S.cI] = true; save(); this.render(); });
+    const hb = $("#c-hint"); if (hb) hb.addEventListener("click", () => { Sfx.play("click"); S.cHint[S.cI] = true; save(); this.render(); });
     const ev = c.ev;
     $("#c-evid").innerHTML = ev.vial
       ? `<span class="l">DALIL</span><div style="display:flex;gap:1rem;align-items:flex-end"><div style="text-align:center"><div class="vial" style="--sol:#B3122A"></div><small style="opacity:.7">oldin</small></div><div style="text-align:center"><div class="vial" style="--sol:${ev.vial}"></div><small style="opacity:.7">keyin</small></div></div>`
@@ -1067,9 +1127,9 @@ V[4] = { el:$("#v4"),
     if (a !== undefined) creditRow($("#c-cred"), "c" + S.cI, 200);
     $("#c-next").textContent = S.cI === CASES.length - 1 ? "Tezkor raundga →" : "Keyingi ish →";
     $("#c-prev").disabled = S.cI === 0;
-    if (a === undefined && fresh) qtStart($("#c-clock"), CASE_SEC); else if (a !== undefined) qtStop();
+    if (a === undefined && fresh) qtStart($("#c-clock"), CASE_SEC, () => Sfx.play("timeout")); else if (a !== undefined) qtStop();
   },
-  answer(k){ if (S.cAns[S.cI] !== undefined) return; S.cAns[S.cI] = k; save(); qtStop(); this.render(); },
+  answer(k){ if (S.cAns[S.cI] !== undefined) return; S.cAns[S.cI] = k; Sfx.play(k === CASES[S.cI].ok ? "ok" : "bad"); save(); qtStop(); this.render(); },
   step(){
     if (!S.cStarted){ S.cStarted = true; save(); this.render(true); return; }
     if (S.cAns[S.cI] === undefined) return;
@@ -1105,10 +1165,10 @@ V[5] = { el:$("#v5"),
     $("#f-res").classList.toggle("show", shown);
     $("#f-exp").innerHTML = shown ? q.ex : "";
     if (shown){ creditRow($("#f-cred"), "f" + S.fI, 100); creditRow($("#f-fast"), "ff" + S.fI, 50, true); qtStop(); }
-    else if (fresh) qtStart($("#f-clock"), FAST_SEC, () => this.reveal());
+    else if (fresh) qtStart($("#f-clock"), FAST_SEC, () => { Sfx.play("timeout"); this.reveal(true); });
     $("#f-next").textContent = S.fI === FAST.length - 1 ? "Natijalar →" : "Keyingi →";
   },
-  reveal(){ if (!S.fStarted || S.fAns[S.fI]) return; S.fAns[S.fI] = true; save(); this.render(); },
+  reveal(silent){ if (!S.fStarted || S.fAns[S.fI]) return; if (!silent) Sfx.play("reveal"); S.fAns[S.fI] = true; save(); this.render(); },
   step(){
     if (!S.fStarted){ S.fStarted = true; save(); this.render(true); return; }
     if (!S.fAns[S.fI]){ this.reveal(); return; }
@@ -1127,7 +1187,7 @@ V[6] = { el:$("#v6"), parts:[],
     const top = order[0].score, w = order.filter(t => t.score === top && top > 0);
     $("#win-title").innerHTML = !w.length ? "Natijalar" : w.length === 1 ? `G'olib: <em>${esc(w[0].name)}</em>` : `Durang: <em>${w.map(x => esc(x.name)).join(" · ")}</em>`;
     $("#rank").innerHTML = order.map((t, k) => `<div class="rk ${t.score === top && top > 0 ? "win" : ""} ${anim ? "" : "in"}"><span class="p">${k + 1}</span><span class="n"><i style="background:${TEAM_COLORS[t.i]}"></i><span>${esc(t.name)}</span></span><span class="s">${t.score}</span></div>`).join("");
-    if (anim){ $$("#rank .rk").reverse().forEach((r, k) => setTimeout(() => r.classList.add("in"), 200 + k*350)); if (top > 0) setTimeout(() => this.burst(), 250 + order.length*350); }
+    if (anim){ $$("#rank .rk").reverse().forEach((r, k) => setTimeout(() => r.classList.add("in"), 200 + k*350)); if (top > 0) setTimeout(() => { Sfx.play("win"); this.burst(); }, 250 + order.length*350); }
   },
   burst(){
     if (!this.cf.fit()) return; const W = this.cf.w, cols = ["#E10600", "#111", "#FFC93C", "#2E86DE", "#FF4F6D"];
@@ -1151,6 +1211,7 @@ function rerender(){ V.menu.render(); V[3].render(); V[4].render(); V[5].render(
 function go(v){
   if (S.view !== v && V[S.view] && V[S.view].leave) V[S.view].leave();
   $$(".view").forEach(el => el.classList.remove("active"));
+  if (S.view !== v && go.ready) Sfx.play("slide");
   S.view = v; save();
   const el = v === "menu" ? V.menu.el : V[v].el; el.classList.add("active");
   document.body.className = "t-" + el.dataset.theme;
@@ -1199,6 +1260,7 @@ document.addEventListener("keydown", e => {
   if (e.code === "Space"){ e.preventDefault(); const sub = V[S.view]; if (sub && sub.step) sub.step(); else next(); return; }
   if (e.code === "KeyT") timerToggle();
   if (e.code === "KeyF") fullscreen();
+  if (e.code === "KeyM") toggleSnd();
   if (e.key === "?") openHelp();
 });
 window.addEventListener("resize", () => canvases.forEach(c => c.fit()));
@@ -1208,6 +1270,7 @@ window.addEventListener("resize", () => canvases.forEach(c => c.fit()));
    ===================================================================== */
 for (const k of ["menu", 1, 2, 3, 4, 5, 6]) if (V[k].init) V[k].init();
 go(S.view === "menu" || (Number.isInteger(S.view) && S.view >= 0 && S.view <= LAST) ? S.view : "menu");
+go.ready = true;
 
 let lastT = performance.now(), acc = 0;
 function loop(now){
@@ -1217,6 +1280,7 @@ function loop(now){
   if (Q.run){
     Q.left -= dt; const s = Math.max(0, Math.ceil(Q.left));
     if (Q.el){ Q.el.textContent = s; Q.el.classList.toggle("low", s <= 5 && s > 0); }
+    if (s !== Q.last){ Q.last = s; if (s <= 5 && s > 0) Sfx.play(s <= 3 ? "tock" : "tick"); }
     if (Q.left <= 0){ Q.run = false; if (Q.el) Q.el.classList.remove("low"); const f = Q.onEnd; Q.onEnd = null; if (f) f(); }
   }
   const v = V[S.view]; if (v && v.frame && !document.hidden) v.frame(dt);

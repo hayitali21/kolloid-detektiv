@@ -62,7 +62,7 @@ Kolloid kimyo fanidan interaktiv dastur: 3 ta slayd + 3 ta jamoaviy o'yin (2–3
 | 6 | Tezkor raund | 6 daq | 12 ta savol, 20 soniya, +100 to'g'ri, +50 eng tez |
 | 7 | Yakun | 2 daq | G'olib, konfetti, xulosalar |
 
-Telefon (vertikal/gorizontal), planshet va katta ekranga moslashadi. iPhone'da to'liq ekran uchun: Safari → Ulashish → “Bosh ekranga qo'shish”.
+Ovoz effektlari bor (🔊 tugmasi yoki M tugmasi bilan o'chiriladi). Telefon (vertikal/gorizontal), planshet va katta ekranga moslashadi. iPhone'da to'liq ekran uchun: Safari → Ulashish → “Bosh ekranga qo'shish”.
 
 Tugmalar: `→/←` bo'limlar, `Space` o'yin ichida keyingi qadam, `1–3` jamoaga +100 (`Shift` bilan −100), `T` taymer, `F` to'liq ekran.
 Savollar kod boshidagi `BOARD`, `CASES`, `FAST` massivlarida tahrirlanadi.
