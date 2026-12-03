@@ -57,10 +57,12 @@ Kolloid kimyo fanidan interaktiv dastur: 3 ta slayd + 3 ta jamoaviy o'yin (2–3
 | № | Bo'lim | Vaqt | Mazmuni |
 |---|---|---|---|
 | 1–3 | Slaydlar | 4,5 daq | OIV va OITS farqi · OIV — kolloid zarracha · Uchta kolloid qurol (sovun, kolloid oltin, lateks) + jonli “sovun tomizish” animatsiyasi |
-| 4 | Kolloid doskasi | 8 daq | 4 mavzu × 100/200/300 ball, navbat bilan, xato bo'lsa “o'g'irlash”, 1 ta yashirin ×2 katak |
-| 5 | Laboratoriya sirlari | 5 daq | 5 ta hikoyali namuna: test kassetasini o'qish, “oyna davri”, koagullangan oltin zoli |
-| 6 | Tezkor raund | 4,5 daq | 8 ta savol, 20 soniya, +100 to'g'ri, +50 eng tez |
+| 4 | Kolloid doskasi | 10 daq | 6 mavzu × 3 = 18 savol (100/200/300), har savoldan keyin navbat keyingi jamoaga o'tadi, xato bo'lsa “o'g'irlash”, 1 ta yashirin ×2 katak |
+| 5 | Laboratoriya sirlari | 4 daq | 4 ta ish: test kassetasini o'qish (C/T qoidasi ekranda), koagullangan oltin zoli; har ishda 💡 maslahat |
+| 6 | Tezkor raund | 6 daq | 12 ta savol, 20 soniya, +100 to'g'ri, +50 eng tez |
 | 7 | Yakun | 2 daq | G'olib, konfetti, xulosalar |
+
+Telefon (vertikal/gorizontal), planshet va katta ekranga moslashadi. iPhone'da to'liq ekran uchun: Safari → Ulashish → “Bosh ekranga qo'shish”.
 
 Tugmalar: `→/←` bo'limlar, `Space` o'yin ichida keyingi qadam, `1–3` jamoaga +100 (`Shift` bilan −100), `T` taymer, `F` to'liq ekran.
 Savollar kod boshidagi `BOARD`, `CASES`, `FAST` massivlarida tahrirlanadi.

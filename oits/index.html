@@ -2,7 +2,12 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OITSga qarshi">
+<meta name="theme-color" content="#E10600">
 <title>Biz OITSga qarshimiz</title>
 <style>
 :root{
@@ -11,18 +16,19 @@
   --disp:"Inter Display","Inter","Segoe UI",system-ui,Arial,sans-serif;
   --body:"Inter","Segoe UI",system-ui,Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-  font-size:20px;
+  font-size:clamp(13px, min(1.46vw, 2.6vh), 56px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px); --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:var(--body);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
 body.t-poster{background:var(--cream);color:var(--ink)}
 body.t-arcade{background:var(--pur);color:#fff}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 
 /* ---------- Header ---------- */
-header{display:flex;align-items:center;gap:1rem;padding:.5rem 1.2rem;flex:none;min-height:3.2rem}
+header{display:flex;align-items:center;gap:1rem;padding:calc(.5rem + var(--st)) calc(1.2rem + var(--sr)) .5rem calc(1.2rem + var(--sl));flex:none;min-height:3.2rem}
 .crumb{flex:1;min-width:0;font-size:.7rem;letter-spacing:.25em;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t-poster .crumb .num{color:var(--red)}
 .t-arcade .crumb .num{color:var(--yel)}
@@ -46,7 +52,7 @@ main{flex:1;min-height:0;position:relative;overflow:hidden}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ---------- Footer ---------- */
-footer{display:flex;align-items:center;gap:.6rem;padding:.5rem 1.2rem;flex:none}
+footer{display:flex;align-items:center;gap:.6rem;padding:.5rem calc(1.2rem + var(--sr)) calc(.5rem + var(--sb)) calc(1.2rem + var(--sl));flex:none}
 footer .sp{flex:1}
 .fb{font-size:.8rem;font-weight:700;padding:.45rem 1rem;border-radius:999px;letter-spacing:.04em}
 .t-poster .fb{border:2px solid var(--ink)} .t-poster .fb:hover{background:var(--ink);color:var(--cream)}
@@ -63,7 +69,7 @@ footer .sp{flex:1}
    POSTER (slaydlar)
    ========================================================= */
 .poster{flex-direction:row}
-.rp{flex:0 0 33%;background:var(--red);color:#fff;display:flex;flex-direction:column;padding:1.6rem 2rem;position:relative;min-width:0}
+.rp{flex:0 0 33%;background:var(--red);color:#fff;display:flex;flex-direction:column;padding:1.6rem 2rem 1.6rem calc(2rem + var(--sl));position:relative;min-width:0}
 .rp .big{font-family:var(--disp);font-weight:800;font-size:8rem;line-height:.8;letter-spacing:-.05em}
 .rp .s{font-size:.7rem;letter-spacing:.3em;font-weight:700;margin-top:.9rem}
 .rp .vis{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
@@ -73,7 +79,7 @@ footer .sp{flex:1}
 .rp .ctl button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
 .rp .cap{font-size:.75rem;opacity:.9;position:relative;z-index:2;margin-top:.5rem;min-height:2.4em;line-height:1.35}
 .ribbon path{fill:none;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
-.pc{flex:1;min-width:0;padding:1.4rem 2.6rem 1rem;display:flex;flex-direction:column;gap:1rem;overflow:hidden}
+.pc{flex:1;min-width:0;padding:1.4rem calc(2.6rem + var(--sr)) 1rem 2.6rem;display:flex;flex-direction:column;gap:1rem;overflow-x:hidden;overflow-y:auto}
 .k{font-size:.7rem;letter-spacing:.3em;font-weight:800;color:var(--red);text-transform:uppercase}
 .h1{font-family:var(--disp);font-weight:800;font-size:3.3rem;line-height:.95;letter-spacing:-.03em;text-transform:uppercase}
 .h1 em{font-style:normal;color:var(--red)}
@@ -126,26 +132,28 @@ footer .sp{flex:1}
 /* =========================================================
    ARCADE (o'yinlar)
    ========================================================= */
-.arc{flex-direction:column;padding:.8rem 1.6rem 1rem;gap:.9rem}
+.arc{flex-direction:column;padding:.8rem calc(1.6rem + var(--sr)) 1rem calc(1.6rem + var(--sl));gap:.9rem;overflow-y:auto}
 .atop{display:flex;align-items:center;gap:1rem;flex:none}
 .pill{background:#fff;color:var(--pur);font-weight:800;border-radius:999px;padding:.4rem 1rem;font-size:.85rem;white-space:nowrap}
 .atop .sub{font-size:.85rem;opacity:.85;flex:1;min-width:0}
 .atop .sub b{color:var(--yel)}
-.turnbox{font-weight:800;font-size:1rem;display:flex;align-items:center;gap:.5rem;white-space:nowrap;background:rgba(255,255,255,.1);padding:.35rem .9rem;border-radius:999px}
+.turnbox{font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:.5rem;white-space:nowrap;background:rgba(255,255,255,.12);padding:.4rem 1rem;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.nextturn{font-weight:800;font-size:.85rem;padding:.35rem .9rem;border-radius:999px;color:#fff}
 .turnbox i{width:.9rem;height:.9rem;border-radius:50%}
 
 /* doska */
-.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));gap:.7rem}
-.cat{background:var(--pur2);border-radius:16px;padding:.6rem .8rem;text-align:center;font-weight:800;font-size:.85rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem}
+.bcol{display:grid;grid-template-rows:auto repeat(3,minmax(0,1fr));gap:.6rem;min-height:0}
+.cat{background:var(--pur2);border-radius:16px;padding:.55rem .5rem;min-height:4.2rem;justify-content:center;text-align:center;font-weight:800;font-size:.85rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:.2rem}
 .cat .ic{font-size:1.5rem}
-.cell{border-radius:18px;font-family:var(--disp);font-weight:800;font-size:2.4rem;color:var(--pur);background:#fff;box-shadow:0 7px 0 var(--pur2);transition:transform .15s}
+.cell{border-radius:18px;font-family:var(--disp);font-weight:800;font-size:2.1rem;min-height:3rem;color:var(--pur);background:#fff;box-shadow:0 7px 0 var(--pur2);transition:transform .15s}
 .cell:hover{transform:translateY(-3px)}
 .cell:active{transform:translateY(3px);box-shadow:0 3px 0 var(--pur2)}
 .cell.done{background:rgba(255,255,255,.07);box-shadow:none;color:rgba(255,255,255,.35);font-size:1rem;cursor:default;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem}
-.cell.done .who{font-family:var(--body);font-size:.75rem;font-weight:800;padding:.15rem .6rem;border-radius:999px;color:#fff}
+.cell.done .who{font-family:var(--body);font-size:.68rem;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;padding:.15rem .6rem;border-radius:999px;color:#fff}
 
 /* savol oynasi */
-.qov{position:absolute;inset:0;background:var(--pur);display:none;flex-direction:column;padding:.8rem 1.6rem 1rem;gap:.9rem;z-index:5}
+.qov{position:absolute;inset:0;background:var(--pur);display:none;flex-direction:column;padding:.8rem calc(1.6rem + var(--sr)) 1rem calc(1.6rem + var(--sl));gap:.9rem;z-index:5;overflow-y:auto}
 .qov.show{display:flex;animation:fade .3s}
 .qov.answered .qmid{display:none}
 .qov.answered .opts{margin-top:auto}
@@ -196,6 +204,15 @@ footer .sp{flex:1}
 .cas .well{position:absolute;left:50%;bottom:9%;width:1.7rem;height:1.7rem;transform:translateX(-50%);border-radius:50%;background:#D9D2C4;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
 .vial{width:3.6rem;height:8rem;border-radius:0 0 1.8rem 1.8rem;border:3px solid #fff;border-top:0;position:relative;overflow:hidden}
 .vial::before{content:"";position:absolute;left:0;right:0;bottom:0;height:75%;background:var(--sol,#B3122A)}
+.leg{font-size:.7rem;line-height:1.45;text-align:left;opacity:.9}
+.leg b{display:inline-block;width:1.2rem;color:var(--yel)}
+.hintb{align-self:flex-start;background:#2a2418;color:#FFF8E7;border-radius:999px;padding:.3rem .9rem;font-size:.8rem;font-weight:800}
+.hint{background:#FFE7A8;border-radius:10px;padding:.45rem .8rem;font-size:.9rem;font-weight:600}
+.ruleset{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.ruleset > div{background:rgba(255,255,255,.08);border-radius:16px;padding:.7rem 1rem;display:flex;align-items:center;gap:.8rem;font-weight:800;font-size:.95rem}
+.mini-cas{width:2.2rem;height:4.6rem;border-radius:.7rem;background:#E9E4DA;position:relative}
+.mini-cas i{position:absolute;left:22%;right:22%;height:.28rem;background:#B3122A;border-radius:2px}
+.mini-cas i.c{top:30%} .mini-cas i.t{top:52%}
 .copts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;flex:none}
 .copts .opt{min-height:3.8rem;font-size:.98rem}
 
@@ -247,34 +264,92 @@ footer .sp{flex:1}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;font-size:.85rem}
 kbd{font-family:var(--mono);font-size:.75rem;border:1px solid #bbb;border-bottom-width:2px;border-radius:6px;padding:.05rem .45rem;white-space:nowrap}
 
+.ios{display:none;font-size:.8rem;background:#fff;border:2px dashed var(--red);border-radius:12px;padding:.5rem .8rem;color:var(--ink)}
+.ios.show{display:block}
 /* responsive */
-@media (min-width:1400px){ :root{font-size:clamp(20px,1.15vw,40px)} }
-@media (max-width:1100px){ :root{font-size:16px} }
-@media (max-width:860px){
-  :root{font-size:14px}
-  html,body{overflow-x:hidden}
-  body{height:auto;min-height:100dvh;overflow-y:auto}
-  header{flex-wrap:wrap}
-  .teams{order:3;width:100%} .team{flex:1}
+/* Telefon gorizontal (iPhone landscape) — hammasi bir ekranda, ixcham */
+@media (orientation:landscape) and (max-height:520px){
+  :root{font-size:11px}
+  header{min-height:0;padding-top:calc(.3rem + var(--st));padding-bottom:.3rem;gap:.6rem}
+  .team{padding:.15rem .25rem .15rem .6rem;border-radius:10px}
+  .team .nm{max-width:5.5rem}
+  footer{padding-top:.3rem;padding-bottom:calc(.3rem + var(--sb))}
+  .fb{padding:.35rem .8rem}
+  .rp{flex-basis:24%;padding:1rem 1rem 1rem calc(1rem + var(--sl))}
+  .rp .big{font-size:4.5rem}
+  .rp .s{font-size:.6rem;margin-top:.4rem}
+  .rp .cap{display:none}
+  .pc{padding:1rem calc(1.4rem + var(--sr)) .6rem 1.4rem;gap:.7rem}
+  .h1{font-size:2.6rem} #v-menu .h1{font-size:3.4rem} #v2 .h1{font-size:2.3rem!important}
+  .pfoot{display:none}
+  .cards3 > div{font-size:.85rem}
+  .arc{padding-top:.5rem;padding-bottom:.5rem;gap:.6rem}
+  .qov{padding-top:.5rem;padding-bottom:.5rem;gap:.6rem}
+  .cell{font-size:1.8rem;border-radius:12px;min-height:0}
+  .cat{min-height:0;padding:.35rem;font-size:.8rem} .cat .ic{font-size:1.1rem}
+  .bcol,.board{gap:.45rem}
+  .qcard{font-size:1.5rem;padding:.7rem 1.2rem;border-radius:16px}
+  .qmid{min-height:0;flex:none} .clock{width:3.6rem;height:3.6rem;font-size:1.7rem}
+  .opt{min-height:3rem;padding:.6rem 1rem;font-size:1.1rem;border-radius:14px}
+  .mf2 .opt{min-height:3.6rem;font-size:1.8rem}
+  .intro{gap:.6rem} .intro .ic{font-size:3rem} .intro h2{font-size:2.6rem} .intro p{font-size:1rem}
+  .case{grid-template-columns:minmax(0,1fr) 11rem}
+  .cas{height:9rem;width:4.2rem} .cas .win{left:.9rem;right:.9rem}
+  .file{padding:.8rem 1rem} .file h3{font-size:1.4rem}
+}
+/* Vertikal (telefon / planshet) — ustma-ust, sahifa aylantiriladi */
+@media (orientation:portrait) and (max-width:1100px){
+  :root{font-size:clamp(14px, 3.9vw, 22px)}
+  body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+  html{overflow-x:hidden}
+  header{flex-wrap:wrap;gap:.5rem;position:sticky;top:0;z-index:20}
+  body.t-poster header{background:var(--cream)} body.t-arcade header{background:var(--pur)}
+  .crumb{font-size:.62rem}
+  .teams{order:3;width:100%} .team{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:.3rem;padding:.3rem .35rem .3rem .6rem}
+  .team .nm{grid-column:1;grid-row:1;max-width:none;font-size:.68rem}
+  .team .sc{grid-column:1;grid-row:2;text-align:left;min-width:0;font-size:1.3rem;line-height:1}
+  .team > span:last-child{grid-column:2;grid-row:1/3;align-self:center}
+  .team button{width:1.5rem;height:1.5rem;font-size:.85rem}
+  #v6 .rp .s{display:none}
   main{overflow:visible}
-  .view{position:relative;inset:auto;min-height:calc(100dvh - 8rem)}
+  .view{position:relative;inset:auto;min-height:calc(100dvh - 9rem)}
   .poster{flex-direction:column}
-  .rp{flex:none;min-height:15rem}
-  .rp .big{font-size:4rem}
-  .rp .vis{min-height:12rem}
-  .pc{padding:1.2rem 1rem;overflow:visible}
-  .h1,#v-menu .h1{font-size:2.3rem}
-  .cols,.cards3,.vs{grid-template-columns:1fr}
+  .rp{flex:none;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:1rem;padding:1rem calc(1.2rem + var(--sr)) 1rem calc(1.2rem + var(--sl));min-height:0}
+  .rp .big{font-size:4rem;grid-row:1}
+  .rp .s{grid-column:1/-1;grid-row:2;font-size:.6rem;margin-top:.5rem}
+  .rp .vis{grid-column:2;grid-row:1;height:9rem}
+  .rp .ctl{grid-column:1/-1;margin-top:.6rem}
+  .rp .cap{grid-column:1/-1}
+  #v-menu .rp,#v6 .rp{grid-template-columns:1fr}
+  #v-menu .rp .vis,#v6 .rp .vis{grid-column:1;height:8rem}
+  #v6 .rp .big{display:none}
+  #v2 .rp .vis{height:13rem}
+  .pc{padding:1.2rem calc(1.1rem + var(--sr)) 1.2rem calc(1.1rem + var(--sl));overflow:visible}
+  .h1,#v-menu .h1{font-size:2.4rem} #v2 .h1{font-size:2.1rem!important}
+  .cols,.cards3,.vs{grid-template-columns:1fr} .cols{gap:.2rem}
   .plan{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .arc{padding:1rem}
-  .board{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:4.5rem}
-  .cat{display:none}
-  .qov{position:fixed;overflow:auto}
-  .opts,.copts{grid-template-columns:1fr}
+  .sizebar .mk:not(.hiv){font-size:.55rem}
+  .arc{padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl));overflow:visible}
+  .atop{flex-wrap:wrap}
+  .board{grid-template-columns:1fr;gap:.5rem}
+  .bcol{grid-template-columns:1.25fr repeat(3,minmax(0,1fr));grid-template-rows:none;gap:.45rem}
+  .cat{min-height:3.6rem;font-size:.7rem;border-radius:12px} .cat .ic{font-size:1.1rem}
+  .cell{font-size:1.4rem;min-height:3.6rem;border-radius:12px;box-shadow:0 5px 0 var(--pur2)}
+  .cell.done{font-size:.8rem} .cell.done .who{font-size:.55rem;padding:.1rem .35rem}
+  .qov{position:fixed;inset:0;padding-top:calc(1rem + var(--st));padding-bottom:calc(1rem + var(--sb));z-index:30}
+  .qov.show{display:flex}
+  .qcard{font-size:1.3rem;padding:1rem}
+  .qmid{flex:none;min-height:0}
+  .opts,.copts{grid-template-columns:1fr} .qov.answered .opts{margin-top:0}
+  .opt{min-height:3.4rem;font-size:1rem}
   .case{grid-template-columns:1fr}
-  .qcard{font-size:1.3rem}
-  footer{position:sticky;bottom:0;flex-wrap:wrap}
+  .evid{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1rem}
+  .cas{height:9rem;width:4.4rem}
+  .intro{padding:1rem 0} .intro h2{font-size:2.2rem}
+  footer{position:sticky;bottom:0;flex-wrap:wrap;gap:.4rem;z-index:20}
+  footer .prog{display:none}
   body.t-poster footer{background:var(--cream)} body.t-arcade footer{background:var(--pur)}
+  #confetti{position:fixed}
 }
 @media (prefers-reduced-motion:reduce){.view.active,.dlg,.qov.show,.clock.low,.dbl{animation:none}}
 </style>
@@ -310,6 +385,7 @@ kbd{font-family:var(--mono);font-size:.75rem;border:1px solid #bbb;border-bottom
         <button class="lnk" data-act="settings">Jamoa nomlari</button>
         <button class="lnk" data-act="help">Tugmalar</button>
       </div>
+      <div class="ios" id="ios">📱 iPhone'da to'liq ekran: Safari'da <b>Ulashish ⬆︎ → “Bosh ekranga qo'shish”</b>, keyin ilovani bosh ekrandan oching.</div>
     </div>
   </section>
 
@@ -396,8 +472,8 @@ kbd{font-family:var(--mono);font-size:.75rem;border:1px solid #bbb;border-bottom
     <div class="intro" id="b-intro">
       <div class="ic">🎯</div>
       <h2>Kolloid doskasi</h2>
-      <p>Jamoalar navbat bilan katak tanlaydi. Qiyin savol — ko'proq ball. To'g'ri javob ballni beradi, xato bo'lsa boshqa jamoa <b>yarim ballni o'g'irlashi</b> mumkin.</p>
-      <div class="rules"><span>⏱ 30 soniya</span><span>4 mavzu × 3 savol</span><span>🎁 1 ta yashirin ×2 katak</span></div>
+      <p>Har savol <b>navbatdagi jamoaga</b> beriladi: 1-jamoa → 2-jamoa → 3-jamoa → yana 1-jamoa… Jamoa katakni o'zi tanlaydi. Xato yoki vaqt tugasa, boshqa jamoa <b>yarim ballni o'g'irlashi</b> mumkin.</p>
+      <div class="rules"><span>⏱ 30 soniya</span><span>6 mavzu × 3 savol = 18</span><span>🎁 1 ta yashirin ×2 katak</span></div>
       <button class="go" id="b-start">O'yinni boshlash</button>
     </div>
     <div class="atop" id="b-top" style="display:none">
@@ -413,7 +489,7 @@ kbd{font-family:var(--mono);font-size:.75rem;border:1px solid #bbb;border-bottom
       <div class="opts" id="q-opts"></div>
       <div class="res" id="q-res">
         <div class="exp" id="q-exp"></div>
-        <div class="rrow"><span class="rrow" id="q-steal"></span><span style="flex:1"></span><button class="wbtn" id="q-close">Doskaga qaytish →</button></div>
+        <div class="rrow"><span class="rrow" id="q-steal"></span><span style="flex:1"></span><span class="nextturn" id="q-nt"></span><button class="wbtn" id="q-close">Doskaga qaytish →</button></div>
       </div>
     </div>
   </section>
@@ -423,13 +499,18 @@ kbd{font-family:var(--mono);font-size:.75rem;border:1px solid #bbb;border-bottom
     <div class="intro" id="c-intro">
       <div class="ic">🕵️</div>
       <h2>Laboratoriya sirlari</h2>
-      <p>Laboratoriyaga 5 ta namuna keldi. Har birining hikoyasi va dalili bor. Jamoalar maslahatlashib <b>xulosa</b> chiqaradi — xuddi haqiqiy laborant kabi.</p>
-      <div class="rules"><span>👥 hamma jamoa javob beradi</span><span>✅ to'g'ri xulosa +200</span><span>⏱ 45 soniya</span></div>
+      <p>Siz — laborantsiz. 4 ta namunaning natijasini o'qing. Tez test kassetasida ikkita chiziq joyi bor: <b>C</b> — nazorat (test ishladimi?), <b>T</b> — test (antitana bormi?).</p>
+      <div class="ruleset">
+        <div><span class="mini-cas"><i class="c"></i><i class="t"></i></span>C + T<br>= musbat</div>
+        <div><span class="mini-cas"><i class="c"></i></span>faqat C<br>= manfiy</div>
+        <div><span class="mini-cas"><i class="t"></i></span>C yo'q<br>= yaroqsiz</div>
+      </div>
+      <div class="rules"><span>👥 hamma jamoa javob beradi</span><span>✅ +200</span><span>💡 qiynalsangiz — maslahat</span></div>
       <button class="go" id="c-start">Birinchi ish</button>
     </div>
     <div class="atop" id="c-top" style="display:none">
       <span class="pill" id="c-pill"></span>
-      <span class="sub">Jamoalar javob raqamini (1 / 2 / 3) barmoq bilan ko'rsatadi, so'ng o'qituvchi to'g'ri variantni bosadi</span>
+      <span class="sub">Jamoalar javob raqamini <b>1 / 2 / 3</b> barmoq bilan ko'rsatadi, so'ng o'qituvchi javobni bosadi</span>
       <div class="clock" id="c-clock" style="width:3.4rem;height:3.4rem;font-size:1.5rem;box-shadow:0 5px 0 #c9971a">45</div>
     </div>
     <div class="case" id="c-case" style="display:none">
@@ -449,7 +530,7 @@ kbd{font-family:var(--mono);font-size:.75rem;border:1px solid #bbb;border-bottom
     <div class="intro" id="f-intro">
       <div class="ic">⚡</div>
       <h2>Tezkor raund</h2>
-      <p>8 ta savol, har biriga <b>20 soniya</b>. Vaqt tugaganda javob ochiladi. To'g'ri javob — +100, birinchi bo'lib to'g'ri qo'l ko'targan jamoaga yana <b>+50</b>.</p>
+      <p>12 ta savol, har biriga <b>20 soniya</b>. Vaqt tugaganda javob ochiladi. To'g'ri javob — +100, birinchi bo'lib to'g'ri qo'l ko'targan jamoaga yana <b>+50</b>.</p>
       <div class="rules"><span>Mif yoki fakt?</span><span>Kolloid kimyo</span><span>OIV haqida</span></div>
       <button class="go" id="f-start">Boshladik!</button>
     </div>
@@ -516,9 +597,9 @@ const SECTIONS = [
   {title:"OIV va OITS",           short:"Slayd 1", min:1.5},
   {title:"OIV — kolloid zarracha",short:"Slayd 2", min:1.5},
   {title:"Uchta kolloid qurol",   short:"Slayd 3", min:1.5},
-  {title:"Kolloid doskasi",       short:"O'yin 1", min:8},
-  {title:"Laboratoriya sirlari",  short:"O'yin 2", min:5},
-  {title:"Tezkor raund",          short:"O'yin 3", min:4.5},
+  {title:"Kolloid doskasi",       short:"O'yin 1", min:10},
+  {title:"Laboratoriya sirlari",  short:"O'yin 2", min:4},
+  {title:"Tezkor raund",          short:"O'yin 3", min:6},
   {title:"Yakun",                 short:"Final",   min:2},
 ];
 
@@ -556,36 +637,51 @@ const BOARD = [
     {q:"Nega yog' asosidagi moylar lateks barerni zaiflashtiradi?", a:["Yog' lateksni muzlatadi","Yog' kauchukni bo'ktirib, plyonka mustahkamligini kamaytiradi","Yog' lateksni zaryadsizlantiradi","Ta'sir qilmaydi"], ok:1,
      ex:"Kauchuk — gidrofob polimer; yog'lar unga singib <b>bo'kish</b> va yupqalashishga olib keladi. Suv asosidagi vositalar xavfsiz."},
   ]},
+  {cat:"Kolloid sistemalar", ic:"🔬", q:[
+    {q:"Tindal effekti (nur yo'lining ko'rinishi) qaysi suyuqlikda kuzatiladi?", a:["Oltin zolida","Osh tuzi eritmasida","Distillangan suvda","Shakar eritmasida"], ok:0,
+     ex:"Faqat <b>kolloid</b> zarrachalar yorug'likni sochadi. Haqiqiy eritmalarda nur yo'li ko'rinmaydi — shu bilan ularni ajratish mumkin."},
+    {q:"Qaysi biri liofil (suvni “sevuvchi”) kolloid?", a:["Jelatina eritmasi","Oltin zoli","Kumush yodid zoli","Temir(III) gidroksid zoli"], ok:0,
+     ex:"<b>Liofil</b> kolloidlarda dispers faza suv bilan kuchli bog'lanadi va o'z-o'zidan eriydi: oqsillar, jelatina, kraxmal. Oltin zoli — liofob."},
+    {q:"Liofob zol zarrachalarini bir-biriga yopishib qolishdan nima saqlaydi?", a:["Qo'sh elektr qavat (bir xil zaryad)","Og'irlik kuchi","Zarrachalar rangi","Past harorat"], ok:0,
+     ex:"Zarrachalar <b>bir xil ishorali zaryad</b>ga ega va bir-birini itaradi. Elektrolit bu qavatni siqsa — koagulyatsiya boshlanadi."},
+  ]},
+  {cat:"OIV va profilaktika", ic:"🎗️", q:[
+    {q:"Butunjahon OITSga qarshi kurash kuni qachon nishonlanadi?", a:["1-dekabr","7-aprel","1-iyun","31-may"], ok:0,
+     ex:"<b>1-dekabr</b> — 1988-yildan beri. Ramzi — <b>qizil lenta</b>."},
+    {q:"OIV qaysi yo'l bilan YUQMAYDI?", a:["Tekshirilmagan qon quyilganda","Umumiy shpris orqali","Qo'l berib ko'rishganda","Davolanmagan onadan bolaga"], ok:2,
+     ex:"OIV kundalik muloqotda — <b>qo'l berish, quchoqlash, umumiy idish</b> orqali yuqmaydi."},
+    {q:"OIV testidagi “oyna davri” nima?", a:["Yuqqandan keyin antitanalar hali testda ko'rinmaydigan davr","Dori ichish vaqti","Kassetada natijani 15 daqiqa kutish","OITS bosqichi"], ok:0,
+     ex:"Antitanalar hosil bo'lishi uchun <b>bir necha hafta (3 oygacha)</b> kerak. Bu davrda test manfiy chiqishi mumkin — shuning uchun takror test o'tkaziladi."},
+  ]},
 ];
 const PTS = [100, 200, 300];
 
 // Laboratoriya sirlari: ev.c / ev.t — chiziq intensivligi (0..1); ev.vial — eritma rangi
 const CASES = [
-  {lvl:"OSON", no:"NAMUNA A-17", title:"Profilaktik ko'rik",
-   text:"Talaba ishga kirish uchun tekshiruvdan o'tmoqda. Oxirgi 6 oyda hech qanday xavfli holat bo'lmagan. Kasseta natijasi o'ng tomonda.",
-   ev:{c:1, t:0}, ask:"Xulosangiz?",
-   a:["Musbat — tasdiqlovchi tahlil kerak","Manfiy","Yaroqsiz — qayta test"], ok:1,
-   ex:"Faqat <b>C</b> chizig'i — test ishlagan, antitana topilmadi → <b>manfiy</b>. Xavfli holat 6 oydan beri bo'lmagani uchun “oyna davri” muammo emas."},
-  {lvl:"O'RTA", no:"NAMUNA B-04", title:"Xira chiziq",
-   text:"Laborant kassetaga qaradi: C chizig'i yorqin, T chizig'i esa zo'rg'a ko'rinadi. Hamkasbi: “Xira bo'lsa, hisobga olinmaydi” deydi.",
-   ev:{c:1, t:.25}, ask:"Hamkasbi haqmi?",
-   a:["Ha — natija manfiy","Yo'q — har qanday T chizig'i musbat, tasdiqlovchi tahlil kerak","Test yaroqsiz"], ok:1,
-   ex:"Xira bo'lsa ham <b>T chizig'i bor — natija musbat</b>: oltin zarrachalari kamroq to'plangan, xolos. Albatta laboratoriyada tasdiqlovchi tahlil o'tkaziladi."},
-  {lvl:"TUZOQ", no:"NAMUNA C-11", title:"Faqat bitta chiziq",
-   text:"Kassetada faqat bitta chiziq paydo bo'ldi — lekin u T belgisi yonida. C belgisi yonida hech narsa yo'q.",
+  {lvl:"1-ISH", no:"NAMUNA A", title:"Oddiy tekshiruv",
+   text:"Kassetaga namuna tomizildi, 15 daqiqa kutildi. Kassetadagi natijaga qarang.",
+   ev:{c:1, t:0}, ask:"Natija qanday?",
+   a:["Musbat (antitana bor)","Manfiy (antitana yo'q)","Yaroqsiz (qayta test)"], ok:1,
+   hint:"Faqat yuqoridagi C chizig'i bor. T joyi bo'sh.",
+   ex:"Faqat <b>C</b> — test ishlagan, lekin antitana topilmadi → <b>manfiy</b>."},
+  {lvl:"2-ISH", no:"NAMUNA B", title:"Xira chiziq",
+   text:"C chizig'i yorqin, T chizig'i esa juda xira. Laborant: “Xira chiziq hisobga olinmaydi” deydi.",
+   ev:{c:1, t:.25}, ask:"Laborant haqmi? Natija qanday?",
+   a:["Musbat (antitana bor)","Manfiy (antitana yo'q)","Yaroqsiz (qayta test)"], ok:0,
+   hint:"T chizig'i qanchalik xira bo'lmasin — u bormi yoki yo'qmi?",
+   ex:"Xira bo'lsa ham <b>T chizig'i bor → musbat</b>. Oltin zarrachalari kamroq to'plangan, xolos. Keyin albatta tasdiqlovchi tahlil qilinadi."},
+  {lvl:"3-ISH", no:"NAMUNA C", title:"Bitta chiziq — lekin qayerda?",
+   text:"Kassetada faqat bitta chiziq chiqdi. Diqqat bilan qarang: u qaysi harf yonida?",
    ev:{c:0, t:1}, ask:"Natija qanday?",
-   a:["Musbat","Manfiy","Yaroqsiz — test qayta o'tkaziladi"], ok:2,
-   ex:"<b>C chizig'i</b> kolloid oltin membrana bo'ylab oxirigacha oqib kelganini ko'rsatadi. U yo'q ekan — test ishlamagan, <b>natija yaroqsiz</b>, T ga qaralmaydi."},
-  {lvl:"QIYIN", no:"NAMUNA D-29", title:"Shoshilinch tekshiruv",
-   text:"Bemor 10 kun oldin sterillanmagan asbob bilan muolaja olgan. Xavotirda, bugun test topshirdi. Kasseta natijasi o'ng tomonda.",
-   ev:{c:1, t:0}, ask:"Bemorga nima deysiz?",
-   a:["OIV yo'q, xavotir bekor","Hozircha natija ishonchsiz — “oyna davri”, keyinroq takror test kerak","Natija musbat"], ok:1,
-   ex:"Yuqqandan keyin antitanalar hosil bo'lishi uchun bir necha hafta (3 oygacha) kerak — <b>“oyna davri”</b>. 10 kunda test manfiy chiqishi mumkin. Shifokor maslahati va <b>takror test</b> zarur."},
-  {lvl:"KOLLOID", no:"OMBOR · PARTIYA 7", title:"Ko'karib ketgan zol",
-   text:"Test ishlab chiqarishda kolloid oltin zoli tasodifan osh tuzi eritmasi bilan ifloslandi. Zol rangi <b>qizildan ko'k-binafshaga</b> o'zgardi.",
+   a:["Musbat (antitana bor)","Manfiy (antitana yo'q)","Yaroqsiz (qayta test)"], ok:2,
+   hint:"C — nazorat chizig'i. U chiqmasa, test umuman ishlaganmi?",
+   ex:"<b>C chizig'i yo'q</b> — kolloid oltin oxirigacha oqib kelmagan, test ishlamagan. T chiqqan bo'lsa ham <b>natija yaroqsiz</b>."},
+  {lvl:"4-ISH · KOLLOID", no:"OMBOR · PARTIYA 7", title:"Ko'karib ketgan zol",
+   text:"Test uchun tayyorlangan qizil kolloid oltin zoliga tasodifan osh tuzi eritmasi tushdi. Zol rangi <b>qizildan ko'k-binafshaga</b> o'zgardi.",
    ev:{vial:"#5B3A8E"}, ask:"Zol bilan nima bo'ldi?",
-   a:["Oltin oksidlandi","Elektrolit ta'sirida zarrachalar koagullandi (yiriklashdi)","Zol qizib ketdi"], ok:1,
-   ex:"NaCl qo'sh elektr qavatni siqib, zarrachalar <b>koagullanadi</b>. Yirik agregatlar uzunroq to'lqinni yutadi — rang <b>ko'k-binafsha</b>. Bunday partiya testga yaroqsiz!"},
+   a:["Oltin oksidlanib ketdi","Tuz ta'sirida zarrachalar yopishib, yiriklashdi (koagulyatsiya)","Zol qizib ketdi"], ok:1,
+   hint:"Elektrolit (tuz) kolloid zarrachalarning zaryadiga nima qiladi?",
+   ex:"Tuz qo'sh elektr qavatni siqadi → zarrachalar bir-birini itarmay qo'yadi va <b>koagullanadi</b>. Yirik agregatlar rangni ko'k-binafshaga o'zgartiradi. Bunday zol testga yaroqsiz!"},
 ];
 
 // Tezkor raund: mf:true — "Fakt / Mif" (ok:0 fakt, ok:1 mif)
@@ -604,6 +700,14 @@ const FAST = [
    ex:"Ikkalasi ham <b>fosfolipid ikki qavat</b>dan iborat. Liposomalar dori tashishda ishlatiladi."},
   {mf:true, q:"OIV bilan yashovchi odam bilan bir idishdan ovqatlanish xavfli.", ok:1,
    ex:"<b>Mif.</b> OIV so'lak, idish, qo'l berish orqali yuqmaydi."},
+  {mf:true, q:"Kolloid zarrachalar oddiy filtr qog'ozidan o'tib ketadi.", ok:0,
+   ex:"<b>Fakt.</b> Kolloid zarrachalar filtr qog'ozidan o'tadi, lekin <b>ultrafiltr</b> va membranalardan o'tmaydi (dializ shunga asoslangan)."},
+  {q:"Sut qanday dispers sistema?", a:["Emulsiya","Ko'pik","Aerozol","Gel"], ok:0,
+   ex:"Sut — <b>emulsiya</b>: yog' tomchilari suvda dispers holatda, oqsil (kazein) ularni barqarorlashtiradi."},
+  {mf:true, q:"OIVni odamning tashqi ko'rinishidan bilish mumkin.", ok:1,
+   ex:"<b>Mif.</b> OIV yillar davomida belgisiz kechadi — faqat <b>test</b> orqali aniqlanadi."},
+  {mf:true, q:"OIV bilan yashovchi ona davolanish bilan sog'lom farzand ko'rishi mumkin.", ok:0,
+   ex:"<b>Fakt.</b> Homiladorlikda antiretrovirus terapiya qabul qilinsa, virus bolaga o'tish xavfi juda past bo'ladi."},
   {mf:true, q:"Antiretrovirus terapiya OIVni organizmdan butunlay yo'qotadi.", ok:1,
    ex:"<b>Mif.</b> ART virusni nazorat qiladi, lekin to'liq davolamaydi. Virus yuklamasi aniqlanmaydigan darajaga tushsa, odam uni jinsiy yo'l bilan yuqtirmaydi."},
 ];
@@ -641,10 +745,10 @@ function makeCanvas(id){
 /* =====================================================================
    HOLAT (brauzerda saqlanadi)
    ===================================================================== */
-const KEY = "oits-kolloid-v2";
+const KEY = "oits-kolloid-v3";
 function freshGame(){
-  return {view:"menu", turn:0, board:{}, dbl:Math.floor(Math.random()*12), bStarted:false,
-          cI:0, cStarted:false, cAns:{}, fI:0, fStarted:false, fAns:{}, cred:{}};
+  return {view:"menu", turn:0, board:{}, dbl:Math.floor(Math.random()*18), bStarted:false,
+          cI:0, cStarted:false, cAns:{}, cHint:{}, fI:0, fStarted:false, fAns:{}, cred:{}};
 }
 function defaults(){
   return Object.assign(freshGame(), {n:3, teams:["Qizil lenta","Immunitet","Mitsella"].map(name => ({name, score:0})), timersOn:true});
@@ -829,7 +933,7 @@ class Virion {
 const V = {};
 V.menu = { el:$("#v-menu"),
   init(){
-    $("#plan").innerHTML = [["Slaydlar", "3 sahifa", 0, 4.5], ["Doska", "o'yin 1", 3, 8], ["Laboratoriya", "o'yin 2", 4, 5], ["Tezkor raund", "o'yin 3", 5, 4.5], ["Yakun", "g'olib", 6, 2]]
+    $("#plan").innerHTML = [["Slaydlar", "3 sahifa", 0, 4.5], ["Doska", "o'yin 1", 3, 10], ["Laboratoriya", "o'yin 2", 4, 4], ["Tezkor raund", "o'yin 3", 5, 6], ["Yakun", "g'olib", 6, 2]]
       .map(([t, s, g, m]) => `<button data-go="${g}"><span>${s} · ${String(m).replace(".", ",")} daq</span><b>${t}</b></button>`).join("");
     $("#teamcount").addEventListener("click", e => { const b = e.target.closest("[data-tc]"); if (!b) return; S.n = +b.dataset.tc; if (S.turn >= S.n) S.turn = 0; save(); renderTeams(); this.render(); });
     this.render();
@@ -880,15 +984,14 @@ V[3] = { el:$("#v3"), cur:null,
     const st = S.bStarted;
     $("#b-intro").style.display = st ? "none" : ""; $("#b-top").style.display = st ? "" : "none"; $("#board").style.display = st ? "" : "none";
     if (!st) return;
-    $("#b-turn").innerHTML = `Navbat: <i style="background:${TEAM_COLORS[S.turn]}"></i>${esc(S.teams[S.turn].name)}`;
-    let h = BOARD.map(c => `<div class="cat"><span class="ic">${c.ic}</span>${esc(c.cat)}</div>`).join("");
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++){
-      const idx = c*3 + r, d = S.board[idx];
-      if (d) h += `<button class="cell done" data-cell="${idx}">${PTS[r]}${d.team != null ? `<span class="who" style="background:${TEAM_COLORS[d.team]}">${esc(S.teams[d.team].name)} +${d.pts}</span>` : `<span class="who" style="background:rgba(255,255,255,.15)">hech kim</span>`}</button>`;
-      else h += `<button class="cell" data-cell="${idx}">${PTS[r]}</button>`;
-    }
-    $("#board").innerHTML = h;
-    const left = 12 - Object.keys(S.board).length;
+    $("#b-turn").style.background = TEAM_COLORS[S.turn];
+    $("#b-turn").innerHTML = `Navbat: ${esc(S.teams[S.turn].name)}`;
+    $("#board").innerHTML = BOARD.map((c, ci) => `<div class="bcol"><div class="cat"><span class="ic">${c.ic}</span>${esc(c.cat)}</div>` + [0, 1, 2].map(r => {
+      const idx = ci*3 + r, d = S.board[idx];
+      if (d) return `<button class="cell done" data-cell="${idx}">${PTS[r]}${d.team != null ? `<span class="who" style="background:${TEAM_COLORS[d.team]}">${esc(S.teams[d.team].name)} +${d.pts}</span>` : `<span class="who" style="background:rgba(255,255,255,.15)">hech kim</span>`}</button>`;
+      return `<button class="cell" data-cell="${idx}" aria-label="${esc(c.cat)} ${PTS[r]}">${PTS[r]}</button>`;
+    }).join("") + `</div>`).join("");
+    const left = BOARD.length*3 - Object.keys(S.board).length;
     $("#b-sub").innerHTML = left ? `Qolgan kataklar: <b>${left}</b> · navbatdagi jamoa katak tanlaydi` : `Doska tugadi! Keyingi o'yinga o'ting <b>→</b>`;
   },
   open(idx){
@@ -902,14 +1005,16 @@ V[3] = { el:$("#v3"), cur:null,
     $("#q-opts").innerHTML = q.a.map((t, k) => `<button class="opt" data-o="${k}"><span class="sh">${SHAPES[k]}</span><span>${esc(t)}</span></button>`).join("");
     $("#q-res").classList.remove("show"); $("#q-cancel").style.display = ""; $("#qov").classList.remove("answered");
     $("#qov").classList.add("show");
-    qtStart($("#q-clock"), BOARD_SEC);
+    qtStart($("#q-clock"), BOARD_SEC, () => this.answer(-1));
   },
   answer(k){
     const C = this.cur; if (!C || C.answered) return;
     C.answered = true; qtStop(); $("#q-cancel").style.display = "none"; $("#qov").classList.add("answered");
     const ok = k === C.q.ok;
     $$("#q-opts .opt").forEach((b, j) => b.classList.add(j === C.q.ok ? "right" : j === k ? "wrong" : "dim"));
-    $("#q-exp").innerHTML = (ok ? `<b>To'g'ri! +${C.pts}</b> · ` : `<b>Xato.</b> `) + C.q.ex;
+    $("#q-exp").innerHTML = (ok ? `<b>To'g'ri! +${C.pts}</b> · ` : k < 0 ? `<b>Vaqt tugadi!</b> ` : `<b>Xato.</b> `) + C.q.ex;
+    S.turn = (C.team + 1) % S.n; renderTeams();
+    const nt = $("#q-nt"); nt.style.background = TEAM_COLORS[S.turn]; nt.textContent = `Keyingi savol: ${S.teams[S.turn].name}`;
     if (ok){ addScore(C.team, C.pts); S.board[C.idx] = {team:C.team, pts:C.pts}; $("#q-steal").innerHTML = ""; }
     else {
       S.board[C.idx] = {team:null, pts:0};
@@ -925,7 +1030,6 @@ V[3] = { el:$("#v3"), cur:null,
   },
   closeQ(silent){
     const C = this.cur; $("#qov").classList.remove("show"); qtStop(); this.cur = null;
-    if (!silent && C && C.answered){ S.turn = (S.turn + 1) % S.n; save(); }
     this.render(); renderTeams();
   },
   step(){ if (this.cur){ if (this.cur.answered) this.closeQ(); } else if (!S.bStarted) this.start(); },
@@ -948,11 +1052,12 @@ V[4] = { el:$("#v4"),
     if (!st){ $("#c-res").classList.remove("show"); return; }
     const c = CASES[S.cI], a = S.cAns[S.cI];
     $("#c-pill").textContent = `🕵️ ISH ${S.cI + 1} / ${CASES.length}`;
-    $("#c-file").innerHTML = `<span class="stamp">${a === undefined ? "TAHLILDA" : "YOPILDI"}</span><span class="lvl">${c.lvl}</span><span class="no">${c.no}</span><h3>${esc(c.title)}</h3><p>${c.text}</p><div class="ask">❓ ${esc(c.ask)}</div>`;
+    $("#c-file").innerHTML = `<span class="stamp">${a === undefined ? "TAHLILDA" : "YOPILDI"}</span><span class="lvl">${c.lvl}</span><span class="no">${c.no}</span><h3>${esc(c.title)}</h3><p>${c.text}</p><div class="ask">❓ ${esc(c.ask)}</div>` + (a === undefined ? (S.cHint[S.cI] ? `<div class="hint">💡 ${esc(c.hint)}</div>` : `<button class="hintb" id="c-hint">💡 Maslahat</button>`) : "");
+    const hb = $("#c-hint"); if (hb) hb.addEventListener("click", () => { S.cHint[S.cI] = true; save(); this.render(); });
     const ev = c.ev;
     $("#c-evid").innerHTML = ev.vial
       ? `<span class="l">DALIL</span><div style="display:flex;gap:1rem;align-items:flex-end"><div style="text-align:center"><div class="vial" style="--sol:#B3122A"></div><small style="opacity:.7">oldin</small></div><div style="text-align:center"><div class="vial" style="--sol:${ev.vial}"></div><small style="opacity:.7">keyin</small></div></div>`
-      : `<span class="l">KASSETA</span><div class="cas"><div class="win">${ev.c ? `<div class="ln c" style="opacity:${ev.c}"></div>` : ""}${ev.t ? `<div class="ln t" style="opacity:${ev.t}"></div>` : ""}</div><span class="lt c">C</span><span class="lt t">T</span><div class="well"></div></div>`;
+      : `<span class="l">KASSETA</span><div class="cas"><div class="win">${ev.c ? `<div class="ln c" style="opacity:${ev.c}"></div>` : ""}${ev.t ? `<div class="ln t" style="opacity:${ev.t}"></div>` : ""}</div><span class="lt c">C</span><span class="lt t">T</span><div class="well"></div></div><div class="leg"><b>C</b> nazorat — test ishladi<br><b>T</b> test — antitana bor</div>`;
     $("#c-opts").innerHTML = c.a.map((t, k) => {
       const cls = a === undefined ? "" : k === c.ok ? "right" : k === a ? "wrong" : "dim";
       return `<button class="opt ${cls}" data-o="${k}"><span class="sh">${k + 1}</span><span>${esc(t)}</span></button>`;
@@ -1067,6 +1172,8 @@ function fullscreen(){
         else (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen())?.catch?.(() => {}); } catch(e) {}
 }
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("#f-full").style.display = "none";
+const isIOS = /iPhone|iPod/.test(navigator.userAgent) || (/iPad/.test(navigator.userAgent)) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (isIOS && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches) $("#ios").classList.add("show");
 
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g){ go(+g.dataset.go); return; }
