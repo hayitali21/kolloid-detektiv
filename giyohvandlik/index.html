@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Giyohvandlikka qarshi">
+<meta name="theme-color" content="#0A8F4F">
+<title>Biz giyohvandlikka qarshimiz</title>
+<style>
+:root{
+  --red:#0A8F4F; --red2:#056236; --cream:#F4F1EA; --ink:#111; --ink2:#55524B;
+  --pur:#12305E; --pur2:#0A1D40; --pink:#FF4F6D; --blue:#2E86DE; --yel:#FFC93C; --teal:#2EC4B6; --orng:#F5A623;
+  --disp:"Inter Display","Inter","Segoe UI",system-ui,Arial,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  font-size:clamp(13px, min(1.46vw, 2.6vh), 56px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px); --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--body);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+body.t-poster{background:var(--cream);color:var(--ink)}
+body.t-arcade{background:var(--pur);color:#fff}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+
+/* ---------- Header ---------- */
+header{display:flex;align-items:center;gap:1rem;padding:calc(.5rem + var(--st)) calc(1.2rem + var(--sr)) .5rem calc(1.2rem + var(--sl));flex:none;min-height:3.2rem}
+.crumb{flex:1;min-width:0;font-size:.7rem;letter-spacing:.25em;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-poster .crumb .num{color:var(--red)}
+.t-arcade .crumb .num{color:var(--yel)}
+.crumb .num{margin-right:.6rem}
+#timer{font-family:var(--mono);font-weight:700;font-size:1.05rem;padding:.2rem .8rem;border-radius:999px;cursor:pointer;min-width:5rem;text-align:center}
+.t-poster #timer{border:2px solid var(--ink)} .t-arcade #timer{background:rgba(255,255,255,.12)}
+#timer.paused{opacity:.45} #timer.over{color:var(--pink)} #timer.hide{visibility:hidden}
+.teams{display:flex;gap:.5rem}
+.team{display:flex;align-items:center;gap:.45rem;border-radius:14px;padding:.25rem .35rem .25rem .8rem;font-weight:800;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .2s}
+.team .nm{font-size:.8rem;max-width:7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team .sc{font-family:var(--disp);font-size:1.25rem;min-width:2.6rem;text-align:right}
+.team button{width:1.1rem;height:1.1rem;border-radius:50%;background:rgba(0,0,0,.2);font-size:.7rem;line-height:1}
+.team.turn{transform:translateY(-2px);box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 3px #fff}
+.team.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.12)}}
+
+/* ---------- Main ---------- */
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+.view{display:none;position:absolute;inset:0}
+.view.active{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Footer ---------- */
+footer{display:flex;align-items:center;gap:.6rem;padding:.5rem calc(1.2rem + var(--sr)) calc(.5rem + var(--sb)) calc(1.2rem + var(--sl));flex:none}
+footer .sp{flex:1}
+.fb{font-size:.8rem;font-weight:700;padding:.45rem 1rem;border-radius:999px;letter-spacing:.04em}
+.t-poster .fb{border:2px solid var(--ink)} .t-poster .fb:hover{background:var(--ink);color:var(--cream)}
+.t-poster .fb.main{background:var(--red);border-color:var(--red);color:#fff}
+.t-arcade .fb{background:rgba(255,255,255,.1)} .t-arcade .fb:hover{background:rgba(255,255,255,.2)}
+.t-arcade .fb.main{background:#fff;color:var(--pur);box-shadow:0 4px 0 var(--pur2)}
+.fb.off{opacity:.55}
+.fb:disabled{opacity:.3;cursor:default}
+.prog{display:flex;gap:.3rem}
+.prog i{width:1.6rem;height:.3rem;border-radius:3px;background:currentColor;opacity:.2;cursor:pointer}
+.prog i.on{opacity:1}
+.t-poster .prog i.on{background:var(--red)} .t-arcade .prog i.on{background:var(--yel)}
+
+/* =========================================================
+   POSTER (slaydlar)
+   ========================================================= */
+.poster{flex-direction:row}
+.rp{flex:0 0 33%;background:var(--red);color:#fff;display:flex;flex-direction:column;padding:1.6rem 2rem 1.6rem calc(2rem + var(--sl));position:relative;min-width:0}
+.rp .big{font-family:var(--disp);font-weight:800;font-size:8rem;line-height:.8;letter-spacing:-.05em}
+.rp .s{font-size:.7rem;letter-spacing:.3em;font-weight:700;margin-top:.9rem}
+.rp .vis{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+.rp canvas{position:absolute;inset:0;width:100%;height:100%}
+.rp .ctl{display:flex;gap:.5rem;flex-wrap:wrap;position:relative;z-index:2}
+.rp .ctl button{background:#fff;color:var(--red);font-weight:800;font-size:.8rem;padding:.5rem 1rem;border-radius:999px;box-shadow:0 4px 0 var(--red2)}
+.rp .ctl button.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.rp .cap{font-size:.75rem;opacity:.9;position:relative;z-index:2;margin-top:.5rem;min-height:2.4em;line-height:1.35}
+.ribbon path{fill:none;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+.pc{flex:1;min-width:0;padding:1.4rem calc(2.6rem + var(--sr)) 1rem 2.6rem;display:flex;flex-direction:column;gap:1rem;overflow-x:hidden;overflow-y:auto}
+.k{font-size:.7rem;letter-spacing:.3em;font-weight:800;color:var(--red);text-transform:uppercase}
+.h1{font-family:var(--disp);font-weight:800;font-size:3.3rem;line-height:.95;letter-spacing:-.03em;text-transform:uppercase}
+.h1 em{font-style:normal;color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink);gap:1.4rem}
+.cols > div{padding-top:.7rem;font-size:.85rem;line-height:1.35;color:var(--ink2)}
+.cols b.n{display:block;font-family:var(--disp);font-size:2rem;font-weight:800;color:var(--ink);margin-bottom:.3rem;letter-spacing:-.02em;line-height:1}
+.cols b{color:var(--ink)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.vs > div{border:3px solid var(--ink);padding:.8rem 1rem;font-size:.88rem;line-height:1.35;color:var(--ink2)}
+.vs > div.dark{background:var(--ink);color:#d9d4c8}
+.vs .t{font-family:var(--disp);font-weight:800;font-size:1.7rem;color:var(--ink);display:block;margin-bottom:.2rem}
+.vs .dark .t{color:#fff}
+.vs .t small{font-size:.6rem;letter-spacing:.2em;font-weight:700;color:var(--red);margin-left:.5rem;vertical-align:middle}
+.vs b{color:var(--ink)}
+.line{border-top:1px solid var(--ink);padding-top:.6rem;font-size:.85rem;display:flex;gap:1rem;align-items:baseline;line-height:1.35}
+.line > b{font-size:.62rem;letter-spacing:.25em;color:var(--red);white-space:nowrap}
+.sizebar{position:relative;height:5rem;margin:0 .4rem;flex:none}
+.sizebar .zn{position:absolute;top:1.8rem;height:1.5rem;display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.sizebar .zn.a,.sizebar .zn.c{background:#E4DED2;color:var(--ink2)} .sizebar .zn.b{background:var(--ink);color:#fff}
+.sizebar .mk{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-size:.65rem;font-weight:700;white-space:nowrap}
+.sizebar .mk i{width:2px;height:1.8rem;background:var(--ink)}
+.sizebar .mk.hiv{color:var(--red);font-size:.8rem;font-weight:900} .sizebar .mk.hiv i{background:var(--red);width:3px}
+.sizebar .tk{white-space:nowrap;position:absolute;top:3.5rem;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;color:var(--ink2)}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;flex:1;min-height:0}
+.cards3 > div{border-top:6px solid var(--ink);background:#fff;padding:.8rem .9rem;display:flex;flex-direction:column;gap:.4rem;font-size:.78rem;line-height:1.4;color:var(--ink2);min-height:0;overflow:hidden}
+.cards3 > div:nth-child(1){border-color:var(--red)}
+.cards3 .ic{font-size:1.5rem;line-height:1}
+.cards3 .t{font-family:var(--disp);font-weight:800;font-size:1.2rem;color:var(--ink);line-height:1.05}
+.cards3 b{color:var(--ink)}
+.cards3 .mini{margin-top:auto;font-family:var(--mono);font-size:.68rem;color:var(--red);font-weight:700}
+.pfoot{margin-top:auto;display:flex;justify-content:space-between;font-size:.6rem;letter-spacing:.25em;font-weight:800;border-top:1px solid var(--ink);padding-top:.5rem}
+
+/* menu */
+#v-menu .pc{justify-content:center;gap:1.2rem}
+#v-menu .h1{font-size:4.6rem}
+#v-menu .lead{font-size:1.05rem;color:var(--ink2);max-width:34rem;line-height:1.45}
+.plan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:3px solid var(--ink)}
+.plan button{text-align:left;padding:.6rem .6rem .2rem 0;font-size:.8rem;line-height:1.2;color:var(--ink2)}
+.plan button b{display:block;font-family:var(--disp);font-size:1.2rem;color:var(--ink);white-space:nowrap}
+.plan button:hover b{color:var(--red)}
+.plan button span{font-family:var(--mono);font-size:.62rem;color:var(--red);font-weight:700}
+.mact{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
+.bigbtn{background:var(--red);color:#fff;font-weight:800;font-size:1.15rem;padding:.8rem 1.8rem;border-radius:999px;box-shadow:0 5px 0 var(--red2)}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red2)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;font-size:.8rem;font-weight:800}
+.seg button{padding:.45rem .9rem}
+.seg button.on{background:var(--ink);color:var(--cream)}
+.lnk{font-size:.8rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* =========================================================
+   ARCADE (o'yinlar)
+   ========================================================= */
+.arc{flex-direction:column;padding:.8rem calc(1.6rem + var(--sr)) 1rem calc(1.6rem + var(--sl));gap:.9rem;overflow-y:auto}
+.atop{display:flex;align-items:center;gap:1rem;flex:none}
+.pill{background:#fff;color:var(--pur);font-weight:800;border-radius:999px;padding:.4rem 1rem;font-size:.85rem;white-space:nowrap}
+.atop .sub{font-size:.85rem;opacity:.85;flex:1;min-width:0}
+.atop .sub b{color:var(--yel)}
+.turnbox{font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:.5rem;white-space:nowrap;background:rgba(255,255,255,.12);padding:.4rem 1rem;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.nextturn{font-weight:800;font-size:.85rem;padding:.35rem .9rem;border-radius:999px;color:#fff}
+.turnbox i{width:.9rem;height:.9rem;border-radius:50%}
+
+/* doska */
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem}
+.bcol{display:grid;grid-template-rows:auto repeat(3,minmax(0,1fr));gap:.6rem;min-height:0}
+.cat{background:var(--pur2);border-radius:16px;padding:.55rem .5rem;min-height:4.2rem;justify-content:center;text-align:center;font-weight:800;font-size:.85rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.cat .ic{font-size:1.5rem}
+.cell{border-radius:18px;font-family:var(--disp);font-weight:800;font-size:2.1rem;min-height:3rem;color:var(--pur);background:#fff;box-shadow:0 7px 0 var(--pur2);transition:transform .15s}
+.cell:hover{transform:translateY(-3px)}
+.cell:active{transform:translateY(3px);box-shadow:0 3px 0 var(--pur2)}
+.cell.done{background:rgba(255,255,255,.07);box-shadow:none;color:rgba(255,255,255,.35);font-size:1rem;cursor:default;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem}
+.cell.done .who{font-family:var(--body);font-size:.68rem;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;padding:.15rem .6rem;border-radius:999px;color:#fff}
+
+/* savol oynasi */
+.qov{position:absolute;inset:0;background:var(--pur);display:none;flex-direction:column;padding:.8rem calc(1.6rem + var(--sr)) 1rem calc(1.6rem + var(--sl));gap:.9rem;z-index:5;overflow-y:auto}
+.qov.show{display:flex;animation:fade .3s}
+.qov.answered .qmid{display:none}
+.qov.answered .opts{margin-top:auto}
+.qcard{background:#fff;color:#1b1240;border-radius:24px;padding:1.2rem 1.8rem;font-family:var(--disp);font-weight:800;font-size:1.75rem;line-height:1.2;text-align:center;box-shadow:0 9px 0 var(--pur2);flex:none}
+.qcard .tag{display:block;font-family:var(--body);font-size:.7rem;letter-spacing:.25em;color:var(--pink);margin-bottom:.4rem}
+.qmid{display:flex;align-items:center;justify-content:center;gap:1.5rem;flex:1;min-height:5.5rem}
+.clock{width:5rem;height:5rem;border-radius:50%;background:var(--yel);color:var(--pur);font-family:var(--disp);font-weight:900;font-size:2.3rem;display:flex;align-items:center;justify-content:center;box-shadow:0 7px 0 #c9971a;flex:none}
+.clock.low{background:var(--pink);color:#fff;box-shadow:0 7px 0 #b3263f;animation:pop 1s infinite}
+.clock.off{opacity:.25;animation:none}
+.dbl{font-family:var(--disp);font-weight:900;font-size:1.6rem;color:var(--yel);letter-spacing:.05em;animation:pop 1s infinite}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;flex:none}
+.opt{border-radius:18px;padding:.9rem 1.2rem;font-size:1.15rem;font-weight:800;display:flex;gap:.9rem;align-items:center;text-align:left;box-shadow:0 7px 0 rgba(0,0,0,.3);color:#fff;min-height:4.2rem;transition:opacity .3s,transform .2s}
+.opt .sh{font-size:1.4rem;flex:none;width:1.6rem;text-align:center}
+.opt:nth-child(1){background:var(--pink)} .opt:nth-child(2){background:var(--blue)} .opt:nth-child(3){background:var(--orng)} .opt:nth-child(4){background:var(--teal)}
+.opt.dim{opacity:.25}
+.opt.right{outline:5px solid #fff;outline-offset:3px;transform:scale(1.02)}
+.opt.right::after{content:"✓";margin-left:auto;font-size:1.6rem}
+.opt.wrong::after{content:"✗";margin-left:auto;font-size:1.6rem}
+.res{display:none;flex-direction:column;gap:.6rem;flex:none}
+.res.show{display:flex;animation:fade .3s}
+.exp{background:rgba(255,255,255,.1);border-left:5px solid var(--yel);border-radius:10px;padding:.6rem 1rem;font-size:.92rem;line-height:1.4}
+.exp b{color:var(--yel)}
+.rrow{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.rrow .l{font-size:.72rem;letter-spacing:.15em;font-weight:800;opacity:.75;margin-right:.2rem;text-transform:uppercase}
+.tbtn{border-radius:999px;padding:.4rem .9rem;font-weight:800;font-size:.82rem;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3);opacity:.55}
+.tbtn.on{opacity:1;outline:3px solid #fff;outline-offset:2px}
+.wbtn{background:#fff;color:var(--pur);border-radius:999px;padding:.5rem 1.2rem;font-weight:800;font-size:.9rem;box-shadow:0 4px 0 var(--pur2)}
+.wbtn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.wbtn:disabled{opacity:.3}
+
+/* laboratoriya */
+.case{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 13rem;gap:1.2rem}
+.file{background:#FFF8E7;color:#2a2418;border-radius:18px;padding:1.1rem 1.4rem;box-shadow:0 8px 0 var(--pur2);display:flex;flex-direction:column;gap:.5rem;position:relative;min-height:0;overflow:hidden}
+.file .stamp{position:absolute;right:1.2rem;top:1rem;border:3px solid var(--red);color:var(--red);font-weight:900;letter-spacing:.15em;font-size:.72rem;padding:.2rem .6rem;transform:rotate(6deg);border-radius:6px}
+.file .no{font-family:var(--mono);font-size:.72rem;font-weight:700;color:#8a7a55;letter-spacing:.1em}
+.file h3{font-family:var(--disp);font-weight:800;font-size:1.6rem;line-height:1.1}
+.file p{font-size:.98rem;line-height:1.45}
+.file .ask{margin-top:auto;font-weight:800;font-size:1.05rem;border-top:2px dashed #d8c9a3;padding-top:.6rem}
+.file .lvl{font-size:.62rem;font-weight:800;letter-spacing:.2em;color:#fff;background:var(--pink);border-radius:999px;padding:.15rem .6rem;align-self:flex-start}
+.evid{background:var(--pur2);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.8rem}
+.evid .l{font-size:.62rem;letter-spacing:.25em;font-weight:800;opacity:.7}
+.cas{position:relative;width:5.2rem;height:11.5rem;border-radius:1.4rem;background:#E9E4DA;box-shadow:inset 0 0 0 2px #CFC8BA,0 6px 0 rgba(0,0,0,.3)}
+.cas .win{position:absolute;left:1.15rem;right:1.15rem;top:20%;height:46%;background:#FBF8F2;border-radius:.3rem;box-shadow:inset 0 0 0 1px #CFC8BA}
+.cas .ln{position:absolute;left:12%;right:12%;height:7%;border-radius:2px;background:#B3122A}
+.cas .ln.c{top:22%} .cas .ln.t{top:66%}
+.cas .lt{position:absolute;right:.3rem;font-family:var(--mono);font-size:.65rem;color:#6E685C;font-weight:700}
+.cas .lt.c{top:calc(20% + 46%*.22 - .2rem)} .cas .lt.t{top:calc(20% + 46%*.66 - .2rem)}
+.cas .well{position:absolute;left:50%;bottom:9%;width:1.7rem;height:1.7rem;transform:translateX(-50%);border-radius:50%;background:#D9D2C4;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.vial{width:3.6rem;height:8rem;border-radius:0 0 1.8rem 1.8rem;border:3px solid #fff;border-top:0;position:relative;overflow:hidden}
+.vial::before{content:"";position:absolute;left:0;right:0;bottom:0;height:75%;background:var(--sol,#B3122A)}
+.leg{font-size:.7rem;line-height:1.45;text-align:left;opacity:.9}
+.leg b{display:inline-block;width:1.2rem;color:var(--yel)}
+.hintb{align-self:flex-start;background:#2a2418;color:#FFF8E7;border-radius:999px;padding:.3rem .9rem;font-size:.8rem;font-weight:800}
+.hint{background:#FFE7A8;border-radius:10px;padding:.45rem .8rem;font-size:.9rem;font-weight:600}
+.ruleset{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.ruleset > div{background:rgba(255,255,255,.08);border-radius:16px;padding:.7rem 1rem;display:flex;align-items:center;gap:.8rem;font-weight:800;font-size:.95rem}
+.mini-cas{width:2.2rem;height:4.6rem;border-radius:.7rem;background:#E9E4DA;position:relative}
+.mini-cas i{position:absolute;left:22%;right:22%;height:.28rem;background:#B3122A;border-radius:2px}
+.mini-cas i.c{top:30%} .mini-cas i.t{top:52%}
+.copts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;flex:none}
+.copts .opt{min-height:3.8rem;font-size:.98rem}
+
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;flex:none}
+.chain > div{background:#fff;border-top:5px solid var(--ink);padding:.55rem .7rem;font-size:.74rem;line-height:1.3;color:var(--ink2);position:relative}
+.chain > div:nth-child(1){border-color:#9BD3B4} .chain > div:nth-child(2){border-color:#F5C04A} .chain > div:nth-child(3){border-color:#F28A3B} .chain > div:nth-child(4){border-color:#D7263D}
+.chain b{display:block;font-family:var(--disp);font-size:1.05rem;color:var(--ink);margin-bottom:.15rem}
+.chain i{font-style:normal;font-family:var(--mono);font-size:.6rem;font-weight:700;color:var(--red)}
+.phone{width:100%;max-width:13rem;background:#08142e;border-radius:1.4rem;padding:.7rem .6rem .8rem;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18);display:flex;flex-direction:column;gap:.45rem}
+.phone .who{font-size:.62rem;opacity:.75;text-align:center;font-weight:800;letter-spacing:.08em;padding-bottom:.3rem;border-bottom:1px solid rgba(255,255,255,.12)}
+.bub{background:#fff;color:#111;border-radius:14px 14px 14px 4px;padding:.45rem .6rem;font-size:.78rem;line-height:1.3;align-self:flex-start;max-width:94%}
+.bub.me{background:var(--teal);color:#062a26;border-radius:14px 14px 4px 14px;align-self:flex-end;font-weight:800;letter-spacing:.2em}
+.chips{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}
+.chips span{background:rgba(255,255,255,.1);border-radius:16px;padding:.7rem 1.1rem;font-weight:800;font-size:1rem}
+.copts .opt{font-size:.9rem;line-height:1.25}
+#v0 .h1,#v1 .h1{font-size:2.9rem}
+#v0 .vs > div{font-size:.8rem;padding:.6rem .9rem} #v0 .vs .t{font-size:1.45rem}
+#v0 .cols b.n,#v1 .cols b.n{font-size:1.55rem}
+#v0 .cols > div,#v1 .cols > div{font-size:.78rem}
+#v0 .pc,#v1 .pc{gap:.8rem}
+/* tezkor raund */
+.mf2 .opt{justify-content:center;font-family:var(--disp);font-size:2.2rem;letter-spacing:.1em;min-height:5.5rem}
+.mf2 .opt:nth-child(1){background:var(--teal)} .mf2 .opt:nth-child(2){background:var(--pink)}
+
+/* o'yin kirish ekrani */
+.intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;text-align:center}
+.intro .ic{font-size:4.5rem;line-height:1}
+.intro h2{font-family:var(--disp);font-weight:900;font-size:3.2rem;line-height:1;text-transform:uppercase}
+.intro p{font-size:1.05rem;opacity:.88;max-width:40rem;line-height:1.45}
+.intro p b{color:var(--yel)}
+.intro .rules{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+.intro .rules span{background:rgba(255,255,255,.1);border-radius:999px;padding:.45rem 1rem;font-size:.85rem;font-weight:700}
+.intro .go{background:var(--yel);color:var(--pur);font-family:var(--disp);font-weight:900;font-size:1.4rem;padding:.8rem 2.2rem;border-radius:999px;box-shadow:0 7px 0 #c9971a}
+.intro .go:active{transform:translateY(4px);box-shadow:0 3px 0 #c9971a}
+
+/* yakun */
+.rank{display:flex;flex-direction:column}
+.rk{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:1rem;border-top:3px solid var(--ink);padding:.45rem 0;opacity:0;transform:translateX(-14px);transition:all .5s}
+.rk.in{opacity:1;transform:none}
+.rk .p{font-family:var(--disp);font-weight:800;font-size:1.8rem;color:var(--ink2)}
+.rk .n{font-family:var(--disp);font-weight:800;font-size:1.5rem;display:flex;align-items:center;gap:.7rem;min-width:0}
+.rk .n i{width:1rem;height:1rem;border-radius:50%;flex:none}
+.rk .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .s{font-family:var(--disp);font-weight:800;font-size:2.2rem}
+.rk.win .p,.rk.win .s{color:var(--red)}
+.concl{display:flex;flex-direction:column;gap:.45rem;counter-reset:c}
+.concl li{list-style:none;counter-increment:c;position:relative;padding-left:2.3rem;font-size:.88rem;line-height:1.35;color:var(--ink2);opacity:0;transform:translateY(6px);transition:all .5s}
+.concl li::before{content:"0" counter(c);position:absolute;left:0;top:0;font-family:var(--disp);font-weight:800;color:var(--red)}
+.concl li b{color:var(--ink)}
+.concl li.in{opacity:1;transform:none}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.7);padding:1rem}
+.modal.show{display:flex}
+.dlg{background:#fff;color:var(--ink);border-radius:20px;padding:1.4rem 1.6rem;max-width:32rem;width:100%;max-height:90vh;overflow:auto;animation:fade .25s;box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.dlg h3{font-family:var(--disp);font-weight:800;font-size:1.5rem;margin-bottom:.8rem;text-transform:uppercase}
+.dlg .body{font-size:.9rem;color:var(--ink2);display:flex;flex-direction:column;gap:.6rem}
+.dlg .acts{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.2rem;flex-wrap:wrap}
+.dlg .acts button{font-weight:800;font-size:.85rem;padding:.5rem 1.1rem;border-radius:999px;border:2px solid var(--ink)}
+.dlg .acts button.solid{background:var(--red);border-color:var(--red);color:#fff}
+.dlg input[type=text]{font:inherit;font-size:.9rem;border:2px solid #ddd;border-radius:10px;padding:.45rem .7rem;width:100%}
+.dlg input[type=text]:focus{border-color:var(--red);outline:none}
+.dlg .tn{display:grid;grid-template-columns:1rem 1fr;align-items:center;gap:.6rem}
+.dlg .lb{font-size:.62rem;letter-spacing:.25em;font-weight:800;color:var(--red);text-transform:uppercase}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;font-size:.85rem}
+kbd{font-family:var(--mono);font-size:.75rem;border:1px solid #bbb;border-bottom-width:2px;border-radius:6px;padding:.05rem .45rem;white-space:nowrap}
+
+.ios{display:none;font-size:.8rem;background:#fff;border:2px dashed var(--red);border-radius:12px;padding:.5rem .8rem;color:var(--ink)}
+.ios.show{display:block}
+/* responsive */
+/* Telefon gorizontal (iPhone landscape) — hammasi bir ekranda, ixcham */
+@media (orientation:landscape) and (max-height:520px){
+  :root{font-size:11px}
+  header{min-height:0;padding-top:calc(.3rem + var(--st));padding-bottom:.3rem;gap:.6rem}
+  .team{padding:.15rem .25rem .15rem .6rem;border-radius:10px}
+  .team .nm{max-width:5.5rem}
+  footer{padding-top:.3rem;padding-bottom:calc(.3rem + var(--sb))}
+  .fb{padding:.35rem .8rem}
+  .rp{flex-basis:24%;padding:1rem 1rem 1rem calc(1rem + var(--sl))}
+  .rp .big{font-size:4.5rem}
+  .rp .s{font-size:.6rem;margin-top:.4rem}
+  .rp .cap{display:none}
+  .pc{padding:1rem calc(1.4rem + var(--sr)) .6rem 1.4rem;gap:.7rem}
+  .h1{font-size:2.6rem} #v-menu .h1{font-size:3.4rem} #v2 .h1{font-size:2.3rem!important}
+  .pfoot{display:none}
+  .cards3 > div{font-size:.85rem}
+  .arc{padding-top:.5rem;padding-bottom:.5rem;gap:.6rem}
+  .qov{padding-top:.5rem;padding-bottom:.5rem;gap:.6rem}
+  .cell{font-size:1.8rem;border-radius:12px;min-height:0}
+  .cat{min-height:0;padding:.35rem;font-size:.8rem} .cat .ic{font-size:1.1rem}
+  .bcol,.board{gap:.45rem}
+  .qcard{font-size:1.5rem;padding:.7rem 1.2rem;border-radius:16px}
+  .qmid{min-height:0;flex:none} .clock{width:3.6rem;height:3.6rem;font-size:1.7rem}
+  .opt{min-height:3rem;padding:.6rem 1rem;font-size:1.1rem;border-radius:14px}
+  .mf2 .opt{min-height:3.6rem;font-size:1.8rem}
+  .intro{gap:.6rem} .intro .ic{font-size:3rem} .intro h2{font-size:2.6rem} .intro p{font-size:1rem}
+  .case{grid-template-columns:minmax(0,1fr) 11rem}
+  .cas{height:9rem;width:4.2rem} .cas .win{left:.9rem;right:.9rem}
+  .file{padding:.8rem 1rem} .file h3{font-size:1.4rem}
+}
+/* Vertikal (telefon / planshet) — ustma-ust, sahifa aylantiriladi */
+@media (orientation:portrait) and (max-width:1100px){
+  :root{font-size:clamp(14px, 3.9vw, 22px)}
+  body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+  html{overflow-x:hidden}
+  header{flex-wrap:wrap;gap:.5rem;position:sticky;top:0;z-index:20}
+  body.t-poster header{background:var(--cream)} body.t-arcade header{background:var(--pur)}
+  .crumb{font-size:.62rem}
+  .teams{order:3;width:100%} .team{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:.3rem;padding:.3rem .35rem .3rem .6rem}
+  .team .nm{grid-column:1;grid-row:1;max-width:none;font-size:.68rem}
+  .team .sc{grid-column:1;grid-row:2;text-align:left;min-width:0;font-size:1.3rem;line-height:1}
+  .team > span:last-child{grid-column:2;grid-row:1/3;align-self:center}
+  .team button{width:1.5rem;height:1.5rem;font-size:.85rem}
+  #v6 .rp .s{display:none}
+  main{overflow:visible}
+  .view{position:relative;inset:auto;min-height:calc(100dvh - 9rem)}
+  .poster{flex-direction:column}
+  .rp{flex:none;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:1rem;padding:1rem calc(1.2rem + var(--sr)) 1rem calc(1.2rem + var(--sl));min-height:0}
+  .rp .big{font-size:4rem;grid-row:1}
+  .rp .s{grid-column:1/-1;grid-row:2;font-size:.6rem;margin-top:.5rem}
+  .rp .vis{grid-column:2;grid-row:1;height:9rem}
+  .rp .ctl{grid-column:1/-1;margin-top:.6rem}
+  .rp .cap{grid-column:1/-1}
+  #v-menu .rp,#v6 .rp{grid-template-columns:1fr}
+  #v-menu .rp .vis,#v6 .rp .vis{grid-column:1;height:8rem}
+  #v6 .rp .big{display:none}
+  #v2 .rp .vis,#v1 .rp .vis{height:14rem;grid-column:1/-1;grid-row:3}
+  #v1 .rp .cap{grid-row:4}
+  .chain{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc{padding:1.2rem calc(1.1rem + var(--sr)) 1.2rem calc(1.1rem + var(--sl));overflow:visible}
+  .h1,#v-menu .h1{font-size:2.4rem} #v2 .h1{font-size:2.1rem!important}
+  .cols,.cards3,.vs{grid-template-columns:1fr} .cols{gap:.2rem}
+  .plan{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sizebar .mk:not(.hiv){font-size:.55rem}
+  .arc{padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl));overflow:visible}
+  .atop{flex-wrap:wrap}
+  .board{grid-template-columns:1fr;gap:.5rem}
+  .bcol{grid-template-columns:1.25fr repeat(3,minmax(0,1fr));grid-template-rows:none;gap:.45rem}
+  .cat{min-height:3.6rem;font-size:.7rem;border-radius:12px} .cat .ic{font-size:1.1rem}
+  .cell{font-size:1.4rem;min-height:3.6rem;border-radius:12px;box-shadow:0 5px 0 var(--pur2)}
+  .cell.done{font-size:.8rem} .cell.done .who{font-size:.55rem;padding:.1rem .35rem}
+  .qov{position:fixed;inset:0;padding-top:calc(1rem + var(--st));padding-bottom:calc(1rem + var(--sb));z-index:30}
+  .qov.show{display:flex}
+  .qcard{font-size:1.3rem;padding:1rem}
+  .qmid{flex:none;min-height:0}
+  .opts,.copts{grid-template-columns:1fr} .qov.answered .opts{margin-top:0}
+  .opt{min-height:3.4rem;font-size:1rem}
+  .case{grid-template-columns:1fr}
+  .evid{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:1rem}
+  .cas{height:9rem;width:4.4rem}
+  .intro{padding:1rem 0} .intro h2{font-size:2.2rem}
+  footer{position:sticky;bottom:0;flex-wrap:wrap;gap:.4rem;z-index:20}
+  footer .prog{display:none}
+  body.t-poster footer{background:var(--cream)} body.t-arcade footer{background:var(--pur)}
+  #confetti{position:fixed}
+}
+@media (prefers-reduced-motion:reduce){.view.active,.dlg,.qov.show,.clock.low,.dbl{animation:none}}
+</style>
+</head>
+<body class="t-poster">
+
+<header>
+  <div class="crumb" id="crumb"></div>
+  <div id="timer" role="timer" title="Bo'lim taymeri (T)">00:00</div>
+  <div class="teams" id="teams"></div>
+</header>
+
+<main>
+  <!-- ===================== MENYU ===================== -->
+  <section class="view poster" id="v-menu" data-theme="poster">
+    <div class="rp">
+      <div class="vis">
+        <svg class="ribbon" viewBox="0 0 200 200" style="height:62%;max-height:20rem" aria-hidden="true">
+          <g transform="rotate(-35 100 100)"><rect x="52" y="78" width="96" height="44" rx="22" stroke="#fff" stroke-width="12" fill="none"/><path d="M100 80 V120" stroke="#fff" stroke-width="10"/></g>
+          <circle cx="100" cy="100" r="84" stroke="#fff" stroke-width="16" fill="none"/>
+          <path d="M41 41 L159 159" stroke="#fff" stroke-width="16"/>
+        </svg>
+      </div>
+      <div class="s">26-IYUN · XALQARO GIYOHVANDLIKKA QARSHI KURASH KUNI</div>
+    </div>
+    <div class="pc">
+      <div class="k">Sog'lom avlod × bilim</div>
+      <h1 class="h1" style="font-size:3.6rem">Biz <em>giyohvand&shy;lik</em>ka<br>qarshimiz</h1>
+      <p class="lead">Giyohvand moddalar miyaga qanday ta'sir qiladi, qaramlik qanday paydo bo'ladi va qanday qilib “yo'q” deyish kerak — avval bilib olamiz, keyin jamoaviy o'yinlarda sinaymiz.</p>
+      <div class="plan" id="plan"></div>
+      <div class="mact">
+        <button class="bigbtn" data-go="0">Boshlash →</button>
+        <span class="seg" id="teamcount" aria-label="Jamoalar soni"><button data-tc="2">2 jamoa</button><button data-tc="3">3 jamoa</button></span>
+        <button class="lnk" data-act="settings">Jamoa nomlari</button>
+        <button class="lnk" data-act="help">Tugmalar</button>
+      </div>
+      <div class="ios" id="ios">📱 iPhone'da to'liq ekran: Safari'da <b>Ulashish ⬆︎ → “Bosh ekranga qo'shish”</b>, keyin ilovani bosh ekrandan oching.</div>
+    </div>
+  </section>
+
+  <!-- ===================== SLAYD 1 ===================== -->
+  <section class="view poster" id="v0" data-theme="poster">
+    <div class="rp">
+      <div class="big">01</div><div class="s">SLAYD 1 / 3 — NAZARIYA</div>
+      <div class="vis">
+        <svg class="ribbon" viewBox="0 0 200 200" style="height:58%;max-height:17rem" aria-hidden="true">
+          <g transform="rotate(-35 100 100)"><rect x="52" y="78" width="96" height="44" rx="22" stroke="#fff" stroke-width="12" fill="none"/><path d="M100 80 V120" stroke="#fff" stroke-width="10"/></g>
+          <circle cx="100" cy="100" r="84" stroke="#fff" stroke-width="16" fill="none"/>
+          <path d="M41 41 L159 159" stroke="#fff" stroke-width="16"/>
+        </svg>
+      </div>
+    </div>
+    <div class="pc">
+      <div class="k">Asosiy tushunchalar</div>
+      <h1 class="h1">Giyohvandlik —<br><em>bu nima?</em></h1>
+      <div class="vs">
+        <div><span class="t">Modda<small>SABAB</small></span><b>Psixoaktiv modda</b> — miya ishini o'zgartiradigan va qaramlik chaqiradigan modda. Noqonuniy giyohvand moddalar ham, shifokor yozmagan kuchli dorilar ham shunga kiradi.</div>
+        <div class="dark"><span class="t">Giyohvandlik<small>KASALLIK</small></span>Moddaga <b style="color:#fff">ruhiy va jismoniy qaramlik</b>. Inson iste'molni o'zi to'xtata olmaydi, hatto zararini bilsa ham.</div>
+      </div>
+      <div class="cols">
+        <div><b class="n">300 mln+</b>odam dunyoda bir yilda giyohvand modda iste'mol qilgan (BMT ma'lumoti)</div>
+        <div><b class="n">1-sinov</b>har qanday qaramlik “bir marta qiziqib ko'rish”dan boshlanadi</div>
+        <div><b class="n">0 xavfsiz</b>doza yo'q: tarkibi noma'lum modda birinchi martadayoq zaharlashi mumkin</div>
+      </div>
+      <div class="line"><b>MUHIM</b><span>Giyohvand moddalarni saqlash, tarqatish va sotish — <strong>jinoyat</strong>. Yordam so'rash esa zaiflik emas: ota-ona, ustoz, shifokorga murojaat qiling.</span></div>
+      <div class="pfoot"><span>BIZ GIYOHVANDLIKKA QARSHIMIZ</span><span>SOG'LOM AVLOD</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== SLAYD 2 ===================== -->
+  <section class="view poster" id="v1" data-theme="poster">
+    <div class="rp">
+      <div class="big">02</div><div class="s">SLAYD 2 / 3 — NAZARIYA</div>
+      <div class="vis"><canvas id="c-syn"></canvas></div>
+      <div class="cap">Sinaps (sxema): neyron <b>dopamin</b> chiqaradi, retseptorlar “zavq” signalini qabul qiladi.</div>
+    </div>
+    <div class="pc">
+      <div class="k">Miya va qaramlik</div>
+      <h1 class="h1">Qaramlik qanday<br><em>tuzoq?</em></h1>
+      <div class="chain">
+        <div><i>1-QADAM</i><b>Sinov</b>“Bir marta qiziqib ko'raman”, “hamma qilyapti”</div>
+        <div><i>2-QADAM</i><b>Odatlanish</b>Ta'sir kamayadi — endi ko'proq doza kerak</div>
+        <div><i>3-QADAM</i><b>Qaramlik</b>Moddasiz yomon his: og'riq, asabiylik — “siniq”</div>
+        <div><i>4-QADAM</i><b>Kasallik</b>Sog'liq, o'qish, oila, qonun bilan muammolar</div>
+      </div>
+      <div class="cols">
+        <div><b class="n">Dopamin</b>miyaning “mukofot” signali — sport, yutuq, do'stlar bilan quvonchda ajraladi</div>
+        <div><b class="n">Tolerantlik</b>miya moddaga moslashadi — avvalgi ta'sir uchun <b>ko'proq</b> kerak bo'ladi</div>
+        <div><b class="n">Abstinensiya</b>modda to'xtatilganda boshlanadigan og'riqli holat (“siniq”)</div>
+      </div>
+      <div class="line"><b>XULOSA</b><span>Giyohvand modda miyaning tabiiy mukofot tizimini “o'g'irlaydi”: oddiy quvonchlar endi yetarli tuyulmaydi. O'smir miyasi ~25 yoshgacha rivojlanadi — shuning uchun u ayniqsa zaif.</span></div>
+      <div class="pfoot"><span>BIZ GIYOHVANDLIKKA QARSHIMIZ</span><span>SOG'LOM AVLOD</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== SLAYD 3 ===================== -->
+  <section class="view poster" id="v2" data-theme="poster">
+    <div class="rp">
+      <div class="big">03</div><div class="s">SLAYD 3 / 3 — JONLI TAJRIBA</div>
+      <div class="vis"><canvas id="c-dop"></canvas></div>
+      <div class="ctl"><button id="dose">💊 Modda</button><button class="ghost" id="nat">⚽ Sport / do'stlar</button><button class="ghost" id="dreset" aria-label="Qaytadan">↺</button></div>
+      <div class="cap" id="dcap">Grafik — miyadagi dopamin darajasi. Tugmalarni bosib solishtiring.</div>
+    </div>
+    <div class="pc">
+      <div class="k">O'zingni himoya qil</div>
+      <h1 class="h1" style="font-size:2.7rem">Uchta himoya <em>qalqoni</em></h1>
+      <div class="cards3">
+        <div><span class="ic">🧠</span><span class="t">Bilim</span>
+          <span>“Yengil” yoki “xavfsiz” giyohvand modda <b>yo'q</b>. Spays, “tuz”lar kabi sintetik moddalarning tarkibi noma'lum — bir doza ham zaharlashi mumkin.</span>
+          <span>Shifokor yozmagan kuchli dori ham <b>xavfli</b>.</span>
+          <span class="mini">MIF ≠ FAKT</span></div>
+        <div><span class="ic">🛑</span><span class="t">“Yo'q” deyish</span>
+          <span><b>Qat'iy</b> va qisqa: “Yo'q, rahmat. Menga kerak emas.” Uzr so'rash, tushuntirish shart emas.</span>
+          <span>Bosim davom etsa — <b>mavzuni o'zgartiring yoki keting</b>. Haqiqiy do'st majburlamaydi.</span>
+          <span class="mini">QAT'IYLIK · UZOQLASHISH</span></div>
+        <div><span class="ic">🤝</span><span class="t">Sog'lom muhit</span>
+          <span><b>Sport, to'garak, sevimli mashg'ulot</b> — miya dopaminni tabiiy yo'l bilan oladi.</span>
+          <span>Muammo bo'lsa — <b>ishonchli kattalar</b>: ota-ona, ustoz, psixolog, shifokor.</span>
+          <span class="mini">SPORT · DO'STLAR · OILA</span></div>
+      </div>
+      <div class="pfoot"><span>BIZ GIYOHVANDLIKKA QARSHIMIZ</span><span>SOG'LOM AVLOD</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== O'YIN 1: DOSKA ===================== -->
+  <section class="view arc" id="v3" data-theme="arcade">
+    <div class="intro" id="b-intro">
+      <div class="ic">🎯</div>
+      <h2>Bilim doskasi</h2>
+      <p>Har savol <b>navbatdagi jamoaga</b> beriladi: 1-jamoa → 2-jamoa → 3-jamoa → yana 1-jamoa… Jamoa katakni o'zi tanlaydi. Xato yoki vaqt tugasa, boshqa jamoa <b>yarim ballni o'g'irlashi</b> mumkin.</p>
+      <div class="rules"><span>⏱ 30 soniya</span><span>6 mavzu × 3 savol = 18</span><span>🎁 1 ta yashirin ×2 katak</span></div>
+      <button class="go" id="b-start">O'yinni boshlash</button>
+    </div>
+    <div class="atop" id="b-top" style="display:none">
+      <span class="pill">🎯 BILIM DOSKASI</span>
+      <span class="sub" id="b-sub"></span>
+      <span class="turnbox" id="b-turn"></span>
+    </div>
+    <div class="board" id="board" style="display:none"></div>
+    <div class="qov" id="qov">
+      <div class="atop"><span class="pill" id="q-pill"></span><span class="sub" id="q-sub"></span><button class="wbtn ghost" id="q-cancel">Yopish</button></div>
+      <div class="qcard"><span class="tag" id="q-tag"></span><span id="q-text"></span></div>
+      <div class="qmid"><div class="clock" id="q-clock">30</div><div class="dbl" id="q-dbl" style="display:none">🎁 IKKI KARRA BALL!</div></div>
+      <div class="opts" id="q-opts"></div>
+      <div class="res" id="q-res">
+        <div class="exp" id="q-exp"></div>
+        <div class="rrow"><span class="rrow" id="q-steal"></span><span style="flex:1"></span><span class="nextturn" id="q-nt"></span><button class="wbtn" id="q-close">Doskaga qaytish →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== O'YIN 2: LABORATORIYA ===================== -->
+  <section class="view arc" id="v4" data-theme="arcade">
+    <div class="intro" id="c-intro">
+      <div class="ic">🧭</div>
+      <h2>Hayotiy vaziyatlar</h2>
+      <p>4 ta real vaziyat — telefon xabari, bayram, “oson ish” taklifi… Jamoalar maslahatlashib <b>eng to'g'ri harakatni</b> tanlaydi. Yordam beradigan uchta qoida:</p>
+      <div class="chips"><span>🛑 Qat'iy “yo'q”</span><span>🚶 Uzoqlashish</span><span>🗣️ Kattalarga aytish</span></div>
+      <div class="rules"><span>👥 hamma jamoa javob beradi</span><span>✅ +200</span><span>💡 qiynalsangiz — maslahat</span></div>
+      <button class="go" id="c-start">Birinchi vaziyat</button>
+    </div>
+    <div class="atop" id="c-top" style="display:none">
+      <span class="pill" id="c-pill"></span>
+      <span class="sub">Jamoalar javob raqamini <b>1 / 2 / 3</b> barmoq bilan ko'rsatadi, so'ng o'qituvchi javobni bosadi</span>
+      <div class="clock" id="c-clock" style="width:3.4rem;height:3.4rem;font-size:1.5rem;box-shadow:0 5px 0 #c9971a">45</div>
+    </div>
+    <div class="case" id="c-case" style="display:none">
+      <div class="file" id="c-file"></div>
+      <div class="evid" id="c-evid"></div>
+    </div>
+    <div class="copts" id="c-opts" style="display:none"></div>
+    <div class="res" id="c-res">
+      <div class="exp" id="c-exp"></div>
+      <div class="rrow"><span class="l">To'g'ri topganlar · +200</span><span id="c-cred" class="rrow"></span><span style="flex:1"></span>
+        <button class="wbtn ghost" id="c-prev">←</button><button class="wbtn" id="c-next">Keyingi vaziyat →</button></div>
+    </div>
+  </section>
+
+  <!-- ===================== O'YIN 3: TEZKOR RAUND ===================== -->
+  <section class="view arc" id="v5" data-theme="arcade">
+    <div class="intro" id="f-intro">
+      <div class="ic">⚡</div>
+      <h2>Tezkor raund</h2>
+      <p>12 ta savol, har biriga <b>20 soniya</b>. Vaqt tugaganda javob ochiladi. To'g'ri javob — +100, birinchi bo'lib to'g'ri qo'l ko'targan jamoaga yana <b>+50</b>.</p>
+      <div class="rules"><span>Mif yoki fakt?</span><span>Miya va sog'liq</span><span>To'g'ri tanlov</span></div>
+      <button class="go" id="f-start">Boshladik!</button>
+    </div>
+    <div class="atop" id="f-top" style="display:none">
+      <span class="pill" id="f-pill"></span>
+      <span class="sub" id="f-sub"></span>
+    </div>
+    <div class="qcard" id="f-card" style="display:none"><span class="tag" id="f-tag"></span><span id="f-text"></span></div>
+    <div class="qmid" id="f-mid" style="display:none"><div class="clock" id="f-clock">20</div><button class="wbtn ghost" id="f-reveal">Javobni ochish</button></div>
+    <div class="opts" id="f-opts" style="display:none"></div>
+    <div class="res" id="f-res">
+      <div class="exp" id="f-exp"></div>
+      <div class="rrow"><span class="l">To'g'ri · +100</span><span id="f-cred" class="rrow"></span><span class="l" style="margin-left:.6rem">⚡ Eng tez · +50</span><span id="f-fast" class="rrow"></span><span style="flex:1"></span><button class="wbtn" id="f-next">Keyingi →</button></div>
+    </div>
+  </section>
+
+  <!-- ===================== YAKUN ===================== -->
+  <section class="view poster" id="v6" data-theme="poster">
+    <canvas id="confetti"></canvas>
+    <div class="rp">
+      <div class="big">🏆</div>
+      <div class="vis">
+        <svg class="ribbon" viewBox="0 0 200 200" style="height:58%;max-height:17rem" aria-hidden="true">
+          <g transform="rotate(-35 100 100)"><rect x="52" y="78" width="96" height="44" rx="22" stroke="#fff" stroke-width="12" fill="none"/><path d="M100 80 V120" stroke="#fff" stroke-width="10"/></g>
+          <circle cx="100" cy="100" r="84" stroke="#fff" stroke-width="16" fill="none"/>
+          <path d="M41 41 L159 159" stroke="#fff" stroke-width="16"/>
+        </svg>
+      </div>
+      <div class="s">BIZ GIYOHVANDLIKKA QARSHIMIZ — BILIM BILAN</div>
+    </div>
+    <div class="pc">
+      <div class="k">Natijalar</div>
+      <h1 class="h1" id="win-title">G'olib</h1>
+      <div class="rank" id="rank"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><div class="k">Asosiy xulosalar</div><button class="fb" id="show-concl">Ko'rsatish</button></div>
+      <ol class="concl" id="concl">
+        <li>Giyohvand modda miyaning <b>dopamin</b> tizimini “o'g'irlaydi” — tabiiy quvonchlar yetmay qoladi.</li>
+        <li><b>Tolerantlik → qaramlik</b>: har safar ko'proq kerak, to'xtatsa — “siniq”. “Bir marta” ham xavfli.</li>
+        <li><b>“Yo'q” deyish</b> — qat'iy, qisqa, kerak bo'lsa ketish. “Oson pul” va'da qilgan ish — tuzoq.</li>
+        <li>Do'stga yordam — <b>ishonchli kattalarga aytish</b>. Giyohvandlik davolanadi, yordam so'rash — kuch belgisi.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="fb" id="f-prevb" aria-label="Orqaga">←</button>
+  <button class="fb" id="f-menu">Menyu</button>
+  <span class="sp"></span>
+  <div class="prog" id="prog"></div>
+  <span class="sp"></span>
+  <button class="fb" id="f-snd" title="Ovoz (M)" aria-label="Ovoz">🔊</button>
+  <button class="fb" id="f-reset">Qaytadan</button>
+  <button class="fb" id="f-full" title="To'liq ekran (F)">⛶</button>
+  <button class="fb main" id="f-nextb">Keyingi →</button>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg"><h3 id="m-title"></h3><div class="body" id="m-body"></div><div class="acts" id="m-acts"></div></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   MA'LUMOTLAR — savollar va matnlarni shu yerda tahrirlang
+   ===================================================================== */
+const SECTIONS = [
+  {title:"Giyohvandlik nima?",    short:"Slayd 1", min:1.5},
+  {title:"Miya va qaramlik",      short:"Slayd 2", min:1.5},
+  {title:"Uchta himoya qalqoni",  short:"Slayd 3", min:1.5},
+  {title:"Bilim doskasi",         short:"O'yin 1", min:10},
+  {title:"Hayotiy vaziyatlar",    short:"O'yin 2", min:4},
+  {title:"Tezkor raund",          short:"O'yin 3", min:6},
+  {title:"Yakun",                 short:"Final",   min:2},
+];
+
+// Doska: 6 mavzu × 3 savol (100 / 200 / 300)
+const BOARD = [
+  {cat:"Miya va qaramlik", ic:"🧠", q:[
+    {q:"Giyohvand moddalar birinchi navbatda qaysi tizimga ta'sir qiladi?", a:["Asab tizimi (miya)","Teri","Suyaklar","Tishlar"], ok:0,
+     ex:"Psixoaktiv moddalar <b>miya</b> ishini o'zgartiradi: kayfiyat, xulq, fikrlash va qaror qabul qilish buziladi."},
+    {q:"Miyadagi “mukofot” va zavq hissi bilan bog'liq asosiy kimyoviy modda qaysi?", a:["Insulin","Dopamin","Gemoglobin","Kollagen"], ok:1,
+     ex:"<b>Dopamin</b> — miyaning “bu yaxshi, yana qil” signali. Giyohvand moddalar uni sun'iy ravishda keskin oshiradi."},
+    {q:"Tolerantlik nima?", a:["Moddaning ta'siri kamayib, avvalgi ta'sir uchun ko'proq doza kerak bo'lishi","Moddadan butunlay voz kechish","Moddaga allergiya","Moddaning foydali ta'siri"], ok:0,
+     ex:"Miya moddaga <b>moslashadi</b>. Doza oshib boradi — zaharlanish va overdoza xavfi ham oshadi."},
+  ]},
+  {cat:"Moddalar va xavf", ic:"💊", q:[
+    {q:"Qaysi biri psixoaktiv (giyohvand) modda EMAS?", a:["Spays","Geroin","C vitamini","Kokain"], ok:2,
+     ex:"<b>C vitamini</b> — oddiy vitamin. Qolganlari qaramlik chaqiruvchi xavfli moddalar."},
+    {q:"Shifokor yozib bermagan kuchli dorini “kayf” uchun ichish — bu…", a:["Xavfsiz, chunki dorixonada sotiladi","Giyohvandlikning bir turi — qaramlik va zaharlanish xavfi bor","Faqat foydali","Vitamin ichish bilan bir xil"], ok:1,
+     ex:"Dori faqat <b>shifokor belgilagan</b> dozada va maqsadda xavfsiz. Noto'g'ri ishlatilsa — xuddi giyohvand modda kabi qaramlik chaqiradi."},
+    {q:"Sintetik moddalar (spays, “tuz”lar) nega ayniqsa xavfli?", a:["Tarkibi noma'lum va o'zgaruvchan — bir doza ham zaharlashi mumkin","Ular tabiiy","Ular arzon","Ulardan qaramlik bo'lmaydi"], ok:0,
+     ex:"Ularni yashirin “laboratoriya”larda kim, nimadan qilganini <b>hech kim bilmaydi</b>. Psixoz, yurak to'xtashi holatlari ko'p uchraydi."},
+  ]},
+  {cat:"Sog'liq", ic:"❤️", q:[
+    {q:"Ukol orqali giyohvand modda iste'mol qilish qaysi kasalliklar xavfini oshiradi?", a:["OIV va gepatit","Gripp","Kariyes","Ko'zoynak taqish"], ok:0,
+     ex:"Umumiy shprislar orqali <b>OIV va gepatit B, C</b> qon orqali yuqadi."},
+    {q:"Overdoza nima?", a:["Organizm ko'tara olmaydigan, hayot uchun xavfli dozani qabul qilish","Davolanish kursi","Sport mashqi","Vitamin dozasi"], ok:0,
+     ex:"Overdozada nafas va yurak to'xtashi mumkin. Bunday holatda darhol <b>103</b> ga qo'ng'iroq qilish kerak."},
+    {q:"Nega o'smirlik davrida giyohvand moddalar ayniqsa zararli?", a:["Miya taxminan 25 yoshgacha rivojlanishda davom etadi","O'smirlarga ta'sir qilmaydi","Faqat kattalarga zarar","Zarari bir xil, farqi yo'q"], ok:0,
+     ex:"Qaror qabul qilish va o'zini nazorat qilish uchun javob beradigan <b>peshona qismi</b> eng oxirida yetiladi — o'smir miyasi qaramlikka tezroq tushadi."},
+  ]},
+  {cat:"Qonun va jamiyat", ic:"⚖️", q:[
+    {q:"Xalqaro giyohvandlikka qarshi kurash kuni qachon nishonlanadi?", a:["26-iyun","1-dekabr","7-aprel","31-may"], ok:0,
+     ex:"<b>26-iyun</b> — BMT tomonidan 1987-yilda belgilangan."},
+    {q:"O'zbekistonda giyohvand moddalarni sotish yoki tarqatish uchun qanday javobgarlik bor?", a:["Hech qanday","Faqat ogohlantirish","Jinoiy javobgarlik — uzoq muddatli ozodlikdan mahrum qilish","Faqat kichik jarima"], ok:2,
+     ex:"Giyohvand moddalar muomalasi bilan bog'liq jinoyatlar uchun Jinoyat kodeksida <b>og'ir jazolar</b> belgilangan."},
+    {q:"Tanishingiz “shunchaki saqlab tur” deb noma'lum paket berdi. Ichida giyohvand modda bo'lsa, kim javob beradi?", a:["Faqat tanishingiz","Paketni saqlagan odam ham javobgar bo'lishi mumkin","Hech kim","Paketni sotgan do'kon"], ok:1,
+     ex:"Giyohvand moddani <b>saqlash</b> ham jinoyat. Noma'lum narsani hech qachon olib qolmang yoki yetkazib bermang."},
+  ]},
+  {cat:"“Yo'q” deyish", ic:"🛑", q:[
+    {q:"Bayramda kimdir noma'lum tabletka taklif qildi. Eng to'g'ri javob?", a:["“Yo'q, rahmat” deb qat'iy rad etish va kerak bo'lsa ketish","“Faqat bittasini” sinab ko'rish","Uyalib, indamay olish","Keyinroq ichish uchun cho'ntakka solish"], ok:0,
+     ex:"Qisqa va <b>qat'iy “yo'q”</b> — eng kuchli javob. Tushuntirish yoki uzr so'rash shart emas."},
+    {q:"Qaysi biri “yo'q” deyishning samarali usuli EMAS?", a:["Qat'iy “yo'q” deyish","Mavzuni boshqa narsaga burish","U yerdan ketish","“Balki keyinroq” deb noaniq javob berish"], ok:3,
+     ex:"<b>Noaniq javob</b> taklif qiluvchiga “hali ko'ndirsa bo'ladi” degan umid beradi — bosim davom etadi."},
+    {q:"Guruh bosimi (peer pressure) nima?", a:["Atrofdagilarning “hamma qilyapti” deb ta'sir o'tkazishi","Qon bosimi","Sport musobaqasi","Sinfdagi navbatchilik"], ok:0,
+     ex:"Ko'pchilik birinchi marta <b>do'st yoki tanish</b> taklifi bilan sinab ko'radi. Haqiqiy do'st majburlamaydi."},
+  ]},
+  {cat:"Yordam va profilaktika", ic:"🤝", q:[
+    {q:"Do'stingizda giyohvandlik belgilari ko'rinsa, nima qilish kerak?", a:["Hech kimga aytmaslik","Uni hammaning oldida kamsitish","Ishonchli kattalarga aytish va do'stni yordam olishga undash","Undan darhol voz kechish"], ok:2,
+     ex:"Sirni yashirish do'stga yordam bermaydi. <b>Ota-ona, ustoz, psixolog yoki shifokor</b> — to'g'ri manzil."},
+    {q:"Giyohvandlik davolanadimi?", a:["Yo'q, hech qachon","Ha — kasallik sifatida: narkolog yordami va uzoq reabilitatsiya bilan","Faqat vitamin bilan","O'z-o'zidan o'tib ketadi"], ok:1,
+     ex:"Giyohvandlik — <b>kasallik</b>. Davolash mumkin, lekin uzoq va qiyin. Shuning uchun eng yaxshisi — umuman boshlamaslik."},
+    {q:"Qaysi biri giyohvandlikdan himoyalovchi omil?", a:["Bo'sh vaqtning ko'pligi va nazoratsizlik","Sport, to'garak va oilada ishonchli munosabat","“Hamma sinab ko'rgan” degan fikr","Muammolarni yolg'iz ichda saqlash"], ok:1,
+     ex:"<b>Mazmunli bo'sh vaqt</b> va gaplasha oladigan kattalar — eng kuchli profilaktika."},
+  ]},
+];
+const PTS = [100, 200, 300];
+
+// Hayotiy vaziyatlar: ev.from — kim yozgan, ev.msgs — telefondagi xabarlar
+const CASES = [
+  {lvl:"1-VAZIYAT", no:"TUG'ILGAN KUN", title:"“Bittasidan hech narsa bo'lmaydi”",
+   text:"Do'stingizning tug'ilgan kunida notanish yigit hammaga rangli tabletka tarqatyapti. Ba'zilar olishdi.",
+   ev:{from:"Notanish yigit", msgs:["Ol, kayfiyat ko'tariladi 😉","Bittasidan hech narsa bo'lmaydi"]}, ask:"Eng to'g'ri harakat qaysi?",
+   a:["Bittasini sinab ko'raman — boshqalar ham olishdi","“Yo'q, rahmat” deyman, do'stlarimni ogohlantiraman, kerak bo'lsa ketaman","Olib qo'yaman, keyin qaror qilaman"], ok:1,
+   hint:"Tabletka tarkibini hech kim bilmaydi. “Bir marta” ham xavflimi?",
+   ex:"Tarkibi noma'lum tabletka <b>birinchi martadayoq</b> zaharlashi mumkin. Olib qo'yish ham xavfli — u sizda topilsa, javobgarlik sizga tushadi."},
+  {lvl:"2-VAZIYAT", no:"TELEGRAM E'LONI", title:"“Oson pul” taklifi",
+   text:"Telegram kanalda e'lon: “Kuniga 2 soat ish, yaxshi maosh. Hujjat kerak emas. Paketlarni ko'rsatilgan joyga qo'yib ketasiz.”",
+   ev:{from:"“Ish beruvchi”", msgs:["Oson pul! 💸 Kuniga 2 soat","Hech kim bilmaydi, hujjat shart emas"]}, ask:"Bu qanday ish?",
+   a:["Yaxshi yarim kunlik ish — yoziladi","Bu giyohvand modda tarqatish — jinoyat. Rad etaman va kattalarga aytaman","Avval bir marta sinab ko'raman, keyin ko'ramiz"], ok:1,
+   hint:"Oddiy ish uchun nega hujjat kerak emas va nega “hech kim bilmasligi” kerak?",
+   ex:"Bunday e'lonlar o'smirlarni <b>giyohvand modda tarqatishga</b> jalb qiladi. Tutilganda javobgarlik e'lon beruvchiga emas, paketni olib yurganning o'ziga tushadi."},
+  {lvl:"3-VAZIYAT", no:"YAQIN DO'ST", title:"Do'stim o'zgarib qoldi",
+   text:"Yaqin do'stingiz so'nggi oylarda darsga kech qoladi, sport to'garagini tashladi, asabiy bo'lib qoldi va tez-tez pul qarz so'raydi.",
+   ev:{from:"Do'stim", msgs:["Menga yana pul topib berolmaysanmi?","Keyin tushuntiraman... hech kimga aytma"]}, ask:"Nima qilasiz?",
+   a:["Pul beraman — do'stlik shu","Indamayman, bu uning shaxsiy ishi","U bilan xotirjam gaplashaman va ishonchli kattalarga (ota-ona, ustoz, psixolog) aytaman"], ok:2,
+   hint:"Do'stga yordam berish — sirini yashirishmi yoki uni xavfdan qutqarishmi?",
+   ex:"Pul berish muammoni <b>chuqurlashtiradi</b>, jim turish — vaqtni yo'qotadi. Erta yordam — eng samarali yordam."},
+  {lvl:"4-VAZIYAT", no:"IMTIHON OLDIDAN", title:"“Dorixonaniki — xavfsiz”",
+   text:"Imtihon oldidan sinfdoshingiz akasiga shifokor yozib bergan tabletkani taklif qildi: “Ichsang, kechasi uxlamay o'qiysan.”",
+   ev:{from:"Sinfdosh", msgs:["Akamning dorisi, dorixonaniki 👍","Ichsang, tun bo'yi uxlamaysan"]}, ask:"Bu dori siz uchun xavfsizmi?",
+   a:["Ha, dorixonada sotiladi-ku","Yo'q — boshqaga yozilgan dorini shifokorsiz ichish zaharlanish va qaramlikka olib kelishi mumkin","Faqat imtihon kuni xavfsiz"], ok:1,
+   hint:"Bu dori kimga, qanday kasallik uchun va qanday dozada yozilgan edi?",
+   ex:"Dori faqat <b>o'sha bemor</b> uchun, o'sha dozada xavfsiz. Uyqusizlik ham imtihonga yordam bermaydi — miya dam olganda yaxshi ishlaydi."},
+];
+
+// Tezkor raund: mf:true — "Fakt / Mif" (ok:0 fakt, ok:1 mif)
+const FAST = [
+  {mf:true, q:"Bir marta sinab ko'rishdan hech narsa bo'lmaydi.", ok:1,
+   ex:"<b>Mif.</b> Har qanday qaramlik birinchi sinovdan boshlanadi, tarkibi noma'lum modda esa birinchi martadayoq zaharlashi mumkin."},
+  {mf:true, q:"“Yengil” giyohvand moddalar zararsiz.", ok:1,
+   ex:"<b>Mif.</b> “Yengil” degan nom — reklama. Ular ham miyaga, xotiraga ta'sir qiladi va qaramlik chaqiradi."},
+  {mf:true, q:"Giyohvand moddalar o'smir miyasining rivojlanishiga zarar yetkazadi.", ok:0,
+   ex:"<b>Fakt.</b> Miya taxminan 25 yoshgacha rivojlanadi — bu davrda u ayniqsa zaif."},
+  {q:"Qaysi biri qaramlik belgisi EMAS?", a:["Moddaga doimiy ehtiyoj","Dozani oshirib borish","Sevimli mashg'ulotga qiziqishni yo'qotish","Muntazam sport bilan shug'ullanish"], ok:3,
+   ex:"<b>Sport</b> — aksincha, himoyalovchi omil. Qolganlari qaramlikning tipik belgilari."},
+  {mf:true, q:"Giyohvand moddalar stress va muammolarni hal qiladi.", ok:1,
+   ex:"<b>Mif.</b> Ular muammoni bir necha soatga “yashiradi”, keyin esa yangi muammolar qo'shadi."},
+  {mf:true, q:"Vape va elektron sigaretalar ham nikotinga qaramlik chaqiradi.", ok:0,
+   ex:"<b>Fakt.</b> Ko'pchilik vape suyuqliklarida <b>nikotin</b> bor — u kuchli qaramlik chaqiradi."},
+  {q:"Abstinensiya (“siniq”) nima?", a:["Modda to'xtatilganda paydo bo'ladigan og'riqli holat","Sport turi","Vitamin","Bayram"], ok:0,
+   ex:"Organizm moddaga o'rganib qolgan — usiz <b>og'riq, uyqusizlik, asabiylik</b> boshlanadi."},
+  {mf:true, q:"Giyohvandlikni iroda kuchi bilan bir zumda tashlash oson.", ok:1,
+   ex:"<b>Mif.</b> Bu — kasallik. Mutaxassis yordami va uzoq reabilitatsiya kerak."},
+  {mf:true, q:"Ko'pchilik birinchi marta giyohvand moddani notanishdan emas, tanish yoki “do'st”dan oladi.", ok:0,
+   ex:"<b>Fakt.</b> Shuning uchun tanish odamga ham “yo'q” deya olish muhim."},
+  {q:"Dopaminning sog'lom manbai qaysi?", a:["Sport va harakat","Tun bo'yi telefonda o'tirish","Energetik ichimliklarni ko'p ichish","Spays"], ok:0,
+   ex:"<b>Sport</b>, ijod, yutuq va do'stlar bilan vaqt — miya dopaminni tabiiy va xavfsiz yo'l bilan oladi."},
+  {mf:true, q:"Giyohvand moddalar faqat iste'mol qilgan odamning o'ziga zarar beradi.", ok:1,
+   ex:"<b>Mif.</b> Oila, do'stlar, jamiyat ham jabr ko'radi: jinoyat, yo'l-transport hodisalari, buzilgan oilalar."},
+  {mf:true, q:"Giyohvandlikdan davolangan odam sog'lom hayotga qaytishi mumkin.", ok:0,
+   ex:"<b>Fakt.</b> Davolanish va qo'llab-quvvatlash bilan ko'pchilik o'qish, ish va oilaga qaytadi."},
+];
+
+const TEAM_COLORS = ["#FF4F6D","#2E86DE","#F5A623"];
+const SHAPES = ["▲","◆","●","■"];
+const FAST_SEC = 20, BOARD_SEC = 30, CASE_SEC = 45;
+
+/* =====================================================================
+   YORDAMCHILAR
+   ===================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const canvases = [];
+function makeCanvas(id){
+  const cv = document.getElementById(id), ctx = cv.getContext("2d");
+  const o = {cv, ctx, w:0, h:0,
+    fit(){
+      const r = cv.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+      if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); this.w = r.width; this.h = r.height; return true;
+    },
+    clear(){ ctx.clearRect(0, 0, this.w, this.h); },
+  };
+  canvases.push(o); return o;
+}
+
+/* =====================================================================
+   HOLAT (brauzerda saqlanadi)
+   ===================================================================== */
+const KEY = "giyoh-v1";
+function freshGame(){
+  return {view:"menu", turn:0, board:{}, dbl:Math.floor(Math.random()*18), bStarted:false,
+          cI:0, cStarted:false, cAns:{}, cHint:{}, fI:0, fStarted:false, fAns:{}, cred:{}};
+}
+function defaults(){
+  return Object.assign(freshGame(), {n:3, teams:["Avlod","Qalqon","Chempion"].map(name => ({name, score:0})), timersOn:true, snd:true});
+}
+function load(){
+  try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && Array.isArray(r.teams) && r.teams.length === 3) return Object.assign(defaults(), r); } catch(e) {}
+  return defaults();
+}
+const S = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+const teamIdx = () => [...Array(S.n).keys()];
+/* ----- Ovoz effektlari (Web Audio, fayl kerak emas) ----- */
+const Sfx = {
+  ac:null, out:null,
+  init(){
+    if (this.ac) { if (this.ac.state === "suspended") this.ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    this.ac = new AC(); this.out = this.ac.createGain(); this.out.gain.value = .55; this.out.connect(this.ac.destination);
+    // iOS: bo'sh bufer chalib audio'ni "ochish"
+    const b = this.ac.createBuffer(1, 1, 22050), src = this.ac.createBufferSource(); src.buffer = b; src.connect(this.out); src.start(0);
+  },
+  tone(f, t, d, o = {}){
+    const ac = this.ac, g = ac.createGain(), osc = ac.createOscillator(), st = ac.currentTime + t;
+    osc.type = o.type || "sine"; osc.frequency.setValueAtTime(f, st);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, st + d);
+    const v = o.vol || .3;
+    g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(v, st + .012); g.gain.exponentialRampToValueAtTime(0.0001, st + d);
+    osc.connect(g); g.connect(this.out); osc.start(st); osc.stop(st + d + .05);
+  },
+  noise(t, d, o = {}){
+    const ac = this.ac, n = Math.floor(ac.sampleRate * d), buf = ac.createBuffer(1, n, ac.sampleRate), x = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) x[i] = Math.random()*2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), st = ac.currentTime + t;
+    src.buffer = buf; f.type = o.ft || "bandpass"; f.frequency.setValueAtTime(o.f || 1200, st); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, st + d);
+    g.gain.setValueAtTime(o.vol || .25, st); g.gain.exponentialRampToValueAtTime(0.0001, st + d);
+    src.connect(f); f.connect(g); g.connect(this.out); src.start(st);
+  },
+  play(name){
+    if (!S.snd) return; this.init(); if (!this.ac || this.ac.state !== "running" && this.ac.state !== "suspended") return;
+    const P = this.P[name]; if (P) try { P.call(this); } catch(e) {}
+  },
+  P:{
+    click(){ this.tone(660, 0, .07, {type:"triangle", vol:.15}); },
+    open(){ this.noise(0, .25, {f:600, to:3000, vol:.18}); this.tone(520, .05, .12, {type:"triangle", vol:.15, to:880}); },
+    ok(){ [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i*.08, .22, {type:"triangle", vol:.25})); this.tone(1568, .32, .35, {vol:.1}); },
+    bad(){ this.tone(220, 0, .18, {type:"square", vol:.12, to:180}); this.tone(165, .18, .35, {type:"square", vol:.12, to:110}); },
+    timeout(){ for (let i = 0; i < 3; i++) this.tone(150, i*.16, .13, {type:"sawtooth", vol:.16}); },
+    tick(){ this.tone(1200, 0, .05, {type:"square", vol:.07}); },
+    tock(){ this.tone(900, 0, .08, {type:"square", vol:.12}); },
+    coin(){ this.tone(988, 0, .08, {type:"square", vol:.09}); this.tone(1319, .07, .25, {type:"square", vol:.09}); },
+    minus(){ this.tone(400, 0, .15, {type:"triangle", vol:.15, to:250}); },
+    dbl(){ [784, 988, 1175, 1568, 1976].forEach((f, i) => this.tone(f, i*.06, .3, {type:"triangle", vol:.16})); this.noise(0, .6, {f:6000, ft:"highpass", vol:.06}); },
+    steal(){ this.noise(0, .2, {f:2500, to:500, vol:.2}); this.P.coin.call(this); },
+    reveal(){ this.noise(0, .18, {f:900, to:2600, vol:.12}); this.tone(1047, .1, .3, {type:"triangle", vol:.18}); },
+    dose(){ this.noise(0, .35, {f:300, to:4000, vol:.2}); this.tone(110, 0, .6, {type:"sawtooth", vol:.14, to:880}); this.tone(880, .55, .9, {type:"sawtooth", vol:.1, to:70}); },
+    nat(){ [659, 784, 988].forEach((f, i) => this.tone(f, i*.09, .35, {type:"sine", vol:.2})); },
+    soap(){ for (let i = 0; i < 7; i++) this.tone(300 + Math.random()*500, i*.07 + Math.random()*.03, .09, {vol:.18, to:1200 + Math.random()*600}); },
+    water(){ this.noise(0, .5, {f:500, to:1500, vol:.15}); },
+    slide(){ this.noise(0, .22, {f:400, to:1800, vol:.1}); },
+    win(){ [[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f, t]) => this.tone(f, t, .3, {type:"triangle", vol:.22}));
+           [523, 659, 784].forEach(f => this.tone(f*2, .8, 1.1, {type:"triangle", vol:.12})); this.noise(.8, 1.2, {f:7000, ft:"highpass", vol:.05}); },
+  },
+};
+["pointerdown", "keydown", "touchend"].forEach(ev => addEventListener(ev, () => { if (S.snd) Sfx.init(); }, {passive:true}));
+
+/* =====================================================================
+   JAMOALAR VA BALLAR
+   ===================================================================== */
+const teamsEl = $("#teams");
+function renderTeams(){
+  teamsEl.innerHTML = teamIdx().map(i => {
+    const t = S.teams[i], turn = S.view === 3 && S.bStarted && S.turn === i;
+    return `<div class="team ${turn ? "turn" : ""}" style="background:${TEAM_COLORS[i]}">
+      <span class="nm" title="${esc(t.name)}">${esc(t.name)}</span><span class="sc">${t.score}</span>
+      <span style="display:flex;flex-direction:column;gap:2px"><button data-d="100" data-i="${i}" aria-label="${esc(t.name)} +100">+</button><button data-d="-100" data-i="${i}" aria-label="${esc(t.name)} −100">−</button></span></div>`;
+  }).join("");
+}
+teamsEl.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) addScore(+b.dataset.i, +b.dataset.d); });
+function addScore(i, d){
+  const t = S.teams[i]; if (!t) return;
+  t.score = Math.max(0, t.score + d); save(); renderTeams();
+  if (!addScore.quiet) Sfx.play(d > 0 ? "coin" : "minus");
+  const el = teamsEl.children[i]; if (el && d > 0){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+  if (S.view === 6) V[6].renderRank(false);
+}
+/* bitta savol uchun har jamoa bir marta ball oladi (qayta bosilsa — bekor) */
+function toggleCredit(key, i, pts){
+  const got = S.cred[key] = S.cred[key] || [];
+  if (got.includes(i)){ got.splice(got.indexOf(i), 1); addScore(i, -pts); } else { got.push(i); addScore(i, pts); }
+  save();
+}
+function creditRow(el, key, pts, single){
+  const got = S.cred[key] || [];
+  el.innerHTML = teamIdx().map(i => `<button class="tbtn ${got.includes(i) ? "on" : ""}" style="background:${TEAM_COLORS[i]}" data-ck="${key}" data-ci="${i}" data-cp="${pts}" ${single ? 'data-single="1"' : ""}>${esc(S.teams[i].name)}${got.includes(i) ? " ✓" : ""}</button>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ck]"); if (!b) return;
+  const key = b.dataset.ck, i = +b.dataset.ci, pts = +b.dataset.cp, single = !!b.dataset.single, row = b.parentElement;
+  if (single) for (const j of (S.cred[key] || []).slice()) if (j !== i) toggleCredit(key, j, pts);
+  toggleCredit(key, i, pts);
+  creditRow(row, key, pts, single);
+});
+
+/* =====================================================================
+   TAYMER VA MODAL
+   ===================================================================== */
+const timerEl = $("#timer");
+const T = {left:0, run:false};
+function timerReset(){ const sec = Number.isInteger(S.view) ? Math.round(SECTIONS[S.view].min * 60) : 0; T.left = sec; T.run = S.timersOn && sec > 0; renderTimer(); }
+function timerToggle(){ if (!S.timersOn || !Number.isInteger(S.view)) return; T.run = !T.run; renderTimer(); }
+function renderTimer(){
+  const show = S.timersOn && Number.isInteger(S.view); timerEl.classList.toggle("hide", !show);
+  const s = Math.max(0, Math.ceil(T.left));
+  timerEl.textContent = String(Math.floor(s/60)).padStart(2, "0") + ":" + String(s%60).padStart(2, "0");
+  timerEl.classList.toggle("over", s <= 0 && show); timerEl.classList.toggle("paused", !T.run && s > 0);
+}
+timerEl.addEventListener("click", timerToggle);
+
+const modal = $("#modal");
+function openModal(title, html, actions){
+  $("#m-title").textContent = title; $("#m-body").innerHTML = html;
+  const acts = $("#m-acts"); acts.innerHTML = "";
+  for (const a of actions){ const b = document.createElement("button"); b.textContent = a.label; if (a.cls) b.className = a.cls;
+    b.addEventListener("click", () => { if (a.fn) a.fn(); closeModal(); }); acts.appendChild(b); }
+  modal.classList.add("show");
+}
+function closeModal(){ modal.classList.remove("show"); }
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+function openHelp(){
+  openModal("Tugmalar", `<div class="keys">
+    <kbd>→ / ←</kbd><span>Keyingi / oldingi bo'lim</span>
+    <kbd>Space</kbd><span>O'yin ichida keyingi qadam</span>
+    <kbd>1 – 3</kbd><span>Shu jamoaga +100</span>
+    <kbd>Shift + 1 – 3</kbd><span>Shu jamoadan −100</span>
+    <kbd>T</kbd><span>Bo'lim taymeri: start / pauza</span>
+    <kbd>F</kbd><span>To'liq ekran</span>
+    <kbd>M</kbd><span>Ovozni yoqish / o'chirish</span>
+    <kbd>Esc</kbd><span>Oyna / savolni yopish</span></div>`, [{label:"Yopish", cls:"solid"}]);
+}
+function renderSnd(){ const b = $("#f-snd"); b.textContent = S.snd ? "🔊" : "🔇"; b.classList.toggle("off", !S.snd); }
+function toggleSnd(){ S.snd = !S.snd; save(); renderSnd(); if (S.snd){ Sfx.init(); Sfx.play("click"); } }
+$("#f-snd").addEventListener("click", toggleSnd); renderSnd();
+function openSettings(){
+  openModal("Jamoalar", `<div class="lb">Nomlar</div>` + teamIdx().map(i => `<label class="tn"><i style="width:1rem;height:1rem;border-radius:50%;background:${TEAM_COLORS[i]}"></i><input type="text" maxlength="24" data-tn="${i}" value="${esc(S.teams[i].name)}" aria-label="${i + 1}-jamoa nomi"></label>`).join("")
+    + `<div class="lb" style="margin-top:.6rem">Bo'lim taymeri</div><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="set-tm" ${S.timersOn ? "checked" : ""}> Yuqorida ko'rinsin</label>`,
+    [{label:"Ballarni nolga", fn:() => { S.teams.forEach(t => t.score = 0); S.cred = {}; save(); renderTeams(); rerender(); }},
+     {label:"Saqlash", cls:"solid", fn:() => {
+       $$("input[data-tn]").forEach(inp => { S.teams[+inp.dataset.tn].name = inp.value.trim() || `${+inp.dataset.tn + 1}-jamoa`; });
+       S.timersOn = $("#set-tm").checked; save(); renderTeams(); timerReset(); rerender(); }}]);
+}
+function openReset(){
+  openModal("Qaytadan?", "<p>Barcha ballar va o'yin holati nolga qaytadi. Jamoa nomlari saqlanadi.</p>", [
+    {label:"Bekor"},
+    {label:"Ha, qaytadan", cls:"solid", fn:() => { V[3].closeQ(true); S.teams.forEach(t => t.score = 0); Object.assign(S, freshGame()); save(); renderTeams(); rerender(); go("menu"); }},
+  ]);
+}
+
+/* =====================================================================
+   SINAPS SXEMASI (2-slayd) — dopamin chiqishi va qaytib so'rilishi
+   ===================================================================== */
+class Synapse {
+  constructor(id){ this.c = makeCanvas(id); this.dots = []; this.t = 0; this.next = 0; }
+  geo(){ const w = this.c.w, h = this.c.h, hw = Math.min(w*.42, h*.5); return {cx:w/2, top:h*.06, gapT:h*.44, gapB:h*.57, bot:h*.96, hw}; }
+  frame(dt){
+    if (!this.c.fit()) return;
+    const ctx = this.c.ctx, g = this.geo(); this.c.clear(); this.t += dt;
+    const R = Math.max(3, g.hw*.045);
+    // presinaptik uch
+    ctx.lineWidth = 3; ctx.strokeStyle = "#fff"; ctx.fillStyle = "rgba(255,255,255,.12)";
+    ctx.beginPath(); ctx.moveTo(g.cx - g.hw*.35, g.top); ctx.lineTo(g.cx - g.hw*.35, g.top + (g.gapT - g.top)*.35);
+    ctx.bezierCurveTo(g.cx - g.hw*1.05, g.top + (g.gapT - g.top)*.45, g.cx - g.hw*1.05, g.gapT, g.cx, g.gapT);
+    ctx.bezierCurveTo(g.cx + g.hw*1.05, g.gapT, g.cx + g.hw*1.05, g.top + (g.gapT - g.top)*.45, g.cx + g.hw*.35, g.top + (g.gapT - g.top)*.35);
+    ctx.lineTo(g.cx + g.hw*.35, g.top); ctx.fill(); ctx.stroke();
+    // pufakchalar (vezikulalar)
+    for (let k = 0; k < 4; k++){
+      const vx = g.cx + (k - 1.5)*g.hw*.38, vy = g.gapT - (g.gapT - g.top)*(.32 + (k % 2)*.14) + Math.sin(this.t*2 + k)*2;
+      ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(vx, vy, R*3, 0, 7); ctx.stroke();
+      ctx.fillStyle = "#FFE08A"; for (let j = 0; j < 4; j++){ ctx.beginPath(); ctx.arc(vx + Math.cos(j*1.6 + this.t)*R*1.4, vy + Math.sin(j*1.6 + this.t)*R*1.4, R*.55, 0, 7); ctx.fill(); }
+    }
+    // postsinaptik membrana + retseptorlar
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.fillStyle = "rgba(255,255,255,.12)";
+    ctx.beginPath(); ctx.moveTo(g.cx - g.hw*1.15, g.bot); ctx.lineTo(g.cx - g.hw*1.15, g.gapB + R*2); ctx.quadraticCurveTo(g.cx - g.hw*1.15, g.gapB, g.cx - g.hw, g.gapB);
+    ctx.lineTo(g.cx + g.hw, g.gapB); ctx.quadraticCurveTo(g.cx + g.hw*1.15, g.gapB, g.cx + g.hw*1.15, g.gapB + R*2); ctx.lineTo(g.cx + g.hw*1.15, g.bot); ctx.fill(); ctx.stroke();
+    const recs = [-.75, -.45, -.15, .15, .45, .75].map(f => g.cx + f*g.hw);
+    this.glow = this.glow || recs.map(() => 0);
+    recs.forEach((x, k) => {
+      this.glow[k] = Math.max(0, this.glow[k] - dt*1.5);
+      ctx.fillStyle = this.glow[k] > 0 ? `rgba(255,224,138,${.4 + this.glow[k]*.6})` : "rgba(255,255,255,.35)";
+      ctx.beginPath(); ctx.moveTo(x - R*1.6, g.gapB); ctx.lineTo(x - R*1.6, g.gapB - R*1.6); ctx.lineTo(x - R*.7, g.gapB - R*1.6); ctx.lineTo(x - R*.7, g.gapB - R*.6);
+      ctx.lineTo(x + R*.7, g.gapB - R*.6); ctx.lineTo(x + R*.7, g.gapB - R*1.6); ctx.lineTo(x + R*1.6, g.gapB - R*1.6); ctx.lineTo(x + R*1.6, g.gapB); ctx.fill();
+    });
+    // dopamin chiqarish
+    this.next -= dt;
+    if (this.next <= 0){ this.next = 1.6;
+      for (let k = 0; k < 9; k++){ const x0 = g.cx + rnd(-.45, .45)*g.hw, tr = Math.floor(Math.random()*recs.length);
+        this.dots.push({x:x0, y:g.gapT - R, tx:recs[tr], tr, ph:0, sp:rnd(.7, 1.1), back:false, life:0}); } }
+    ctx.fillStyle = "#FFE08A";
+    this.dots = this.dots.filter(d => {
+      d.life += dt;
+      if (!d.back){ const ty = g.gapB - R*1.2; d.x += (d.tx - d.x)*Math.min(1, dt*1.6*d.sp); d.y += (ty - d.y)*Math.min(1, dt*1.8*d.sp);
+        if (Math.abs(d.y - ty) < 1.5){ this.glow[d.tr] = 1; d.back = true; } }
+      else { d.x += (g.cx + (d.tx - g.cx)*.3 - d.x)*dt*.9; d.y += (g.gapT - R*2 - d.y)*dt*1.2; }
+      ctx.globalAlpha = d.back ? clamp(1 - (d.life - 1)*.8, 0, 1) : 1;
+      ctx.beginPath(); ctx.arc(d.x, d.y, R*.7, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      return d.life < 2.6;
+    });
+    // yozuvlar
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = `700 ${Math.max(10, g.hw*.075)}px Inter, system-ui, sans-serif`; ctx.textAlign = "center";
+    ctx.fillText("NEYRON", g.cx, g.top + (g.gapT - g.top)*.18);
+    ctx.fillText("RETSEPTORLAR", g.cx, g.gapB + (g.bot - g.gapB)*.55);
+    ctx.fillStyle = "#FFE08A"; ctx.fillText("● dopamin", g.cx + g.hw*.72, (g.gapT + g.gapB)/2 + 4);
+  }
+}
+
+/* =====================================================================
+   DOPAMIN GRAFIGI (3-slayd) — modda vs tabiiy quvonch
+   ===================================================================== */
+class DopGraph {
+  constructor(id){ this.c = makeCanvas(id); this.reset(); }
+  reset(){ this.L = 1; this.base = 1; this.crash = 0; this.sens = 1; this.doses = 0; this.hist = []; this.acc = 0; this.marks = []; this.t = 0; }
+  dose(){
+    this.doses++; this.L += 2.6*this.sens; this.crash += .9*this.sens; this.sens *= .7; this.base = Math.max(.35, this.base - .13);
+    this.marks.push({t:this.t, k:"💊"});
+    if (this.doses === 1) return "Keskin <b>cho'qqi</b>… keyin esa dopamin <b>me'yordan pastga</b> tushadi — “siniq” shunday boshlanadi.";
+    if (this.doses < 4) return `${this.doses}-doza: cho'qqi avvalgidan <b>pastroq</b> (tolerantlik), me'yor chizig'i esa <b>pasaymoqda</b>.`;
+    return "Endi modda faqat “yomon”dan “o'rtacha”ga olib chiqadi. Me'yor past — oddiy quvonchlar sezilmaydi. Bu — <b>qaramlik</b>.";
+  }
+  nat(){
+    this.L += .55; this.marks.push({t:this.t, k:"⚽"});
+    return this.doses ? "Tabiiy quvonch hali ham yordam beradi, lekin past me'yordan chiqish qiyinroq. Tiklanish uchun <b>vaqt va yordam</b> kerak."
+                      : "Tabiiy quvonch: yumshoq ko'tarilish va <b>me'yorga qaytish</b>. Hech qanday “siniq” yo'q.";
+  }
+  frame(dt){
+    if (!this.c.fit()) return;
+    this.t += dt; this.crash = Math.max(0, this.crash - dt*.06);
+    const target = this.base - this.crash*.55; this.L += (target - this.L)*Math.min(1, dt*1.1);
+    this.acc += dt; while (this.acc > 1/30){ this.acc -= 1/30; this.hist.push({t:this.t, v:this.L}); }
+    const WIN = 14; while (this.hist.length && this.hist[0].t < this.t - WIN) this.hist.shift();
+    this.marks = this.marks.filter(m => m.t > this.t - WIN);
+    const ctx = this.c.ctx, w = this.c.w, h = this.c.h, pl = w*.1, pr = w*.04, pt = h*.1, pb = h*.14;
+    const X = t => pl + (1 - (this.t - t)/WIN)*(w - pl - pr), Y = v => h - pb - clamp(v, 0, 4)/4*(h - pt - pb);
+    this.c.clear();
+    ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pl, pt); ctx.lineTo(pl, h - pb); ctx.lineTo(w - pr, h - pb); ctx.stroke();
+    const fs = Math.max(10, Math.min(w, h)*.045); ctx.font = `700 ${fs}px Inter, system-ui, sans-serif`; ctx.fillStyle = "rgba(255,255,255,.8)";
+    ctx.save(); ctx.translate(pl - fs*.6, (pt + h - pb)/2); ctx.rotate(-Math.PI/2); ctx.textAlign = "center"; ctx.fillText("DOPAMIN", 0, 0); ctx.restore();
+    ctx.textAlign = "right"; ctx.fillText("vaqt →", w - pr, h - pb + fs*1.4);
+    // me'yor chizig'i
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.moveTo(pl, Y(1)); ctx.lineTo(w - pr, Y(1)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillText("me'yor", pl + 6, Y(1) - 6);
+    if (this.base < .99){ ctx.strokeStyle = "#FFB3B3"; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(pl, Y(this.base)); ctx.lineTo(w - pr, Y(this.base)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#FFB3B3"; ctx.fillText("yangi me'yor", pl + 6, Y(this.base) + fs*1.1); }
+    // chiziq
+    if (this.hist.length > 1){
+      ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = "#fff"; ctx.beginPath();
+      this.hist.forEach((p, k) => k ? ctx.lineTo(X(p.t), Y(p.v)) : ctx.moveTo(X(p.t), Y(p.v))); ctx.stroke();
+      const last = this.hist[this.hist.length - 1]; ctx.fillStyle = "#FFE08A"; ctx.beginPath(); ctx.arc(X(last.t), Y(last.v), 6, 0, 7); ctx.fill();
+    }
+    ctx.textAlign = "center"; ctx.font = `${fs*1.2}px system-ui, sans-serif`;
+    for (const m of this.marks) ctx.fillText(m.k, X(m.t), pt + fs*.4);
+    if (this.doses){ ctx.font = `700 ${fs}px Inter, system-ui, sans-serif`; ctx.textAlign = "right"; ctx.fillStyle = "#FFE08A";
+      ctx.textAlign = "left"; ctx.fillText(`sezuvchanlik: ${Math.round(this.sens*100)}%`, pl, h - pb + fs*1.4); }
+  }
+}
+
+/* =====================================================================
+   BO'LIMLAR
+   ===================================================================== */
+const V = {};
+V.menu = { el:$("#v-menu"),
+  init(){
+    $("#plan").innerHTML = [["Slaydlar", "3 sahifa", 0, 4.5], ["Doska", "o'yin 1", 3, 10], ["Vaziyatlar", "o'yin 2", 4, 4], ["Tezkor raund", "o'yin 3", 5, 6], ["Yakun", "g'olib", 6, 2]]
+      .map(([t, s, g, m]) => `<button data-go="${g}"><span>${s} · ${String(m).replace(".", ",")} daq</span><b>${t}</b></button>`).join("");
+    $("#teamcount").addEventListener("click", e => { const b = e.target.closest("[data-tc]"); if (!b) return; S.n = +b.dataset.tc; if (S.turn >= S.n) S.turn = 0; save(); renderTeams(); this.render(); });
+    this.render();
+  },
+  render(){ $$("#teamcount button").forEach(b => b.classList.toggle("on", +b.dataset.tc === S.n)); },
+};
+V[0] = { el:$("#v0") };
+V[1] = { el:$("#v1"),
+  init(){ this.syn = new Synapse("c-syn"); },
+  frame(dt){ this.syn.frame(dt); },
+};
+V[2] = { el:$("#v2"),
+  init(){
+    this.g = new DopGraph("c-dop");
+    $("#dose").addEventListener("click", () => { Sfx.play("dose"); $("#dcap").innerHTML = this.g.dose(); });
+    $("#nat").addEventListener("click", () => { Sfx.play("nat"); $("#dcap").innerHTML = this.g.nat(); });
+    $("#dreset").addEventListener("click", () => { this.g.reset(); $("#dcap").textContent = "Grafik — miyadagi dopamin darajasi. Tugmalarni bosib solishtiring."; });
+  },
+  frame(dt){ this.g.frame(dt); },
+};
+
+/* ----- O'yinlar uchun umumiy savol taymeri ----- */
+const Q = {left:0, run:false, el:null, onEnd:null};
+function qtStart(el, sec, onEnd){ Q.last = sec; Q.el = el; Q.left = sec; Q.run = true; Q.onEnd = onEnd || null; el.classList.remove("off", "low"); el.textContent = sec; }
+function qtStop(){ Q.run = false; Q.onEnd = null; if (Q.el){ Q.el.classList.add("off"); Q.el.classList.remove("low"); } }
+
+/* ----- O'yin 1: Bilim doskasi ----- */
+V[3] = { el:$("#v3"), cur:null,
+  init(){
+    $("#b-start").addEventListener("click", () => this.start());
+    $("#board").addEventListener("click", e => { const b = e.target.closest("[data-cell]"); if (b && !b.classList.contains("done")) this.open(+b.dataset.cell); });
+    $("#q-opts").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (b) this.answer(+b.dataset.o); });
+    $("#q-close").addEventListener("click", () => this.closeQ());
+    $("#q-cancel").addEventListener("click", () => this.closeQ());
+    $("#q-steal").addEventListener("click", e => { const b = e.target.closest("[data-steal]"); if (b) this.steal(+b.dataset.steal); });
+    this.render();
+  },
+  start(){ S.bStarted = true; save(); this.render(); renderTeams(); },
+  render(){
+    const st = S.bStarted;
+    $("#b-intro").style.display = st ? "none" : ""; $("#b-top").style.display = st ? "" : "none"; $("#board").style.display = st ? "" : "none";
+    if (!st) return;
+    $("#b-turn").style.background = TEAM_COLORS[S.turn];
+    $("#b-turn").innerHTML = `Navbat: ${esc(S.teams[S.turn].name)}`;
+    $("#board").innerHTML = BOARD.map((c, ci) => `<div class="bcol"><div class="cat"><span class="ic">${c.ic}</span>${esc(c.cat)}</div>` + [0, 1, 2].map(r => {
+      const idx = ci*3 + r, d = S.board[idx];
+      if (d) return `<button class="cell done" data-cell="${idx}">${PTS[r]}${d.team != null ? `<span class="who" style="background:${TEAM_COLORS[d.team]}">${esc(S.teams[d.team].name)} +${d.pts}</span>` : `<span class="who" style="background:rgba(255,255,255,.15)">hech kim</span>`}</button>`;
+      return `<button class="cell" data-cell="${idx}" aria-label="${esc(c.cat)} ${PTS[r]}">${PTS[r]}</button>`;
+    }).join("") + `</div>`).join("");
+    const left = BOARD.length*3 - Object.keys(S.board).length;
+    $("#b-sub").innerHTML = left ? `Qolgan kataklar: <b>${left}</b> · navbatdagi jamoa katak tanlaydi` : `Doska tugadi! Keyingi o'yinga o'ting <b>→</b>`;
+  },
+  open(idx){
+    const c = Math.floor(idx/3), r = idx % 3, q = BOARD[c].q[r], dbl = idx === S.dbl;
+    this.cur = {idx, q, pts:PTS[r] * (dbl ? 2 : 1), team:S.turn, answered:false};
+    $("#q-pill").textContent = `${BOARD[c].ic} ${BOARD[c].cat.toUpperCase()} · ${PTS[r]}`;
+    $("#q-sub").innerHTML = `Javob beradi: <b style="color:${TEAM_COLORS[S.turn]}">${esc(S.teams[S.turn].name)}</b>`;
+    $("#q-tag").textContent = dbl ? `🎁 YASHIRIN KATAK · ${this.cur.pts} BALL` : `${PTS[r]} BALL`;
+    $("#q-text").textContent = q.q;
+    $("#q-dbl").style.display = dbl ? "" : "none";
+    $("#q-opts").innerHTML = q.a.map((t, k) => `<button class="opt" data-o="${k}"><span class="sh">${SHAPES[k]}</span><span>${esc(t)}</span></button>`).join("");
+    $("#q-res").classList.remove("show"); $("#q-cancel").style.display = ""; $("#qov").classList.remove("answered");
+    $("#qov").classList.add("show");
+    Sfx.play(dbl ? "dbl" : "open");
+    qtStart($("#q-clock"), BOARD_SEC, () => this.answer(-1));
+  },
+  answer(k){
+    const C = this.cur; if (!C || C.answered) return;
+    C.answered = true; qtStop(); $("#q-cancel").style.display = "none"; $("#qov").classList.add("answered");
+    const ok = k === C.q.ok;
+    $$("#q-opts .opt").forEach((b, j) => b.classList.add(j === C.q.ok ? "right" : j === k ? "wrong" : "dim"));
+    $("#q-exp").innerHTML = (ok ? `<b>To'g'ri! +${C.pts}</b> · ` : k < 0 ? `<b>Vaqt tugadi!</b> ` : `<b>Xato.</b> `) + C.q.ex;
+    S.turn = (C.team + 1) % S.n; renderTeams();
+    const nt = $("#q-nt"); nt.style.background = TEAM_COLORS[S.turn]; nt.textContent = `Keyingi savol: ${S.teams[S.turn].name}`;
+    Sfx.play(ok ? "ok" : k < 0 ? "timeout" : "bad");
+    if (ok){ addScore.quiet = true; addScore(C.team, C.pts); addScore.quiet = false; S.board[C.idx] = {team:C.team, pts:C.pts}; $("#q-steal").innerHTML = ""; }
+    else {
+      S.board[C.idx] = {team:null, pts:0};
+      const half = C.pts / 2;
+      $("#q-steal").innerHTML = `<span class="l">O'g'irlash · +${half}</span>` + teamIdx().filter(i => i !== C.team).map(i => `<button class="tbtn on" style="background:${TEAM_COLORS[i]}" data-steal="${i}">${esc(S.teams[i].name)} bilardi</button>`).join("");
+    }
+    save(); $("#q-res").classList.add("show");
+  },
+  steal(i){
+    const C = this.cur; if (!C || S.board[C.idx].team != null) return;
+    const half = C.pts / 2; Sfx.play("steal"); addScore.quiet = true; addScore(i, half); addScore.quiet = false; S.board[C.idx] = {team:i, pts:half}; save();
+    $("#q-steal").innerHTML = `<span class="l">O'g'irlandi: ${esc(S.teams[i].name)} +${half}</span>`;
+  },
+  closeQ(silent){
+    const C = this.cur; $("#qov").classList.remove("show"); qtStop(); this.cur = null;
+    this.render(); renderTeams();
+  },
+  step(){ if (this.cur){ if (this.cur.answered) this.closeQ(); } else if (!S.bStarted) this.start(); },
+  leave(){ if (this.cur) this.closeQ(!this.cur.answered); },
+};
+
+/* ----- O'yin 2: Hayotiy vaziyatlar ----- */
+V[4] = { el:$("#v4"),
+  init(){
+    $("#c-start").addEventListener("click", () => { S.cStarted = true; save(); this.render(true); });
+    $("#c-opts").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (b) this.answer(+b.dataset.o); });
+    $("#c-next").addEventListener("click", () => this.step());
+    $("#c-prev").addEventListener("click", () => { if (S.cI > 0){ S.cI--; save(); this.render(); } });
+    this.render();
+  },
+  render(fresh){
+    const st = S.cStarted;
+    for (const id of ["#c-top", "#c-case", "#c-opts"]) $(id).style.display = st ? "" : "none";
+    $("#c-intro").style.display = st ? "none" : "";
+    if (!st){ $("#c-res").classList.remove("show"); return; }
+    const c = CASES[S.cI], a = S.cAns[S.cI];
+    $("#c-pill").textContent = `🧭 VAZIYAT ${S.cI + 1} / ${CASES.length}`;
+    $("#c-file").innerHTML = `<span class="stamp">${a === undefined ? "QAROR?" : "HAL QILINDI"}</span><span class="lvl">${c.lvl}</span><span class="no">${c.no}</span><h3>${esc(c.title)}</h3><p>${c.text}</p><div class="ask">❓ ${esc(c.ask)}</div>` + (a === undefined ? (S.cHint[S.cI] ? `<div class="hint">💡 ${esc(c.hint)}</div>` : `<button class="hintb" id="c-hint">💡 Maslahat</button>`) : "");
+    const hb = $("#c-hint"); if (hb) hb.addEventListener("click", () => { Sfx.play("click"); S.cHint[S.cI] = true; save(); this.render(); });
+    const ev = c.ev;
+    $("#c-evid").innerHTML = `<span class="l">XABAR</span><div class="phone"><div class="who">${esc(ev.from)}</div>${ev.msgs.map(m => `<div class="bub">${esc(m)}</div>`).join("")}<div class="bub me">…</div></div>`;
+    $("#c-opts").innerHTML = c.a.map((t, k) => {
+      const cls = a === undefined ? "" : k === c.ok ? "right" : k === a ? "wrong" : "dim";
+      return `<button class="opt ${cls}" data-o="${k}"><span class="sh">${k + 1}</span><span>${esc(t)}</span></button>`;
+    }).join("");
+    $("#c-res").classList.toggle("show", a !== undefined);
+    $("#c-exp").innerHTML = a !== undefined ? c.ex : "";
+    if (a !== undefined) creditRow($("#c-cred"), "c" + S.cI, 200);
+    $("#c-next").textContent = S.cI === CASES.length - 1 ? "Tezkor raundga →" : "Keyingi vaziyat →";
+    $("#c-prev").disabled = S.cI === 0;
+    if (a === undefined && fresh) qtStart($("#c-clock"), CASE_SEC, () => Sfx.play("timeout")); else if (a !== undefined) qtStop();
+  },
+  answer(k){ if (S.cAns[S.cI] !== undefined) return; S.cAns[S.cI] = k; Sfx.play(k === CASES[S.cI].ok ? "ok" : "bad"); save(); qtStop(); this.render(); },
+  step(){
+    if (!S.cStarted){ S.cStarted = true; save(); this.render(true); return; }
+    if (S.cAns[S.cI] === undefined) return;
+    if (S.cI < CASES.length - 1){ S.cI++; save(); this.render(true); } else go(5);
+  },
+  enter(){ this.render(S.cStarted && S.cAns[S.cI] === undefined); },
+  leave(){ qtStop(); },
+};
+
+/* ----- O'yin 3: Tezkor raund ----- */
+V[5] = { el:$("#v5"),
+  init(){
+    $("#f-start").addEventListener("click", () => { S.fStarted = true; save(); this.render(true); });
+    $("#f-reveal").addEventListener("click", () => this.reveal());
+    $("#f-opts").addEventListener("click", () => this.reveal());
+    $("#f-next").addEventListener("click", () => this.step());
+    this.render();
+  },
+  render(fresh){
+    const st = S.fStarted;
+    for (const id of ["#f-top", "#f-card", "#f-mid", "#f-opts"]) $(id).style.display = st ? "" : "none";
+    $("#f-intro").style.display = st ? "none" : "";
+    if (!st){ $("#f-res").classList.remove("show"); return; }
+    const q = FAST[S.fI], shown = !!S.fAns[S.fI];
+    const opts = q.mf ? ["FAKT", "MIF"] : q.a;
+    $("#f-pill").textContent = `⚡ TEZKOR RAUND · ${S.fI + 1} / ${FAST.length}`;
+    $("#f-sub").innerHTML = q.mf ? "Jamoalar ko'rsatadi: <b>👍 fakt</b> yoki <b>👎 mif</b>" : "Jamoalar javob shaklini ko'rsatadi: <b>▲ ◆ ● ■</b>";
+    $("#f-tag").textContent = q.mf ? "MIF YOKI FAKT?" : "SAVOL";
+    $("#f-text").textContent = q.mf ? "“" + q.q + "”" : q.q;
+    const box = $("#f-opts"); box.classList.toggle("mf2", !!q.mf);
+    box.innerHTML = opts.map((t, k) => `<button class="opt ${!shown ? "" : k === q.ok ? "right" : "dim"}"><span class="sh">${q.mf ? (k ? "👎" : "👍") : SHAPES[k]}</span><span>${esc(t)}</span></button>`).join("");
+    $("#f-reveal").style.display = shown ? "none" : "";
+    $("#f-res").classList.toggle("show", shown);
+    $("#f-exp").innerHTML = shown ? q.ex : "";
+    if (shown){ creditRow($("#f-cred"), "f" + S.fI, 100); creditRow($("#f-fast"), "ff" + S.fI, 50, true); qtStop(); }
+    else if (fresh) qtStart($("#f-clock"), FAST_SEC, () => { Sfx.play("timeout"); this.reveal(true); });
+    $("#f-next").textContent = S.fI === FAST.length - 1 ? "Natijalar →" : "Keyingi →";
+  },
+  reveal(silent){ if (!S.fStarted || S.fAns[S.fI]) return; if (!silent) Sfx.play("reveal"); S.fAns[S.fI] = true; save(); this.render(); },
+  step(){
+    if (!S.fStarted){ S.fStarted = true; save(); this.render(true); return; }
+    if (!S.fAns[S.fI]){ this.reveal(); return; }
+    if (S.fI < FAST.length - 1){ S.fI++; save(); this.render(true); } else go(6);
+  },
+  enter(){ this.render(S.fStarted && !S.fAns[S.fI]); },
+  leave(){ qtStop(); },
+};
+
+/* ----- Yakun ----- */
+V[6] = { el:$("#v6"), parts:[],
+  init(){ this.cf = makeCanvas("confetti"); $("#show-concl").addEventListener("click", () => $$("#concl li").forEach((li, k) => setTimeout(() => li.classList.add("in"), k*400))); },
+  enter(){ $$("#concl li").forEach(li => li.classList.remove("in")); this.renderRank(true); },
+  renderRank(anim){
+    const order = teamIdx().map(i => ({...S.teams[i], i})).sort((a, b) => b.score - a.score);
+    const top = order[0].score, w = order.filter(t => t.score === top && top > 0);
+    $("#win-title").innerHTML = !w.length ? "Natijalar" : w.length === 1 ? `G'olib: <em>${esc(w[0].name)}</em>` : `Durang: <em>${w.map(x => esc(x.name)).join(" · ")}</em>`;
+    $("#rank").innerHTML = order.map((t, k) => `<div class="rk ${t.score === top && top > 0 ? "win" : ""} ${anim ? "" : "in"}"><span class="p">${k + 1}</span><span class="n"><i style="background:${TEAM_COLORS[t.i]}"></i><span>${esc(t.name)}</span></span><span class="s">${t.score}</span></div>`).join("");
+    if (anim){ $$("#rank .rk").reverse().forEach((r, k) => setTimeout(() => r.classList.add("in"), 200 + k*350)); if (top > 0) setTimeout(() => { Sfx.play("win"); this.burst(); }, 250 + order.length*350); }
+  },
+  burst(){
+    if (!this.cf.fit()) return; const W = this.cf.w, cols = ["#0A8F4F", "#111", "#FFC93C", "#2E86DE", "#FF4F6D"];
+    this.parts = Array.from({length:180}, () => ({x:W*.62 + rnd(-80, 80), y:this.cf.h*.3, vx:rnd(-340, 340), vy:rnd(-440, -120), a:rnd(0, 6), va:rnd(-8, 8), w:rnd(6, 10), h:rnd(9, 15), c:cols[Math.floor(Math.random()*cols.length)]}));
+    this.life = 6;
+  },
+  frame(dt){
+    if (!this.parts.length || !this.cf.fit()) return;
+    const ctx = this.cf.ctx; this.cf.clear(); this.life -= dt;
+    for (const p of this.parts){ p.vy += 300*dt; p.vx *= Math.exp(-.8*dt); p.x += p.vx*dt; p.y += p.vy*dt; p.a += p.va*dt;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = clamp(this.life/1.5, 0, 1); ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h*Math.abs(Math.cos(p.a*1.3))); ctx.restore(); }
+    if (this.life <= 0){ this.parts = []; this.cf.clear(); }
+  },
+};
+
+/* =====================================================================
+   NAVIGATSIYA
+   ===================================================================== */
+const LAST = SECTIONS.length - 1;
+function rerender(){ V.menu.render(); V[3].render(); V[4].render(); V[5].render(); if (S.view === 6) V[6].renderRank(false); }
+function go(v){
+  if (S.view !== v && V[S.view] && V[S.view].leave) V[S.view].leave();
+  $$(".view").forEach(el => el.classList.remove("active"));
+  if (S.view !== v && go.ready) Sfx.play("slide");
+  S.view = v; save();
+  const el = v === "menu" ? V.menu.el : V[v].el; el.classList.add("active");
+  document.body.className = "t-" + el.dataset.theme;
+  $("#crumb").innerHTML = v === "menu" ? "Asosiy menyu" : `<span class="num">${SECTIONS[v].short}</span>${esc(SECTIONS[v].title)}`;
+  $("#f-prevb").disabled = v === "menu";
+  $("#f-nextb").disabled = v === LAST;
+  $("#f-nextb").textContent = v === "menu" ? "Boshlash →" : "Keyingi →";
+  $("#prog").innerHTML = SECTIONS.map((s, i) => `<i class="${i === v ? "on" : ""}" title="${esc(s.title)}" data-go="${i}"></i>`).join("");
+  timerReset(); renderTeams();
+  setTimeout(() => canvases.forEach(c => c.fit()), 20);
+  if (V[v].enter) V[v].enter();
+}
+function next(){ const v = S.view; if (v === "menu") go(0); else if (v < LAST) go(v + 1); }
+function prev(){ const v = S.view; if (v === 0) go("menu"); else if (Number.isInteger(v)) go(v - 1); }
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fullscreen(){
+  const d = document.documentElement;
+  try { if (!fsEl()) (d.requestFullscreen ? d.requestFullscreen() : d.webkitRequestFullscreen && d.webkitRequestFullscreen())?.catch?.(() => {});
+        else (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen())?.catch?.(() => {}); } catch(e) {}
+}
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("#f-full").style.display = "none";
+const isIOS = /iPhone|iPod/.test(navigator.userAgent) || (/iPad/.test(navigator.userAgent)) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (isIOS && !navigator.standalone && !matchMedia("(display-mode: standalone)").matches) $("#ios").classList.add("show");
+
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g){ go(+g.dataset.go); return; }
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  if (a.dataset.act === "settings") openSettings();
+  if (a.dataset.act === "help") openHelp();
+});
+$("#f-prevb").addEventListener("click", prev);
+$("#f-nextb").addEventListener("click", next);
+$("#f-menu").addEventListener("click", () => go("menu"));
+$("#f-reset").addEventListener("click", openReset);
+$("#f-full").addEventListener("click", fullscreen);
+
+document.addEventListener("keydown", e => {
+  if (modal.classList.contains("show")){ if (e.key === "Escape") closeModal(); return; }
+  if ((e.target.tagName || "").toLowerCase() === "input") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const m = /^(Digit|Numpad)([1-3])$/.exec(e.code);
+  if (m && +m[2] <= S.n){ e.preventDefault(); addScore(+m[2] - 1, e.shiftKey ? -100 : 100); return; }
+  if (e.key === "Escape" && V[3].cur){ V[3].closeQ(); return; }
+  if (e.key === "ArrowRight"){ e.preventDefault(); next(); return; }
+  if (e.key === "ArrowLeft"){ e.preventDefault(); prev(); return; }
+  if (e.code === "Space"){ e.preventDefault(); const sub = V[S.view]; if (sub && sub.step) sub.step(); else next(); return; }
+  if (e.code === "KeyT") timerToggle();
+  if (e.code === "KeyF") fullscreen();
+  if (e.code === "KeyM") toggleSnd();
+  if (e.key === "?") openHelp();
+});
+window.addEventListener("resize", () => canvases.forEach(c => c.fit()));
+
+/* =====================================================================
+   ISHGA TUSHIRISH
+   ===================================================================== */
+for (const k of ["menu", 1, 2, 3, 4, 5, 6]) if (V[k].init) V[k].init();
+go(S.view === "menu" || (Number.isInteger(S.view) && S.view >= 0 && S.view <= LAST) ? S.view : "menu");
+go.ready = true;
+
+let lastT = performance.now(), acc = 0;
+function loop(now){
+  const dt = Math.min(.05, (now - lastT)/1000); lastT = now;
+  if (T.run) T.left = Math.max(0, T.left - dt);
+  acc += dt; if (acc > .25){ acc = 0; renderTimer(); }
+  if (Q.run){
+    Q.left -= dt; const s = Math.max(0, Math.ceil(Q.left));
+    if (Q.el){ Q.el.textContent = s; Q.el.classList.toggle("low", s <= 5 && s > 0); }
+    if (s !== Q.last){ Q.last = s; if (s <= 5 && s > 0) Sfx.play(s <= 3 ? "tock" : "tick"); }
+    if (Q.left <= 0){ Q.run = false; if (Q.el) Q.el.classList.remove("low"); const f = Q.onEnd; Q.onEnd = null; if (f) f(); }
+  }
+  const v = V[S.view]; if (v && v.frame && !document.hidden) v.frame(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

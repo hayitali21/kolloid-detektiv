@@ -66,3 +66,19 @@ Ovoz effektlari bor (🔊 tugmasi yoki M tugmasi bilan o'chiriladi). Telefon (ve
 
 Tugmalar: `→/←` bo'limlar, `Space` o'yin ichida keyingi qadam, `1–3` jamoaga +100 (`Shift` bilan −100), `T` taymer, `F` to'liq ekran.
 Savollar kod boshidagi `BOARD`, `CASES`, `FAST` massivlarida tahrirlanadi.
+
+# Biz giyohvandlikka qarshimiz
+
+Profilaktika mavzusidagi interaktiv dastur: 3 ta slayd + 3 ta jamoaviy o'yin (2–3 jamoa). Tuzilishi OITS dasturi bilan bir xil. Fayl: `giyohvandlik/index.html`.
+
+**Onlayn:** https://hayitali21.github.io/kolloid-detektiv/giyohvandlik/ (`main`ga qo'shilgandan keyin ishlaydi)
+
+| № | Bo'lim | Vaqt | Mazmuni |
+|---|---|---|---|
+| 1–3 | Slaydlar | 4,5 daq | Giyohvandlik nima? · Miya, dopamin va qaramlik zanjiri (sinaps animatsiyasi) · Uchta himoya qalqoni + jonli “dopamin grafigi” (modda vs sport) |
+| 4 | Bilim doskasi | 10 daq | 6 mavzu × 3 = 18 savol, navbat har savoldan keyin almashadi, “o'g'irlash”, 1 ta yashirin ×2 katak |
+| 5 | Hayotiy vaziyatlar | 4 daq | 4 ta vaziyat telefon xabari ko'rinishida: bayramdagi tabletka, “oson pul” e'loni, o'zgargan do'st, boshqaning dorisi; 💡 maslahat |
+| 6 | Tezkor raund | 6 daq | 12 ta savol (asosan “mif yoki fakt”), 20 soniya |
+| 7 | Yakun | 2 daq | G'olib, konfetti, xulosalar |
+
+Ovoz, klaviatura va telefon moslashuvi OITS dasturidagidek.
