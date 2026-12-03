@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biz OITSga qarshimiz</title>
+<style>
+:root{
+  --bg:#0B0B0D; --bg2:#111113; --panel:#151517; --line:#2A2620; --line2:#3D372C;
+  --text:#F2EEE6; --muted:#A8A090; --dim:#6E685C;
+  --acc:#FF5A64; --acc2:#C8323D; --gold:#E8C987;
+  --water:#6FB7FF; --red:#FF6B5E; --amber:#F2B84B; --green:#5FD3A0;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+  font-size:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
+b,strong{font-weight:600}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line2);border-radius:999px;padding:.45rem 1.1rem;cursor:pointer;transition:border-color .2s,background .2s,color .2s;white-space:nowrap}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.primary{border-color:var(--acc);color:var(--acc)}
+button.primary:hover{background:var(--acc);color:var(--bg)}
+button.solid{background:var(--acc);border-color:var(--acc);color:#fff}
+button.solid:hover{background:#FF7B83;color:#fff}
+button.on{background:rgba(255,90,100,.12);border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:disabled:hover{border-color:var(--line2);color:var(--text);background:none}
+button.big{font-size:1.1rem;padding:.7rem 1.6rem}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.acc{color:var(--acc)}
+.muted{color:var(--muted)}
+.note-small{font-size:.75rem;color:var(--dim);letter-spacing:.02em}
+
+/* ---------- Header ---------- */
+header{display:grid;grid-template-columns:minmax(8rem,1fr) auto minmax(0,auto);align-items:center;gap:1rem;padding:.55rem 1.2rem;border-bottom:1px solid var(--line);flex:none}
+.crumb{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb .num{color:var(--acc);font-family:var(--mono);letter-spacing:.05em;margin-right:.6rem}
+.crumb b{color:var(--text);font-weight:500}
+#timer{font-family:var(--mono);font-size:1.45rem;color:var(--acc);padding:.1rem 1rem;border:1px solid var(--line2);border-radius:999px;min-width:6.4rem;text-align:center;letter-spacing:.04em;cursor:pointer}
+#timer.paused{color:var(--dim)}
+#timer.warn{color:var(--amber);border-color:var(--amber)}
+#timer.over{color:var(--red);border-color:var(--red);animation:blink 1s steps(2,start) infinite}
+#timer.hide{visibility:hidden}
+@keyframes blink{50%{opacity:.25}}
+.teams{display:flex;gap:.45rem;justify-content:flex-end;min-width:0}
+.team{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.25rem .45rem;border:1px solid var(--line);border-radius:12px;min-width:0;flex:0 1 8.4rem;transition:border-color .3s,background .3s}
+.team .nm{display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden}
+.team .nm span{overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block}
+.team .row{display:flex;align-items:center;gap:.35rem}
+.team .sc{font-family:var(--mono);font-size:1.3rem;min-width:1.7rem;text-align:center;line-height:1.1}
+.team .row button{padding:0;width:1.35rem;height:1.35rem;font-size:.85rem;line-height:1;border-radius:50%;border-color:var(--line)}
+.team.pop{border-color:var(--acc);background:rgba(255,90,100,.1)}
+.team.drop{border-color:var(--dim)}
+
+/* ---------- Main / Footer ---------- */
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+.view{display:none;position:absolute;inset:0;padding:1.1rem 2rem;flex-direction:column;gap:.9rem;overflow:hidden}
+.view.active{display:flex;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+footer{display:flex;justify-content:center;align-items:center;gap:.6rem;padding:.6rem 1rem;border-top:1px solid var(--line);flex:none;flex-wrap:wrap}
+footer button{font-size:.85rem;padding:.4rem 1rem}
+footer .sp{flex:0 0 1.2rem}
+.kicker{font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--acc)}
+h2.ttl{font-weight:300;font-size:1.75rem;letter-spacing:.03em;line-height:1.15}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex:none}
+.stage{position:relative;flex:1;min-height:0}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hint{font-size:.75rem;color:var(--dim)}
+.lbl{font-size:.7rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.btnrow{display:flex;gap:.55rem;flex-wrap:wrap}
+.task{border-left:2px solid var(--acc);padding:.3rem 0 .3rem .9rem;font-size:.9rem;color:var(--muted)}
+.task b{color:var(--text);font-weight:500}
+.split{display:flex;gap:1.5rem;flex:1;min-height:0}
+.side{flex:1;min-width:0;display:flex;flex-direction:column;gap:.65rem;justify-content:safe center;overflow:auto}
+.credit{display:none;flex-direction:column;gap:.5rem}
+.credit.show{display:flex}
+.credit .btnrow button{font-size:.85rem}
+
+/* ---------- Menu ---------- */
+#v-menu{flex-direction:row;align-items:center;gap:3rem;padding:1.5rem 3rem}
+.menu-hero{flex:1.1;min-width:0;display:flex;gap:2rem;align-items:center}
+.menu-hero .txt{min-width:0}
+.title{font-weight:200;font-size:3.2rem;letter-spacing:.12em;line-height:1.05}
+.title span{display:block;color:var(--acc);font-weight:300}
+.rule{width:4rem;height:1px;background:var(--acc);margin:1.2rem 0}
+.menu-hero p{color:var(--muted);font-size:1rem;max-width:30rem}
+.menu-actions{display:flex;gap:.7rem;margin-top:1.6rem;flex-wrap:wrap}
+.ribbon{flex:none;width:7.5rem;height:auto}
+.ribbon path{fill:none;stroke:var(--acc);stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.ribbon path.back{stroke:var(--acc2)}
+.menu-list{flex:1;min-width:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.menu-list button{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:baseline;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.6rem .2rem;white-space:normal}
+.menu-list button:hover{background:none}
+.menu-list .n{font-family:var(--mono);color:var(--acc);font-size:.8rem}
+.menu-list .t{font-size:1.05rem}
+.menu-list .m{font-family:var(--mono);color:var(--dim);font-size:.8rem}
+.menu-total{display:flex;justify-content:space-between;padding:.6rem .2rem;color:var(--muted);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- 1. O'lcham shkalasi ---------- */
+.hook{display:flex;gap:1.4rem;align-items:center;flex:none}
+.hook .ribbon{width:3.6rem}
+.hook p{font-size:1.2rem;font-weight:300}
+.hook p b{color:var(--acc);font-weight:500}
+.items{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.6rem;flex:none}
+.item{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.6rem .4rem;border:1px solid var(--line2);border-radius:14px;background:var(--panel);white-space:normal;text-align:center;min-height:5.4rem;justify-content:center}
+.item .ic{font-size:1.5rem;line-height:1}
+.item .nm{font-size:.8rem;line-height:1.15}
+.item .sz{font-family:var(--mono);font-size:.75rem;color:var(--dim)}
+.item.done{border-color:var(--line)}
+.item.done .sz{color:var(--gold)}
+.scalebox{position:relative;flex:none;height:11rem;margin:auto 1rem}
+.zones{position:absolute;left:0;right:0;top:3.2rem;height:3.4rem;display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line2)}
+.zone{display:flex;align-items:center;justify-content:center;font-size:.78rem;letter-spacing:.06em;text-align:center;padding:0 .3rem;line-height:1.15}
+.z1{background:rgba(111,183,255,.08);color:var(--water)}
+.z2{background:rgba(255,90,100,.14);color:var(--acc);border-left:1px dashed var(--acc);border-right:1px dashed var(--acc)}
+.z3{background:rgba(242,184,75,.08);color:var(--amber)}
+.ticks{position:absolute;left:0;right:0;top:6.8rem;height:1.6rem}
+.ticks span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:.75rem;color:var(--dim);white-space:nowrap}
+.ticks span::before{content:"";position:absolute;left:50%;top:-.45rem;height:.35rem;border-left:1px solid var(--line2)}
+.mark{position:absolute;top:.2rem;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;transition:left .9s cubic-bezier(.2,.8,.2,1),opacity .4s;pointer-events:none}
+.mark .lb{font-size:.72rem;white-space:nowrap;background:var(--bg);padding:0 .3rem;border:1px solid var(--line2);border-radius:999px}
+.mark .pin{position:relative;width:2px;height:1.75rem;background:var(--text);margin-top:.15rem}
+.mark .pin::after{content:"";position:absolute;left:-.3rem;bottom:-.35rem;width:.7rem;height:.7rem;border-radius:50%;background:var(--text)}
+.mark.hiv .lb{border-color:var(--acc);color:var(--acc)}
+.mark.hiv .pin,.mark.hiv .pin::after{background:var(--acc)}
+.mark.alt{top:6.6rem;flex-direction:column-reverse}
+.mark.alt .pin{margin:0 0 .15rem;height:3rem}
+.mark.alt .pin::after{top:-.35rem;bottom:auto}
+.verdict{flex:none;min-height:2.8rem;border-left:2px solid var(--line2);padding:.25rem .9rem;font-size:1rem;color:var(--muted)}
+.verdict b{color:var(--text);font-weight:500}
+
+/* ---------- 2. Nazariya ---------- */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;flex:none}
+.tc{display:flex;align-items:baseline;gap:.6rem;text-align:left;white-space:normal;border-radius:12px;padding:.45rem .8rem;background:var(--panel)}
+.tc .n{font-family:var(--mono);font-size:.7rem;color:var(--acc);white-space:nowrap}
+.tc .t{font-size:.88rem;line-height:1.2}
+.tc.seen{border-color:var(--line)}
+.tc.seen .n::after{content:" ✓";color:var(--green)}
+.tc.cur{border-color:var(--acc);background:rgba(255,90,100,.07)}
+.detail{flex:1;min-height:0;display:flex;gap:1.6rem;border:1px solid var(--line);border-radius:16px;padding:1rem 1.3rem;background:var(--bg2)}
+.detail .pic{flex:0 0 28%;min-width:0;display:flex;align-items:center;justify-content:center}
+.detail .pic svg{width:100%;height:100%;max-height:100%}
+.detail .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5rem;justify-content:safe center;overflow:auto}
+.detail h3{font-weight:300;font-size:1.35rem;line-height:1.15}
+.detail ul{list-style:none;display:flex;flex-direction:column;gap:.45rem}
+.detail li{position:relative;padding-left:1.1rem;font-size:.92rem}
+.detail li::before{content:"";position:absolute;left:0;top:.55em;width:.4rem;height:.4rem;border-radius:50%;background:var(--acc)}
+.detail li b{color:var(--gold);font-weight:500}
+.detail .link{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.5rem}
+.detail .link b{color:var(--acc);font-weight:500}
+
+/* ---------- 3. Qobiqni buz ---------- */
+.agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.agents button{white-space:normal;text-align:left;border-radius:12px;padding:.4rem .7rem;display:flex;gap:.6rem;align-items:center;font-size:.92rem;line-height:1.15}
+.agents .ic{font-size:1.3rem}
+.agents button.tried{border-color:var(--line)}
+.agents button.tried::after{content:"✓";margin-left:auto;color:var(--dim);font-size:.8rem}
+.agents button.cur{border-color:var(--acc);background:rgba(255,90,100,.08)}
+.state{display:inline-flex;align-items:center;gap:.6rem;font-size:.95rem;padding:.35rem 1rem;border:1px solid currentColor;border-radius:999px;align-self:flex-start}
+.why{font-size:.86rem;color:var(--text);border-left:2px solid var(--line2);padding:.2rem .9rem}
+.why b{color:var(--gold);font-weight:500}
+#v2.done .legend{display:none}
+#v2 .credit .btnrow button{font-size:.75rem;padding:.3rem .7rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+.legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;vertical-align:-.1rem;margin-right:.35rem}
+
+/* ---------- 4. Tez test ---------- */
+.demo{flex:0 0 auto;height:7.2rem}
+.cassettes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem;flex:none}
+.cas{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:.35rem .6rem;align-items:center;border:1px solid var(--line);border-radius:16px;padding:.5rem .6rem;background:var(--panel);min-height:0}
+.cas .id{grid-column:1/-1}
+.cas .ex{grid-column:1/-1}
+.cas .id{font-family:var(--mono);color:var(--acc);font-size:.95rem;text-align:center}
+.body-c{position:relative;width:3.6rem;height:7.4rem;border-radius:1.2rem;background:#E9E4DA;box-shadow:inset 0 0 0 2px #CFC8BA}
+.body-c .win{position:absolute;left:.85rem;right:.85rem;top:22%;height:44%;background:#FBF8F2;border-radius:.3rem;box-shadow:inset 0 0 0 1px #CFC8BA}
+.body-c .ln{position:absolute;left:12%;right:12%;height:9%;border-radius:2px;background:#B3122A}
+.body-c .ln.c{top:22%}
+.body-c .ln.t{top:66%}
+.body-c .lt{position:absolute;right:.25rem;font-family:var(--mono);font-size:.6rem;color:#6E685C}
+.body-c .lt.c{top:calc(22% + 22%*.44 - .1rem)}
+.body-c .lt.t{top:calc(22% + 66%*.44 - .1rem)}
+.body-c .well{position:absolute;left:50%;bottom:9%;width:1.5rem;height:1.5rem;transform:translateX(-50%);border-radius:50%;background:#D9D2C4;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.body-c .s{position:absolute;left:.35rem;bottom:12%;font-family:var(--mono);font-size:.6rem;color:#6E685C}
+.choice{display:flex;flex-direction:column;gap:.3rem;width:100%}
+.choice button{font-size:.75rem;padding:.25rem .3rem;border-radius:10px}
+.choice button.pick{border-color:var(--gold);color:var(--gold)}
+.choice button.right{border-color:var(--green);color:var(--green);background:rgba(95,211,160,.1)}
+.choice button.wrong{border-color:var(--red);color:var(--red)}
+.cas .ex{font-size:.7rem;color:var(--muted);text-align:left;line-height:1.2;min-height:2.4em}
+
+/* ---------- 5. Mif / fakt, 6. Viktorina ---------- */
+.qwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:1rem;max-width:62rem;width:100%;margin:0 auto;justify-content:center}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.qtext{font-size:1.6rem;font-weight:300;line-height:1.25}
+.pips{display:flex;gap:.3rem}
+.pips i{width:.55rem;height:.55rem;border-radius:50%;background:var(--line2)}
+.pips i.cur{background:var(--acc)}
+.pips i.ok{background:var(--green)}
+.mf{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.mf button{border-radius:18px;padding:1.1rem;font-size:1.6rem;letter-spacing:.2em;font-weight:300}
+.mf button.right{border-color:var(--green);background:rgba(95,211,160,.12);color:var(--green)}
+.mf button.wrong{border-color:var(--red);background:rgba(255,107,94,.08);color:var(--red)}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.answers button{white-space:normal;text-align:left;border-radius:16px;padding:.9rem 1.1rem;display:flex;gap:.8rem;align-items:flex-start;font-size:1.05rem;min-height:4.2rem}
+.answers .L{font-family:var(--mono);color:var(--acc);font-size:1.2rem}
+.answers button.right{border-color:var(--green);background:rgba(95,211,160,.1);color:var(--text)}
+.answers button.wrong{border-color:var(--red);background:rgba(255,107,94,.1);color:var(--text)}
+.answers button.dim{opacity:.45}
+.explain{display:none;border-left:2px solid var(--green);padding:.3rem 0 .3rem 1rem;font-size:1rem}
+.explain.show{display:block;animation:fade .4s}
+.explain b{color:var(--gold);font-weight:500}
+
+/* ---------- 7. Yakun ---------- */
+#v6 .split{align-items:stretch}
+.rank{flex:1;display:flex;flex-direction:column;gap:.5rem;justify-content:center}
+.rrow{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:center;gap:1rem;padding:.65rem 1rem;border:1px solid var(--line);border-radius:14px;opacity:0;transform:translateX(-12px);transition:all .5s}
+.rrow.in{opacity:1;transform:none}
+.rrow .pl{font-family:var(--mono);color:var(--dim);font-size:1.2rem}
+.rrow .nm{font-size:1.1rem;display:flex;align-items:center;gap:.6rem;min-width:0}
+.rrow .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .sc{font-family:var(--mono);font-size:1.4rem}
+.rrow.win{border-color:var(--acc);background:rgba(255,90,100,.07)}
+.rrow.win .pl,.rrow.win .sc{color:var(--acc)}
+.badge{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--acc);padding:.15rem .5rem;border-radius:999px;flex:none}
+.concl{flex:1;display:flex;flex-direction:column;gap:.7rem;justify-content:center}
+.concl ol{list-style:none;display:flex;flex-direction:column;gap:.6rem;counter-reset:c}
+.concl li{counter-increment:c;position:relative;padding-left:2.6rem;font-size:1.02rem;opacity:0;transform:translateY(8px);transition:all .6s}
+.concl li::before{content:"0" counter(c);position:absolute;left:0;top:.2rem;font-family:var(--mono);color:var(--acc);font-size:.85rem}
+.concl li.in{opacity:1;transform:none}
+.concl li b{color:var(--gold);font-weight:500}
+.slogan{font-weight:200;font-size:1.6rem;letter-spacing:.14em;text-transform:uppercase;text-align:center;flex:none}
+.slogan b{color:var(--acc);font-weight:400}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(5,5,6,.78);padding:1rem}
+.modal.show{display:flex}
+.dlg{background:var(--bg2);border:1px solid var(--line2);border-radius:18px;padding:1.4rem 1.6rem;max-width:34rem;width:100%;max-height:90vh;overflow:auto;animation:fade .25s}
+.dlg h3{font-weight:300;font-size:1.4rem;margin-bottom:.8rem}
+.dlg .body{font-size:.95rem;color:var(--muted);display:flex;flex-direction:column;gap:.6rem}
+.dlg .acts{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.2rem;flex-wrap:wrap}
+.dlg input[type=text]{font:inherit;font-size:.95rem;color:var(--text);background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:.45rem .7rem;width:100%}
+.dlg input[type=text]:focus{border-color:var(--acc);outline:none}
+.dlg .tn{display:grid;grid-template-columns:.8rem 1fr;align-items:center;gap:.6rem}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;font-size:.9rem}
+kbd{font-family:var(--mono);font-size:.8rem;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:.05rem .45rem;color:var(--text);white-space:nowrap}
+
+/* ---------- Dars rejimi ---------- */
+body.lesson .aux{display:none!important}
+body.lesson .view{padding:.8rem 1.4rem}
+
+/* ---------- Responsive ---------- */
+@media (min-width:1400px){ :root{font-size:clamp(20px,1.15vw,40px)} }
+@media (max-width:1100px){ :root{font-size:17px} .team{flex-basis:6rem} }
+@media (max-width:860px){
+  :root{font-size:15px}
+  body{height:auto;min-height:100dvh;overflow:auto}
+  header{grid-template-columns:1fr auto;padding:.5rem .8rem}
+  .teams{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem}
+  .team{flex-basis:auto}
+  main{overflow:visible}
+  .view{position:relative;inset:auto;padding:1rem;overflow:visible;min-height:calc(100dvh - 10rem)}
+  .stage{min-height:300px;flex:none;height:46vh}
+  #v-menu{flex-direction:column;align-items:stretch;gap:1.5rem;padding:1.2rem 1rem}
+  .menu-hero{flex-direction:column;align-items:flex-start;gap:1rem}
+  .ribbon{width:4.5rem}
+  .title{font-size:2.2rem}
+  .head{flex-wrap:wrap;align-items:flex-start}
+  .head > *{min-width:0;max-width:100%}
+  .items{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .scalebox{min-height:11rem;margin:0}
+  .zone{font-size:.62rem}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail{flex-direction:column}
+  .detail .pic{flex:none;height:12rem}
+  .split{flex-direction:column}
+  .split > .stage{flex:none}
+  .cassettes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .body-c{min-height:9rem}
+  .answers{grid-template-columns:1fr}
+  .qtext{font-size:1.3rem}
+  footer{position:sticky;bottom:0;background:var(--bg);gap:.35rem}
+  footer button{font-size:.75rem;padding:.35rem .7rem}
+  footer .sp{display:none}
+}
+@media (prefers-reduced-motion:reduce){.view.active,.dlg{animation:none}.mark{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="crumb" id="crumb"></div>
+  <div id="timer" role="timer" title="Taymer (T)">00:00</div>
+  <div class="teams" id="teams"></div>
+</header>
+
+<main>
+  <!-- ===== Asosiy menyu ===== -->
+  <section class="view" id="v-menu">
+    <div class="menu-hero">
+      <svg class="ribbon" viewBox="0 0 120 200" aria-hidden="true">
+        <path class="back" d="M60 92 L28 186"/>
+        <path d="M60 92 C20 60 30 12 60 12 C90 12 100 60 60 92 L92 186"/>
+      </svg>
+      <div class="txt">
+        <div class="kicker">Kolloid kimyo · 1-dekabr — Butunjahon OITSga qarshi kurash kuni</div>
+        <h1 class="title" style="margin-top:.8rem">BIZ OITSga<span>QARSHIMIZ</span></h1>
+        <div class="rule"></div>
+        <p>Virus — kolloid zarracha. Uni sovun, kolloid oltin va lateks orqali tushunamiz: nazariya, o'yinlar va viktorina.</p>
+        <div class="menu-actions">
+          <button class="solid big" data-go="0">Boshlash →</button>
+          <button data-act="settings">⚙️ Sozlamalar</button>
+          <button data-act="help">⌨️ Tugmalar</button>
+        </div>
+      </div>
+    </div>
+    <div class="menu-list" id="menu-list"></div>
+  </section>
+
+  <!-- ===== 1. O'lcham ===== -->
+  <section class="view" id="v0">
+    <div class="hook">
+      <svg class="ribbon" viewBox="0 0 120 200" aria-hidden="true">
+        <path class="back" d="M60 92 L28 186"/>
+        <path d="M60 92 C20 60 30 12 60 12 C90 12 100 60 60 92 L92 186"/>
+      </svg>
+      <div>
+        <div class="kicker">Kirish · dispers sistemalar</div>
+        <p>OIV ko'zga ko'rinmaydi, lekin uning o'lchami <b>kolloid kimyo</b>ga juda tanish. Har bir obyekt qaysi sohaga tushadi? <span class="muted">Avval jamoalar taxmin qilsin, keyin bosing.</span></p>
+      </div>
+    </div>
+    <div class="items" id="items"></div>
+    <div class="scalebox" id="scale">
+      <div class="zones">
+        <div class="zone z1" id="z1">Haqiqiy eritma<br>&lt; 1 nm</div>
+        <div class="zone z2" id="z2">Kolloid sistema<br>1 – 100 nm</div>
+        <div class="zone z3" id="z3">Dag'al dispers sistema<br>&gt; 100 nm</div>
+      </div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div class="verdict" id="sc-verdict">Obyektni bosing — u shkaladagi o'rniga tushadi.</div>
+  </section>
+
+  <!-- ===== 2. Nazariya ===== -->
+  <section class="view" id="v1">
+    <div class="head">
+      <div><div class="kicker">Nazariya · 8 ta kalit</div><h2 class="ttl">Virus va kolloidlar</h2></div>
+      <div class="hint aux">Kartani bosing yoki <kbd>Space</kbd> — keyingi kalit</div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <!-- ===== 3. Qobiqni buz ===== -->
+  <section class="view" id="v2">
+    <div class="head">
+      <div><div class="kicker">O'yin 1 · sirt-faol moddalar</div><h2 class="ttl">Qobiqni buz</h2></div>
+      <div class="task">Moddani tanlang. Jamoalar bashorat qilsin: <b>qobiq buziladimi?</b> Keyin “Tekshirish”.</div>
+    </div>
+    <div class="split">
+      <div class="stage" style="flex:1.5" id="st-virus"><canvas id="c-virus"></canvas></div>
+      <div class="side">
+        <div class="agents" id="agents"></div>
+        <div class="btnrow"><button class="solid" id="ag-go" disabled>▶ Tekshirish</button><button id="ag-reset">↺ Yangi virus</button></div>
+        <div class="state" id="ag-state" style="display:none"></div>
+        <div class="why" id="ag-why">Virion: lipid qobiq (fosfolipid ikki qavat), gp120 “tikanlari”, ichida kapsid va RNK.</div>
+        <div class="legend aux">
+          <span><i style="background:#F2EEE6"></i>lipid boshi (gidrofil)</span>
+          <span><i style="background:#E8C987"></i>gp120 oqsili</span>
+          <span><i style="background:#6FB7FF"></i>SFM / spirt molekulasi</span>
+        </div>
+        <div class="credit" id="ag-credit"><div class="lbl">To'g'ri bashorat qilgan jamoalar · +1</div><div class="btnrow" data-credit="ag"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. Tez test ===== -->
+  <section class="view" id="v3">
+    <div class="head">
+      <div><div class="kicker">O'yin 2 · kolloid oltin</div><h2 class="ttl">Tez test laboratoriyasi</h2></div>
+      <div class="btnrow">
+        <button id="lf-pos">▶ Antitana bor namuna</button>
+        <button id="lf-neg">▶ Antitana yo'q namuna</button>
+      </div>
+    </div>
+    <div class="stage demo" id="st-strip"><canvas id="c-strip"></canvas></div>
+    <div class="task" style="flex:none">Endi 5 ta kassetani “o'qing”: <b>musbat, manfiy yoki yaroqsiz?</b> <span class="aux">Bir kassetada tuzoq bor.</span></div>
+    <div class="cassettes" id="cassettes"></div>
+    <div class="btnrow" style="flex:none;justify-content:space-between;align-items:center">
+      <button class="primary" id="lf-reveal">Javoblarni ko'rsatish</button>
+      <div class="credit" id="lf-credit" style="flex-direction:row;align-items:center"><span class="lbl">Hammasini topgan jamoalar · +2</span><div class="btnrow" data-credit="lf" data-pts="2"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== 5. Mif yoki fakt ===== -->
+  <section class="view" id="v4">
+    <div class="qwrap">
+      <div class="qnav">
+        <div class="kicker" id="mf-no"></div>
+        <div class="pips" id="mf-pips"></div>
+        <div class="btnrow"><button id="mf-prev">←</button><button class="primary" id="mf-next">Keyingisi →</button></div>
+      </div>
+      <div class="qtext" id="mf-text"></div>
+      <div class="mf" id="mf-btns">
+        <button data-mf="1">FAKT</button>
+        <button data-mf="0">MIF</button>
+      </div>
+      <div class="explain" id="mf-explain"></div>
+      <div class="credit" id="mf-credit"><div class="lbl">To'g'ri topgan jamoalar · +1</div><div class="btnrow" data-credit="mf"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== 6. Viktorina ===== -->
+  <section class="view" id="v5">
+    <div class="qwrap">
+      <div class="qnav">
+        <div class="kicker" id="q-no"></div>
+        <div class="pips" id="q-pips"></div>
+        <div class="btnrow"><button id="q-prev">←</button><button class="primary" id="q-next">Keyingi savol →</button></div>
+      </div>
+      <div class="qtext" id="q-text"></div>
+      <div class="answers" id="q-answers"></div>
+      <div class="explain" id="q-explain"></div>
+      <div class="credit" id="q-credit"><div class="lbl">To'g'ri topgan jamoalar · +1</div><div class="btnrow" data-credit="q"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== 7. Yakun ===== -->
+  <section class="view" id="v6">
+    <canvas id="confetti"></canvas>
+    <div class="head">
+      <div><div class="kicker">Yakun</div><h2 class="ttl" id="win-title">G'olib jamoa</h2></div>
+      <button class="primary" id="show-concl">Xulosani ko'rsatish</button>
+    </div>
+    <div class="split">
+      <div class="rank" id="rank"></div>
+      <div class="concl">
+        <ol id="concl">
+          <li>OIV (≈100–120 nm) — <b>kolloid zarrachalar</b> chegarasidagi obyekt; uning xossalarini kolloid kimyo tushuntiradi.</li>
+          <li>Virusning lipid qobig'ini <b>sovun (SFM)</b> va <b>70% spirt</b> buzadi — mitsella hosil bo'lishi va denaturatsiya.</li>
+          <li>Tez testning qizil chizig'i — <b>kolloid oltin</b>. Kontrol chizig'isiz natija yaroqsiz; manfiy natijada “oyna davri”ni unutmang.</li>
+          <li>Lateks — kolloid sistema; <b>koagulyatsiya</b> orqali undan barer plyonka olinadi.</li>
+          <li>OIV kundalik muloqotda yuqmaydi. <b>Bilim, tekshiruv va davolash</b> — eng kuchli himoya.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="slogan">Biz <b>OITS</b>ga qarshimiz — <b>bilim</b> bilan</div>
+  </section>
+</main>
+
+<footer>
+  <button id="f-prev">← Orqaga</button>
+  <span class="sp"></span>
+  <button id="f-menu" class="aux">Asosiy menyu</button>
+  <button id="f-reset" class="aux">Qaytadan boshlash</button>
+  <button id="f-lesson" title="Dars rejimi (P)">Dars rejimi</button>
+  <button id="f-full" title="To'liq ekran (F)">⛶ To'liq ekran</button>
+  <span class="sp"></span>
+  <button id="f-next" class="primary">Keyingi →</button>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg"><h3 id="m-title"></h3><div class="body" id="m-body"></div><div class="acts" id="m-acts"></div></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   MA'LUMOTLAR (matnlarni shu yerda tahrirlash mumkin)
+   ===================================================================== */
+const SECTIONS = [
+  {title:"O'lchamni top",          min:3},
+  {title:"Virus va kolloidlar",    min:5},
+  {title:"Qobiqni buz",            min:4},
+  {title:"Tez test laboratoriyasi",min:4},
+  {title:"Mif yoki fakt",          min:4},
+  {title:"Viktorina",              min:5},
+  {title:"Yakun",                  min:2},
+];
+
+// O'lcham shkalasi: nm
+const ITEMS = [
+  {ic:"🧂", nm:"Na⁺ ioni",           nm2:"Na⁺ ioni", sz:0.2,  szt:"≈0,2 nm", zone:1, ex:"Ion — haqiqiy eritma. Filtrdan ham, membranadan ham o'tadi."},
+  {ic:"🍬", nm:"Glyukoza molekulasi", nm2:"glyukoza", sz:0.9,  szt:"≈0,9 nm", zone:1, ex:"Kichik molekula — haqiqiy eritma hosil qiladi, Tindal effekti yo'q."},
+  {ic:"🥚", nm:"Albumin oqsili",      nm2:"albumin",  sz:7,    szt:"≈7 nm",   zone:2, ex:"Qon plazmasi oqsillari — <b>kolloid zarrachalar</b>. Qon plazmasi — kolloid sistema."},
+  {ic:"🟡", nm:"Kolloid oltin",       nm2:"oltin",    sz:30,   szt:"≈20–40 nm", zone:2, ex:"Tez testlardagi qizil rang shu nanozarrachalardan. Klassik <b>liofob zol</b>."},
+  {ic:"🦠", nm:"OIV virioni",         nm2:"OIV",      sz:120,  szt:"≈100–120 nm", zone:0, hiv:true, ex:"<b>Tuzoq!</b> OIV aynan kolloid soha chegarasida turadi (100–120 nm). Shuning uchun uning xossalari — zaryad, adsorbsiya, sirt-faol moddalarga sezgirlik — kolloid kimyo qonunlariga bo'ysunadi."},
+  {ic:"🧫", nm:"Bakteriya (E. coli)", nm2:"bakteriya",sz:2000, szt:"≈2 µm",   zone:3, ex:"Bakteriya virusdan ~20 marta katta — dag'al dispers sistema (suspenziya)."},
+  {ic:"🩸", nm:"Eritrotsit",          nm2:"eritrotsit",sz:7000,szt:"≈7 µm",   zone:3, ex:"Qon hujayrasi — mikroskopda bemalol ko'rinadi. Dag'al dispers."},
+];
+const LOGMIN = -1, LOGMAX = 4; // 0,1 nm ... 10 µm
+
+const THEORY = [
+  {t:"OIV qanday tuzilgan?", pic:"virion", li:[
+    "Diametri <b>≈100–120 nm</b> — kolloid zarrachalar o'lchami chegarasida.",
+    "Tashqarida — <b>lipid qobiq</b> (fosfolipid ikki qavat), unda gp120/gp41 oqsil “tikanlari”.",
+    "Ichida — konus shaklidagi kapsid va 2 ta RNK zanjiri (retrovirus).",
+    "Nishoni — immun tizimning <b>CD4⁺ T-limfotsitlari</b>. Ular kamayib ketsa — OITS bosqichi boshlanadi."],
+   link:"<b>Kolloid kimyo:</b> virion sirtida zaryad bor, u sirtlarga adsorbsiyalanadi, eritmada kolloid zarracha kabi o'zini tutadi."},
+  {t:"Qanday yuqadi, qanday yuqmaydi?", pic:"routes", li:[
+    "<b>Yuqadi:</b> qon orqali (umumiy shpris, sterillanmagan asboblar), himoyasiz jinsiy aloqa, onadan bolaga.",
+    "<b>Yuqmaydi:</b> havo, qo'l berish, quchoqlash, umumiy idish, hovuz, hojatxona, chivin chaqishi.",
+    "OIV tashqi muhitda beqaror: lipid qobig'i qurish, qizish va yuvuvchi moddalarga chidamaydi.",
+    "OIV — virus; OITS — davolanmagan infeksiyaning <b>oxirgi bosqichi</b>. Bu ikkisi bir narsa emas."],
+   link:"<b>Nega chivin yuqtirmaydi?</b> Chivin qonni o'zidan boshqa odamga yubormaydi, OIV esa chivin organizmida ko'paya olmaydi."},
+  {t:"Lipid qobiq va sovun", pic:"micelle", li:[
+    "Virus qobig'i — <b>fosfolipid ikki qavat</b>: liposoma va mitsellalarning “qarindoshi”.",
+    "Sovun — <b>sirt-faol modda (SFM)</b>: gidrofil “bosh” + gidrofob “dum”.",
+    "SFM molekulalari qobiqqa kiradi va lipidlarni <b>mitsellalarga</b> “o'g'irlab” ketadi → qobiq parchalanadi.",
+    "<b>70% spirt</b> lipidlarni eritadi va oqsillarni denaturatsiyalaydi; <b>56 °C</b> da 30 daqiqada OIV faolligini yo'qotadi."],
+   link:"<b>Kolloid kimyo:</b> mitsella hosil bo'lishning kritik konsentratsiyasi (MKK) — SFMning asosiy tavsifi."},
+  {t:"Kolloid oltin — tez test", pic:"gold", li:[
+    "Tez testdagi qizil chiziq — <b>kolloid oltin</b> nanozarrachalari (≈20–40 nm).",
+    "Ular yorug'likni <b>≈520 nm</b> atrofida yutadi (sirt plazmon rezonansi) — zol qizil ko'rinadi.",
+    "Oltin zarrachalarga antigen/antitana biriktiriladi. Namuna kapillyar kuch bilan membrana bo'ylab oqadi.",
+    "Namunada OIVga qarshi antitana bo'lsa — oltin <b>T chizig'ida</b> to'planadi. <b>C chizig'i</b> — test ishlaganini ko'rsatadi."],
+   link:"<b>Tarix:</b> oltin zolini 1857-yilda Maykl Faradey olgan; zol lazer nurini sochadi — <b>Tindal effekti</b>."},
+  {t:"Elektroforez va IFA", pic:"electro", li:[
+    "Laboratoriya tashxisi: <b>IFA (ELISA)</b> — antitanalarni fermentli rang reaksiyasi bilan aniqlash.",
+    "Tasdiqlovchi usullardan biri — <b>immunoblot</b>: virus oqsillari gelda <b>elektroforez</b> bilan ajratiladi.",
+    "Elektroforez — zaryadli zarrachalarning elektr maydonida harakati (elektrokinetik hodisa).",
+    "Zarracha qanchalik kichik va zaryadi katta bo'lsa — shunchalik tez harakatlanadi."],
+   link:"<b>Kolloid kimyo:</b> gel (agaroza, poliakrilamid) — o'zi ham kolloid sistema; elektroforez esa kolloid zarrachalar zaryadini isbotlagan klassik tajriba."},
+  {t:"Lateks — kolloid barer", pic:"latex", li:[
+    "Tabiiy lateks — kauchuk (poliizopren) zarrachalarining suvdagi <b>kolloid sistemasi</b>.",
+    "Zarrachalar oqsil qobig'i tufayli <b>manfiy zaryadlangan</b> — shu sababli zol barqaror.",
+    "Kislota yoki ko'p zaryadli kationlar (Ca²⁺, Al³⁺) qo'shilsa — <b>koagullanadi</b> (Shulse–Gardi qoidasi).",
+    "Lateksdan virus o'tkazmaydigan yupqa barer plyonkalar olinadi. Yog' asosidagi moylar lateksni bo'ktirib zaiflashtiradi."],
+   link:"<b>Shulse–Gardi:</b> koagullovchi ion zaryadi qancha katta bo'lsa, koagulyatsiya chegarasi shuncha past (Na⁺ ≪ Ca²⁺ ≪ Al³⁺)."},
+  {t:"Nanotibbiyot va davolash", pic:"nano", li:[
+    "<b>Antiretrovirus terapiya (ART)</b> OIVni butunlay yo'qotmaydi, lekin ko'payishini to'xtatadi.",
+    "Ba'zi zamonaviy dorilar — <b>nanosuspenziya</b> ko'rinishidagi uzoq ta'sirli in'eksiyalar (kabotegravir, rilpivirin).",
+    "Dori nanozarrachalari mushakda asta-sekin erib, haftalar davomida ta'sir qiladi.",
+    "Liposoma va polimer nanozarrachalar orqali dori yetkazish ustida tadqiqotlar davom etmoqda."],
+   link:"<b>Kolloid kimyo:</b> nanosuspenziya — dispers sistema; uning barqarorligi uchun stabilizatorlar (SFM, polimerlar) qo'shiladi."},
+  {t:"Profilaktika va tekshiruv", pic:"shield", li:[
+    "Erta tekshiruv — eng kuchli qurol. OITS markazlarida tekshiruv <b>bepul va anonim</b>.",
+    "<b>“Oyna davri”:</b> yuqgandan keyin antitanalar hosil bo'lishi uchun bir necha hafta (3 oygacha) kerak — bu vaqtda test manfiy chiqishi mumkin.",
+    "Musbat tez test natijasi albatta <b>tasdiqlovchi tahlil</b> bilan tekshiriladi.",
+    "Davolanayotgan va virus yuklamasi aniqlanmaydigan odam OIVni jinsiy yo'l bilan yuqtirmaydi: <b>aniqlanmaydi = yuqtirmaydi</b>."],
+   link:"<b>Bag'rikenglik:</b> OIV bilan yashovchi odamlarni kamsitish — infeksiyani yashirishga va tarqalishiga olib keladi."},
+];
+
+const AGENTS = [
+  {id:"water", ic:"💧", nm:"Distillangan suv",        kill:false, mode:"none",
+   why:"Suv lipid qobiqni erita olmaydi — fosfolipidlarning gidrofob “dumlari” suvdan qochib, ikki qavatni yanada mustahkam ushlaydi."},
+  {id:"nacl",  ic:"🧂", nm:"Fiziologik eritma (0,9% NaCl)", kill:false, mode:"none",
+   why:"Izotonik eritma — qobiqqa ta'sir qilmaydi. Elektrolit zaryadni biroz ekranlaydi, lekin lipid ikki qavat saqlanadi."},
+  {id:"sugar", ic:"🍬", nm:"Glyukoza eritmasi",       kill:false, mode:"none",
+   why:"Glyukoza — haqiqiy eritma, sirt-faolligi yo'q. Lipidlar bilan ta'sirlashmaydi."},
+  {id:"soap",  ic:"🧼", nm:"Sovun (SFM)",             kill:true,  mode:"micelle",
+   why:"SFM molekulalari gidrofob “dumi” bilan qobiqqa kiradi va lipidlarni <b>mitsellalarga</b> olib ketadi. Qobiq parchalanadi — virus yuqumliligini yo'qotadi. Shuning uchun <b>qo'l yuvish</b> ishlaydi."},
+  {id:"eth",   ic:"🧴", nm:"70% etil spirti",          kill:true,  mode:"dissolve",
+   why:"Spirt lipidlarni eritadi va gp120 oqsilini <b>denaturatsiyalaydi</b> (gidrat qobig'ini tortib oladi — degidratlash). 70% suvli spirt toza spirtdan samaraliroq: suv oqsil ichiga kirishga yordam beradi."},
+  {id:"heat",  ic:"🔥", nm:"Qaynatish (100 °C)",       kill:true,  mode:"heat",
+   why:"Issiqlik oqsillarni <b>denaturatsiyalaydi</b> va lipid qavatni bo'shashtiradi. OIV 56 °C da ham 30 daqiqada faolligini yo'qotadi, qaynatishda esa — bir necha daqiqada."},
+];
+
+// Tez test kassetalari: c, t — chiziq intensivligi (0..1); ans: "pos" | "neg" | "inv"
+const CASSETTES = [
+  {id:"A", c:1,   t:0,    ans:"neg", ex:"Faqat C — manfiy. (Lekin “oyna davri”ni unutmang!)"},
+  {id:"B", c:1,   t:0.22, ans:"pos", ex:"T xira bo'lsa ham — <b>musbat</b>. Tasdiqlovchi tahlil kerak."},
+  {id:"C", c:0,   t:1,    ans:"inv", ex:"C yo'q — test ishlamagan. T bor bo'lsa ham <b>yaroqsiz</b>!"},
+  {id:"D", c:1,   t:1,    ans:"pos", ex:"Ikkala chiziq — musbat. Tasdiqlovchi tahlil kerak."},
+  {id:"E", c:0,   t:0,    ans:"inv", ex:"Hech qanday chiziq yo'q — yaroqsiz, qayta tekshirish."},
+];
+const CAS_ANS = {pos:"Musbat", neg:"Manfiy", inv:"Yaroqsiz"};
+
+const MYTHS = [
+  {s:"OIV chivin chaqishi orqali yuqadi.", fact:false,
+   ex:"Mif. Chivin o'zining so'lagini yuboradi, oldingi odamning qonini emas; OIV chivin tanasida ko'paymaydi."},
+  {s:"Sovun va 70% spirt OIVning lipid qobig'ini buzadi.", fact:true,
+   ex:"Fakt. SFM lipidlarni mitsellalarga olib ketadi, spirt lipidlarni eritib oqsillarni denaturatsiyalaydi."},
+  {s:"OIV va OITS — bitta narsaning ikki nomi.", fact:false,
+   ex:"Mif. OIV — virus. OITS — davolanmagan OIV infeksiyasining oxirgi bosqichi. Davolanish bilan OITS bosqichiga yetmaslik mumkin."},
+  {s:"Kolloid oltin zoli qizil rangda bo'ladi.", fact:true,
+   ex:"Fakt. ≈20–40 nm oltin nanozarrachalari yashil-ko'k nurni (≈520 nm) yutadi — biz qizilni ko'ramiz. Tez test chizig'i shu rangda."},
+  {s:"Tez test manfiy chiqdimi — demak OIV 100% yo'q.", fact:false,
+   ex:"Mif. “Oyna davri”da (yuqqandan keyingi bir necha hafta, 3 oygacha) antitanalar hali yetarli emas — natija noto'g'ri manfiy bo'lishi mumkin."},
+  {s:"OIV bilan yashovchi odam bilan bir idishdan ovqatlanish xavfli.", fact:false,
+   ex:"Mif. OIV so'lak, idish, qo'l berish, quchoqlash orqali yuqmaydi."},
+  {s:"Lateks — kauchuk zarrachalarining suvdagi kolloid sistemasi.", fact:true,
+   ex:"Fakt. Manfiy zaryadli kauchuk zarrachalari suvda dispers holatda; kislota yoki Ca²⁺ qo'shilsa koagullanadi."},
+  {s:"Antiretrovirus terapiya OIVni organizmdan butunlay yo'qotadi.", fact:false,
+   ex:"Mif. ART virusni nazorat qiladi, ko'payishini to'xtatadi, lekin to'liq davolamaydi — dori umrbod ichiladi."},
+  {s:"Umumiy shpris ishlatish — OIV yuqishining xavfli yo'llaridan biri.", fact:true,
+   ex:"Fakt. Igna ichida qolgan qon bilan virus to'g'ridan-to'g'ri qonga tushadi."},
+  {s:"Virus yuklamasi aniqlanmaydigan darajaga tushgan odam jinsiy yo'l bilan OIVni yuqtirmaydi.", fact:true,
+   ex:"Fakt. Bu “aniqlanmaydi = yuqtirmaydi” (U=U) tamoyili — davolanishning profilaktik kuchi."},
+];
+
+const QUIZ = [
+  {q:"OIV virionining diametri taxminan qancha?",
+   a:["≈1 nm","≈100–120 nm","≈10 µm","≈1 mm"], ok:1,
+   ex:"OIV ≈100–120 nm — <b>kolloid soha chegarasi</b>da. Bakteriyadan ~20 marta, eritrotsitdan ~60 marta kichik."},
+  {q:"Tez testlardagi qizil chiziq rangini nima beradi?",
+   a:["Temir(III) oksidi","Kolloid oltin nanozarrachalari","Qonning o'zi","Fenolftalein"], ok:1,
+   ex:"Kolloid oltin ≈520 nm atrofida yorug'likni yutadi (<b>sirt plazmon rezonansi</b>) — zol qizil ko'rinadi."},
+  {q:"Sovun OIVga qanday ta'sir qiladi?",
+   a:["pH ni 14 ga ko'tarib virusni eritadi","SFM molekulalari lipid qobiqni mitsellalarga ajratib parchalaydi","Virusni ko'piklar ichiga qamab qo'yadi","Hech qanday ta'sir qilmaydi"], ok:1,
+   ex:"SFM gidrofob dumi bilan lipid ikki qavatga kiradi, lipidlarni <b>mitsellalarga</b> olib ketadi — qobiq buziladi."},
+  {q:"Manfiy zaryadli lateks zolini qaysi elektrolit eng kichik konsentratsiyada koagullaydi?",
+   a:["NaCl","CaCl₂","AlCl₃","KNO₃"], ok:2,
+   ex:"<b>Shulse–Gardi qoidasi:</b> koagullovchi ion — zarracha zaryadiga qarama-qarshi ion. Al³⁺ zaryadi eng katta → koagulyatsiya chegarasi eng past."},
+  {q:"Immunoblotda virus oqsillari qaysi hodisa yordamida ajratiladi?",
+   a:["Dializ","Sedimentatsiya","Elektroforez","Osmos"], ok:2,
+   ex:"<b>Elektroforez</b> — zaryadli zarrachalarning elektr maydonida harakati. Oqsillar gelda o'lchami bo'yicha ajraladi."},
+  {q:"Tez testda kontrol (C) chizig'i chiqmadi, T chizig'i chiqdi. Natija qanday?",
+   a:["Musbat","Manfiy","Yaroqsiz — test qayta o'tkaziladi","Kuchli musbat"], ok:2,
+   ex:"C chizig'i test to'g'ri ishlaganini ko'rsatadi. U yo'q bo'lsa — natija <b>yaroqsiz</b>, T chizig'iga qaralmaydi."},
+  {q:"Kolloid oltin zolidan lazer nuri o'tkazilsa nima kuzatiladi?",
+   a:["Nur yo'li yorqin “konus” bo'lib ko'rinadi","Nur butunlay yutilib ketadi","Zol rangsizlanadi","Hech narsa kuzatilmaydi"], ok:0,
+   ex:"<b>Tindal effekti</b> — kolloid zarrachalar yorug'likni sochadi. Haqiqiy eritmada nur yo'li ko'rinmaydi."},
+  {q:"OIV qobig'i qaysi sun'iy kolloid tuzilmaga eng o'xshash?",
+   a:["Liposoma (fosfolipid ikki qavatli pufakcha)","Kolloid oltin zarrachasi","Lateks zarrachasi","Emulsiya tomchisi"], ok:0,
+   ex:"Ikkalasi ham <b>fosfolipid ikki qavat</b>dan iborat. Liposomalar dori tashuvchi sifatida ishlatiladi."},
+  {q:"OIV organizmda asosan qaysi hujayralarni nishonga oladi?",
+   a:["Eritrotsitlar","Trombotsitlar","CD4⁺ T-limfotsitlar","Neyronlar"], ok:2,
+   ex:"gp120 oqsili <b>CD4</b> retseptoriga birikadi. CD4⁺ hujayralar kamayishi — immunitet zaiflashishi."},
+];
+
+const TEAM_COLORS = ["#FF5A64","#6FB7FF","#E8C987","#7FE0B0","#C9A2FF"];
+const C = {text:"#F2EEE6", acc:"#FF5A64", acc2:"#C8323D", gold:"#E8C987", water:"#6FB7FF", line:"#2A2620", line2:"#3D372C", dim:"#6E685C", muted:"#A8A090", red:"#FF6B5E", amber:"#F2B84B", green:"#5FD3A0", bg:"#0B0B0D", panel:"#151517"};
+
+/* =====================================================================
+   YORDAMCHILAR
+   ===================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const canvases = [];
+function makeCanvas(id){
+  const cv = document.getElementById(id), ctx = cv.getContext("2d");
+  const o = {cv, ctx, w:0, h:0,
+    fit(){
+      const r = cv.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+      if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.w = r.width; this.h = r.height; return true;
+    },
+    clear(){ ctx.clearRect(0, 0, this.w, this.h); },
+  };
+  canvases.push(o); return o;
+}
+
+/* =====================================================================
+   HOLAT (localStorage)
+   ===================================================================== */
+const KEY = "oits-kolloid-v1";
+function freshGame(){
+  return {view:"menu", scale:[], theory:0, seen:[0], agTried:[], mf:{i:0, ans:{}}, q:{i:0, ans:{}}, cas:{}, casShown:false, credited:{}};
+}
+function defaults(){
+  return Object.assign(freshGame(), {teams:[1,2,3,4,5].map(i => ({name:`${i}-jamoa`, score:0})), timersOn:true, lesson:false});
+}
+function load(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if (raw && Array.isArray(raw.teams) && raw.teams.length === 5) return Object.assign(defaults(), raw);
+  } catch(e) {}
+  return defaults();
+}
+const S = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+/* =====================================================================
+   JAMOALAR, TAYMER, MODAL
+   ===================================================================== */
+const teamsEl = $("#teams");
+function renderTeams(){
+  teamsEl.innerHTML = S.teams.map((t, i) => `
+    <div class="team">
+      <div class="nm"><i class="dot" style="background:${TEAM_COLORS[i]}"></i><span title="${esc(t.name)}">${esc(t.name)}</span></div>
+      <div class="row"><button class="aux" data-d="-1" data-i="${i}" aria-label="${esc(t.name)} −1">−</button><span class="sc">${t.score}</span><button data-d="1" data-i="${i}" aria-label="${esc(t.name)} +1">+</button></div>
+    </div>`).join("");
+  renderCredits();
+}
+teamsEl.addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (b) addScore(+b.dataset.i, +b.dataset.d); });
+function addScore(i, d){
+  const t = S.teams[i]; if (!t) return;
+  const before = t.score; t.score = Math.max(0, t.score + d);
+  save(); renderTeams();
+  const el = teamsEl.children[i];
+  if (el && t.score !== before){ el.classList.add(d > 0 ? "pop" : "drop"); setTimeout(() => el.classList.remove("pop", "drop"), 600); }
+  if (S.view === 6) V[6].renderRank(false);
+}
+
+/* "Kim topdi?" tugmalari: har bir savol uchun jamoa bir marta ball oladi */
+function creditKey(kind){
+  if (kind === "q")  return "q" + S.q.i;
+  if (kind === "mf") return "mf" + S.mf.i;
+  if (kind === "ag") return "ag" + (V[2] && V[2].agent ? V[2].agent.id : "");
+  return kind;
+}
+function renderCredits(){
+  $$("[data-credit]").forEach(row => {
+    const kind = row.dataset.credit, pts = +(row.dataset.pts || 1), got = S.credited[creditKey(kind)] || [];
+    row.innerHTML = S.teams.map((t, i) => `<button data-cr="${i}" class="${got.includes(i) ? "on" : ""}"><i class="dot" style="background:${TEAM_COLORS[i]};margin-right:.4rem"></i>${esc(t.name)}${got.includes(i) ? " ✓" : ` +${pts}`}</button>`).join("");
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-cr]"); if (!b) return;
+  const row = b.closest("[data-credit]"), kind = row.dataset.credit, pts = +(row.dataset.pts || 1), i = +b.dataset.cr;
+  const k = creditKey(kind), got = S.credited[k] = S.credited[k] || [];
+  if (got.includes(i)){ got.splice(got.indexOf(i), 1); addScore(i, -pts); }
+  else { got.push(i); addScore(i, pts); }
+  save(); renderCredits();
+});
+
+const timerEl = $("#timer");
+const T = {left:0, run:false, last:performance.now()};
+function timerReset(){
+  const sec = Number.isInteger(S.view) ? SECTIONS[S.view].min * 60 : 0;
+  T.left = sec; T.run = S.timersOn && sec > 0; T.last = performance.now(); renderTimer();
+}
+function timerToggle(){ if (!S.timersOn || !Number.isInteger(S.view)) return; T.run = !T.run; T.last = performance.now(); renderTimer(); }
+function renderTimer(){
+  const show = S.timersOn && Number.isInteger(S.view);
+  timerEl.classList.toggle("hide", !show);
+  const s = Math.max(0, Math.ceil(T.left));
+  timerEl.textContent = String(Math.floor(s/60)).padStart(2, "0") + ":" + String(s%60).padStart(2, "0");
+  timerEl.classList.toggle("warn", s <= 30 && s > 0);
+  timerEl.classList.toggle("over", s <= 0 && show);
+  timerEl.classList.toggle("paused", !T.run && s > 0);
+}
+setInterval(() => { const now = performance.now(); if (T.run){ T.left = Math.max(0, T.left - (now - T.last)/1000); } T.last = now; renderTimer(); }, 250);
+timerEl.addEventListener("click", timerToggle);
+
+const modal = $("#modal");
+function openModal(title, bodyHTML, actions){
+  $("#m-title").textContent = title;
+  $("#m-body").innerHTML = bodyHTML;
+  const acts = $("#m-acts"); acts.innerHTML = "";
+  for (const a of actions){
+    const b = document.createElement("button");
+    b.textContent = a.label; if (a.cls) b.className = a.cls;
+    b.addEventListener("click", () => { if (a.fn) a.fn(); if (!a.keep) closeModal(); });
+    acts.appendChild(b);
+  }
+  modal.classList.add("show");
+  setTimeout(() => { const f = modal.querySelector("input,button.solid,button.primary,button"); if (f) f.focus(); }, 30);
+}
+function closeModal(){ modal.classList.remove("show"); }
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+function openHelp(){
+  openModal("Klaviatura", `<div class="keys">
+    <kbd>→ / ←</kbd><span>Keyingi / oldingi bo'lim</span>
+    <kbd>Space</kbd><span>Bo'lim ichida keyingi qadam (kalit, savol)</span>
+    <kbd>1 – 5</kbd><span>Shu jamoaga +1 ball</span>
+    <kbd>Shift + 1 – 5</kbd><span>Shu jamoadan −1 ball</span>
+    <kbd>T</kbd><span>Taymer: start / pauza</span>
+    <kbd>P</kbd><span>Dars rejimi (yordamchi yozuvlarni yashiradi)</span>
+    <kbd>F</kbd><span>To'liq ekran</span>
+    <kbd>?</kbd><span>Shu oyna</span>
+    <kbd>Esc</kbd><span>Oynani yopish</span></div>`, [{label:"Yopish", cls:"primary"}]);
+}
+function openSettings(){
+  const rows = S.teams.map((t, i) => `<label class="tn"><i class="dot" style="width:.8rem;height:.8rem;background:${TEAM_COLORS[i]}"></i><input type="text" maxlength="40" data-tn="${i}" value="${esc(t.name)}" aria-label="${i+1}-jamoa nomi"></label>`).join("");
+  openModal("Sozlamalar", `
+    <div class="lbl">Jamoa nomlari</div>${rows}
+    <div class="lbl" style="margin-top:.6rem">Taymerlar</div>
+    <div class="btnrow"><button id="set-timers" class="${S.timersOn ? "on" : ""}">${S.timersOn ? "Taymerlar yoqilgan" : "Taymerlar o'chirilgan"}</button>
+    <button id="set-zero">Ballarni nolga qaytarish</button></div>`,
+    [{label:"Tayyor", cls:"solid", fn:applyNames}]);
+  $("#set-timers").addEventListener("click", e => {
+    S.timersOn = !S.timersOn; save(); timerReset();
+    e.target.className = S.timersOn ? "on" : ""; e.target.textContent = S.timersOn ? "Taymerlar yoqilgan" : "Taymerlar o'chirilgan";
+  });
+  $("#set-zero").addEventListener("click", e => {
+    S.teams.forEach(t => t.score = 0); S.credited = {}; save(); renderTeams(); e.target.textContent = "Ballar nolga qaytarildi ✓";
+  });
+  $$("input[data-tn]").forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter"){ applyNames(); closeModal(); } }));
+}
+function applyNames(){
+  $$("input[data-tn]").forEach(inp => { const v = inp.value.trim(); S.teams[+inp.dataset.tn].name = v || `${+inp.dataset.tn + 1}-jamoa`; });
+  save(); renderTeams(); if (S.view === 6) V[6].renderRank(false);
+}
+function openReset(){
+  openModal("Qaytadan boshlash?", "<p>Barcha ballar, javoblar va joriy bo'lim nolga qaytariladi. Jamoa nomlari saqlanadi.</p>", [
+    {label:"Bekor qilish"},
+    {label:"Ha, qaytadan boshlash", cls:"solid", fn:() => {
+      S.teams.forEach(t => t.score = 0);
+      Object.assign(S, freshGame());
+      save(); renderTeams();
+      for (const k of [0, 1, 2, 3, 4, 5]) V[k].render && V[k].render();
+      V[2].newVirus();
+      go("menu");
+    }},
+  ]);
+}
+
+/* =====================================================================
+   BO'LIMLAR
+   ===================================================================== */
+const V = {};
+
+V.menu = {
+  el: $("#v-menu"),
+  init(){
+    const total = SECTIONS.reduce((a, s) => a + s.min, 0);
+    $("#menu-list").innerHTML = SECTIONS.map((s, i) =>
+      `<button data-go="${i}"><span class="n">0${i+1}</span><span class="t">${s.title}</span><span class="m">${s.min} daq</span></button>`).join("")
+      + `<div class="menu-total"><span>Jami</span><span class="mono">${total} daqiqa</span></div>`;
+  },
+};
+
+/* ----- 1. O'lchamni top ----- */
+V[0] = {
+  el: $("#v0"),
+  pos(nm){ return clamp((Math.log10(nm) - LOGMIN) / (LOGMAX - LOGMIN) * 100, 0, 100); },
+  init(){
+    // zonalar kengligi log-shkalaga mos
+    const p1 = this.pos(1), p2 = this.pos(100);
+    $("#z1").style.flex = `0 0 ${p1}%`; $("#z2").style.flex = `0 0 ${p2 - p1}%`; $("#z3").style.flex = "1";
+    const ticks = [[0.1,"0,1 nm"],[1,"1 nm"],[10,"10 nm"],[100,"100 nm"],[1000,"1 µm"],[10000,"10 µm"]];
+    $("#ticks").innerHTML = ticks.map(([v, l]) => `<span style="left:${this.pos(v)}%">${l}</span>`).join("");
+    const box = $("#scale");
+    ITEMS.forEach((it, i) => {
+      const m = document.createElement("div");
+      m.className = "mark" + (it.hiv ? " hiv" : "") + (i % 2 ? " alt" : "");
+      m.dataset.i = i;
+      m.innerHTML = `<span class="lb">${it.ic} ${esc(it.nm2)}</span><span class="pin"></span>`;
+      box.appendChild(m);
+    });
+    $("#items").addEventListener("click", e => { const b = e.target.closest("[data-it]"); if (b) this.reveal(+b.dataset.it); });
+    this.render();
+  },
+  reveal(i){
+    if (!S.scale.includes(i)){ S.scale.push(i); save(); }
+    this.render(i);
+  },
+  render(last){
+    $("#items").innerHTML = ITEMS.map((it, i) => {
+      const d = S.scale.includes(i);
+      return `<button class="item ${d ? "done" : ""}" data-it="${i}"><span class="ic">${it.ic}</span><span class="nm">${esc(it.nm)}</span><span class="sz">${d ? it.szt : "? nm"}</span></button>`;
+    }).join("");
+    $$(".mark").forEach(m => {
+      const i = +m.dataset.i, d = S.scale.includes(i);
+      m.style.opacity = d ? 1 : 0;
+      m.style.left = (d ? this.pos(ITEMS[i].sz) : 0) + "%";
+    });
+    const v = $("#sc-verdict");
+    if (last == null){
+      v.innerHTML = S.scale.length === ITEMS.length
+        ? "<b>Xulosa:</b> OIV kolloid zarrachalar bilan bir “qo'shnichilik”da yashaydi — uni kolloid kimyo ko'zi bilan ko'rish mumkin."
+        : "Obyektni bosing — u shkaladagi o'rniga tushadi.";
+      return;
+    }
+    const it = ITEMS[last];
+    const zn = it.zone === 1 ? "haqiqiy eritma" : it.zone === 2 ? "kolloid sistema" : it.zone === 3 ? "dag'al dispers sistema" : "kolloid / dag'al dispers chegarasi";
+    v.innerHTML = `<b>${it.ic} ${esc(it.nm)} — ${it.szt} → ${zn}.</b> ${it.ex}`;
+  },
+  enter(){ setTimeout(() => this.render(), 30); },
+};
+
+/* ----- 2. Nazariya ----- */
+const PICS = {
+  virion:`<svg viewBox="0 0 200 200"><g fill="none" stroke-width="3">
+    ${Array.from({length:12}, (_, k) => { const a = k/12*Math.PI*2, x1 = 100+Math.cos(a)*70, y1 = 100+Math.sin(a)*70, x2 = 100+Math.cos(a)*88, y2 = 100+Math.sin(a)*88; return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#E8C987"/><circle cx="${x2}" cy="${y2}" r="6" fill="#E8C987" stroke="none"/>`; }).join("")}
+    <circle cx="100" cy="100" r="70" stroke="#F2EEE6" stroke-dasharray="3 3"/><circle cx="100" cy="100" r="64" stroke="#A8A090" stroke-dasharray="3 3"/>
+    <path d="M78 140 L86 60 L116 60 L124 140 Z" stroke="#FF5A64"/>
+    <path d="M92 75 q8 8 0 16 q-8 8 0 16 q8 8 0 16 M108 75 q8 8 0 16 q-8 8 0 16 q8 8 0 16" stroke="#6FB7FF" stroke-width="2"/></g>
+    <text x="100" y="196" fill="#A8A090" font-size="11" text-anchor="middle" font-family="monospace">≈ 120 nm</text></svg>`,
+  routes:`<svg viewBox="0 0 200 200" font-family="system-ui" font-size="12">
+    <g fill="#FF5A64"><circle cx="40" cy="44" r="20" opacity=".18"/><circle cx="40" cy="100" r="20" opacity=".18"/><circle cx="40" cy="156" r="20" opacity=".18"/></g>
+    <text x="40" y="49" text-anchor="middle" font-size="18">🩸</text><text x="40" y="105" text-anchor="middle" font-size="18">💉</text><text x="40" y="161" text-anchor="middle" font-size="18">🤱</text>
+    <g fill="#5FD3A0"><circle cx="150" cy="44" r="20" opacity=".15"/><circle cx="150" cy="100" r="20" opacity=".15"/><circle cx="150" cy="156" r="20" opacity=".15"/></g>
+    <text x="150" y="49" text-anchor="middle" font-size="18">🤝</text><text x="150" y="105" text-anchor="middle" font-size="18">🍽️</text><text x="150" y="161" text-anchor="middle" font-size="18">🦟</text>
+    <text x="40" y="196" fill="#FF5A64" text-anchor="middle">yuqadi</text><text x="150" y="196" fill="#5FD3A0" text-anchor="middle">yuqmaydi</text>
+    <line x1="95" y1="20" x2="95" y2="180" stroke="#3D372C"/></svg>`,
+  micelle:`<svg viewBox="0 0 200 200"><g stroke-width="2.5" fill="none">
+    ${Array.from({length:14}, (_, k) => { const a = k/14*Math.PI*2, x = 100+Math.cos(a)*48, y = 100+Math.sin(a)*48, xi = 100+Math.cos(a)*22, yi = 100+Math.sin(a)*22; return `<line x1="${x}" y1="${y}" x2="${xi}" y2="${yi}" stroke="#A8A090"/><circle cx="${x}" cy="${y}" r="7" fill="#6FB7FF" stroke="none"/>`; }).join("")}</g>
+    <text x="100" y="186" fill="#A8A090" font-size="12" text-anchor="middle" font-family="system-ui">mitsella: boshlar — suvga, dumlar — ichkariga</text></svg>`,
+  gold:`<svg viewBox="0 0 200 200"><defs><radialGradient id="au"><stop offset="0" stop-color="#FF8A8A"/><stop offset="1" stop-color="#B3122A"/></radialGradient></defs>
+    <path d="M70 30 h60 v120 a30 30 0 0 1 -60 0 Z" fill="url(#au)" opacity=".85" stroke="#F2EEE6" stroke-width="2"/>
+    <line x1="0" y1="110" x2="200" y2="110" stroke="#5FD3A0" stroke-width="2"/>
+    <path d="M70 110 L130 98 L130 122 Z" fill="#5FD3A0" opacity=".45"/>
+    <text x="100" y="192" fill="#A8A090" font-size="12" text-anchor="middle" font-family="system-ui">Tindal konusi oltin zolida</text></svg>`,
+  electro:`<svg viewBox="0 0 200 200" font-family="monospace" font-size="12">
+    <rect x="40" y="20" width="120" height="150" rx="6" fill="#151517" stroke="#3D372C"/>
+    <text x="100" y="15" fill="#FF6B5E" text-anchor="middle">−</text><text x="100" y="190" fill="#5FD3A0" text-anchor="middle">+</text>
+    ${[[40,"gp160"],[62,"gp120"],[95,"p66"],[118,"gp41"],[140,"p24"]].map(([y, l]) => `<rect x="72" y="${y}" width="56" height="6" rx="2" fill="#E8C987" opacity="${.5 + Math.random()*.5}"/><text x="134" y="${y+6}" fill="#A8A090" font-size="10">${l}</text>`).join("")}
+    <path d="M52 40 v120" stroke="#6FB7FF" stroke-width="2" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#6FB7FF"/></marker></defs></svg>`,
+  latex:`<svg viewBox="0 0 200 200" font-family="system-ui" font-size="12">
+    ${Array.from({length:16}, (_, k) => { const x = 20 + (k%4)*22 + (Math.floor(k/4)%2)*8, y = 40 + Math.floor(k/4)*30; return `<circle cx="${x}" cy="${y}" r="8" fill="#E8C987" opacity=".8"/><text x="${x}" y="${y+4}" fill="#0B0B0D" font-size="10" text-anchor="middle">−</text>`; }).join("")}
+    <text x="112" y="100" fill="#FF5A64" font-size="20">→</text>
+    <rect x="140" y="50" width="40" height="100" rx="4" fill="#E8C987" opacity=".85"/>
+    <text x="55" y="186" fill="#A8A090" text-anchor="middle">lateks zoli</text><text x="160" y="186" fill="#A8A090" text-anchor="middle">plyonka</text>
+    <text x="125" y="80" fill="#6FB7FF" font-size="11" text-anchor="middle">Ca²⁺</text></svg>`,
+  nano:`<svg viewBox="0 0 200 200">
+    <path d="M20 150 Q100 20 180 150" fill="none" stroke="#3D372C" stroke-width="2" stroke-dasharray="4 4"/>
+    ${Array.from({length:22}, () => `<circle cx="${60 + Math.random()*80}" cy="${120 + Math.random()*40}" r="${3 + Math.random()*4}" fill="#6FB7FF" opacity="${.4 + Math.random()*.5}"/>`).join("")}
+    <text x="100" y="190" fill="#A8A090" font-size="12" text-anchor="middle" font-family="system-ui">dori nanozarrachalari asta erib boradi</text></svg>`,
+  shield:`<svg viewBox="0 0 200 200"><path d="M100 20 L160 45 V100 C160 140 132 166 100 180 C68 166 40 140 40 100 V45 Z" fill="rgba(255,90,100,.1)" stroke="#FF5A64" stroke-width="3"/>
+    <path d="M100 62 C82 50 84 34 100 34 C116 34 118 50 100 62 L120 120 M100 62 L80 120" fill="none" stroke="#FF5A64" stroke-width="8" stroke-linecap="round"/>
+    <text x="100" y="150" fill="#F2EEE6" font-size="13" text-anchor="middle" font-family="system-ui">bilim · test · davolash</text></svg>`,
+};
+V[1] = {
+  el: $("#v1"),
+  init(){
+    $("#cards").addEventListener("click", e => { const b = e.target.closest("[data-tc]"); if (b) this.show(+b.dataset.tc); });
+    this.render();
+  },
+  show(i){ S.theory = i; if (!S.seen.includes(i)) S.seen.push(i); save(); this.render(); },
+  step(){ this.show((S.theory + 1) % THEORY.length); },
+  render(){
+    $("#cards").innerHTML = THEORY.map((t, i) =>
+      `<button class="tc ${S.seen.includes(i) ? "seen" : ""} ${i === S.theory ? "cur" : ""}" data-tc="${i}"><span class="n">KALIT 0${i+1}</span><span class="t">${esc(t.t)}</span></button>`).join("");
+    const t = THEORY[S.theory];
+    $("#detail").innerHTML = `<div class="pic">${PICS[t.pic]}</div>
+      <div class="tx"><div class="kicker">Kalit 0${S.theory + 1} / 0${THEORY.length}</div><h3>${esc(t.t)}</h3>
+      <ul>${t.li.map(l => `<li>${l}</li>`).join("")}</ul><div class="link">${t.link}</div></div>`;
+  },
+};
+
+/* ----- 3. Qobiqni buz (virion simulyatsiyasi) ----- */
+V[2] = {
+  el: $("#v2"), agent:null, phase:"idle",
+  init(){
+    this.c = makeCanvas("c-virus");
+    $("#agents").innerHTML = AGENTS.map(a => `<button data-ag="${a.id}"><span class="ic">${a.ic}</span><span>${esc(a.nm)}</span></button>`).join("");
+    $("#agents").addEventListener("click", e => { const b = e.target.closest("[data-ag]"); if (b) this.pick(b.dataset.ag); });
+    $("#ag-go").addEventListener("click", () => this.run());
+    $("#ag-reset").addEventListener("click", () => { this.newVirus(); this.agent = null; this.render(); });
+    this.newVirus(); this.render();
+  },
+  newVirus(){
+    const N = 72;
+    this.lip = [];
+    for (let k = 0; k < N; k++) for (const layer of [0, 1]){
+      const a = (k + (layer ? .5 : 0)) / N * Math.PI * 2;
+      this.lip.push({a, layer, free:false, x:0, y:0, vx:0, vy:0, rot:0, mic:-1, delay:0});
+    }
+    this.spikes = Array.from({length:10}, (_, k) => ({a:k/10*Math.PI*2 + .2, off:false, x:0, y:0, vx:0, vy:0, rot:0, delay:0}));
+    this.mol = []; this.mics = []; this.t = 0; this.phase = "idle"; this.heat = 0; this.capFade = 0;
+    $("#ag-state").style.display = "none";
+    $("#ag-credit").classList.remove("show"); this.el.classList.remove("done");
+    $("#ag-why").innerHTML = "Virion: lipid qobiq (fosfolipid ikki qavat), gp120 “tikanlari”, ichida kapsid va RNK.";
+  },
+  pick(id){
+    if (this.phase === "run") return;
+    if (this.phase === "done") this.newVirus();
+    this.agent = AGENTS.find(a => a.id === id);
+    this.render();
+    $("#ag-why").innerHTML = `<b>${this.agent.ic} ${esc(this.agent.nm)}</b> tanlandi. Bashorat: virus qobig'i buziladimi? Jamoalar javob bersin, keyin “Tekshirish”.`;
+  },
+  render(){
+    $$("#agents [data-ag]").forEach(b => {
+      b.classList.toggle("cur", this.agent && b.dataset.ag === this.agent.id);
+      b.classList.toggle("tried", S.agTried.includes(b.dataset.ag));
+    });
+    $("#ag-go").disabled = !this.agent || this.phase !== "idle";
+  },
+  geom(){ const w = this.c.w, h = this.c.h; return {cx:w/2, cy:h/2, R:Math.min(w, h) * .3}; },
+  run(){
+    const a = this.agent; if (!a || this.phase !== "idle") return;
+    this.phase = "run"; this.t = 0; this.render();
+    if (!S.agTried.includes(a.id)){ S.agTried.push(a.id); save(); }
+    const g = this.geom();
+    // agent molekulalari chetdan kiradi
+    const n = a.mode === "heat" ? 0 : 70;
+    for (let k = 0; k < n; k++){
+      const ang = rnd(0, Math.PI*2), r = Math.max(this.c.w, this.c.h) * .6;
+      this.mol.push({x:g.cx + Math.cos(ang)*r, y:g.cy + Math.sin(ang)*r, vx:0, vy:0, rot:rnd(0, 6.28), tgt:rnd(0, 6.28), stuck:false, sfm:a.mode !== "none"});
+    }
+    if (a.kill){
+      // lipidlarni tartib bilan bo'shatish
+      const order = shuffle(this.lip.slice());
+      order.forEach((l, k) => l.delay = 1.6 + k / order.length * 3.2 + rnd(0, .4));
+      this.spikes.forEach(s => s.delay = 2 + rnd(0, 2.5));
+      if (a.mode === "micelle"){
+        const nm = 14; this.mics = [];
+        for (let m = 0; m < nm; m++){ const ang = m / nm * Math.PI*2 + rnd(-.2, .2); this.mics.push({x:g.cx + Math.cos(ang)*g.R*1.1, y:g.cy + Math.sin(ang)*g.R*1.1, vx:Math.cos(ang)*rnd(14, 26), vy:Math.sin(ang)*rnd(14, 26), n:0}); }
+        order.forEach((l, k) => { l.mic = k % nm; this.mics[l.mic].n++; });
+      }
+    }
+    setTimeout(() => this.finish(), a.kill ? 6200 : 3800);
+  },
+  finish(){
+    if (this.phase !== "run") return;
+    this.phase = "done"; this.render(); this.el.classList.add("done");
+    const a = this.agent, st = $("#ag-state");
+    st.style.display = ""; st.style.color = a.kill ? C.red : C.green;
+    st.textContent = a.kill ? "✗ Qobiq buzildi — virus faolsizlandi" : "✓ Qobiq saqlandi — virus o'zgarmadi";
+    $("#ag-why").innerHTML = a.why;
+    $("#ag-credit").classList.add("show"); renderCredits();
+  },
+  frame(dt){
+    if (!this.c.fit()) return;
+    const ctx = this.c.ctx, g = this.geom(), a = this.agent;
+    this.c.clear();
+    if (this.phase === "run") this.t += dt;
+    const t = this.t, running = this.phase !== "idle";
+    const heat = a && a.mode === "heat" && running ? clamp(t / 2, 0, 1) : 0;
+    const jit = heat * 2.2;
+    // fon "suv"
+    const grd = ctx.createRadialGradient(g.cx, g.cy, g.R*.2, g.cx, g.cy, g.R*2.2);
+    grd.addColorStop(0, heat ? `rgba(255,90,60,${.08 + heat*.12})` : "rgba(111,183,255,.06)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, this.c.w, this.c.h);
+
+    const lipLen = g.R * .085, headR = Math.max(2, g.R * .028);
+    const killed = a && a.kill && running;
+
+    // kapsid (konus) + RNK
+    const brokenFrac = this.lip.filter(l => l.free).length / this.lip.length;
+    ctx.save(); ctx.translate(g.cx + rnd(-jit, jit), g.cy + rnd(-jit, jit));
+    ctx.globalAlpha = 1 - (killed ? clamp(brokenFrac * 1.2 - .5, 0, .6) : 0);
+    const kh = g.R * .9, kt = g.R * .22, kb = g.R * .42;
+    ctx.beginPath(); ctx.moveTo(-kt, -kh/2); ctx.lineTo(kt, -kh/2); ctx.lineTo(kb, kh/2); ctx.lineTo(-kb, kh/2); ctx.closePath();
+    ctx.strokeStyle = C.acc; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = "rgba(255,90,100,.08)"; ctx.fill();
+    ctx.strokeStyle = C.water; ctx.lineWidth = 2;
+    for (const dx of [-.1, .1]){
+      ctx.beginPath();
+      for (let s = 0; s <= 30; s++){ const yy = -kh*.38 + s/30 * kh*.76, xx = dx*g.R + Math.sin(s*.9 + t*2) * g.R*.06; s ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // lipidlar
+    for (const l of this.lip){
+      const dirOut = l.layer === 0 ? 1 : -1;
+      const rr = g.R + (l.layer === 0 ? lipLen*.55 : -lipLen*.55);
+      if (!l.free){
+        const wob = Math.sin(t*3 + l.a*7) * (1 + jit*.8);
+        l.x = g.cx + Math.cos(l.a) * (rr + wob); l.y = g.cy + Math.sin(l.a) * (rr + wob);
+        l.rot = l.a + (dirOut > 0 ? 0 : Math.PI);
+        if (killed && t > l.delay){
+          l.free = true;
+          const sp = rnd(20, 45); l.vx = Math.cos(l.a) * sp; l.vy = Math.sin(l.a) * sp;
+        }
+      } else {
+        if (a.mode === "micelle" && this.mics[l.mic]){
+          const m = this.mics[l.mic], idx = this.lip.indexOf(l);
+          const ang = (idx * 2.39996) % (Math.PI*2), r = Math.max(8, Math.sqrt(m.n) * headR * 1.5);
+          const tx = m.x + Math.cos(ang) * r, ty = m.y + Math.sin(ang) * r;
+          l.x += (tx - l.x) * Math.min(1, dt*2.2); l.y += (ty - l.y) * Math.min(1, dt*2.2);
+          l.rot += (ang - l.rot) * Math.min(1, dt*3); // dum ichkariga
+        } else {
+          l.vx *= Math.exp(-dt*.6); l.vy *= Math.exp(-dt*.6);
+          l.vx += rnd(-30, 30)*dt; l.vy += rnd(-30, 30)*dt;
+          l.x += l.vx*dt; l.y += l.vy*dt; l.rot += rnd(-2, 2)*dt;
+        }
+      }
+      const hx = Math.cos(l.rot), hy = Math.sin(l.rot);
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(l.x, l.y); ctx.lineTo(l.x - hx*lipLen - hy*1.6, l.y - hy*lipLen + hx*1.6);
+      ctx.moveTo(l.x, l.y); ctx.lineTo(l.x - hx*lipLen + hy*1.6, l.y - hy*lipLen - hx*1.6);
+      ctx.stroke();
+      ctx.fillStyle = C.text; ctx.beginPath(); ctx.arc(l.x, l.y, headR, 0, Math.PI*2); ctx.fill();
+    }
+    if (a && a.mode === "micelle" && running) for (const m of this.mics){ if (t > 3){ m.x += m.vx*dt*.5; m.y += m.vy*dt*.5; } }
+
+    // gp120 tikanlari
+    for (const s of this.spikes){
+      if (!s.off){
+        const r0 = g.R + lipLen*1.1;
+        s.x = g.cx + Math.cos(s.a)*r0 + rnd(-jit, jit); s.y = g.cy + Math.sin(s.a)*r0 + rnd(-jit, jit); s.rot = s.a;
+        if (killed && t > s.delay){ s.off = true; s.vx = Math.cos(s.a)*rnd(25, 50); s.vy = Math.sin(s.a)*rnd(25, 50); }
+      } else { s.vx *= Math.exp(-dt*.5); s.vy *= Math.exp(-dt*.5); s.x += s.vx*dt; s.y += s.vy*dt; s.rot += dt*1.5; }
+      const L = g.R*.22, ux = Math.cos(s.rot), uy = Math.sin(s.rot);
+      const denat = s.off && a && (a.mode === "heat" || a.mode === "dissolve");
+      ctx.strokeStyle = denat ? C.dim : C.gold; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y);
+      if (denat){ ctx.quadraticCurveTo(s.x + ux*L*.5 - uy*L*.4, s.y + uy*L*.5 + ux*L*.4, s.x + ux*L*.6, s.y + uy*L*.6); }
+      else ctx.lineTo(s.x + ux*L, s.y + uy*L);
+      ctx.stroke();
+      if (!denat){ ctx.fillStyle = C.gold; for (const o of [-1, 0, 1]){ ctx.beginPath(); ctx.arc(s.x + ux*L - uy*o*L*.22, s.y + uy*L + ux*o*L*.22, L*.16, 0, Math.PI*2); ctx.fill(); } }
+    }
+
+    // agent molekulalari
+    for (const m of this.mol){
+      if (!m.stuck){
+        const dx = g.cx - m.x, dy = g.cy - m.y, d = Math.hypot(dx, dy) || 1;
+        const want = a && a.kill ? g.R * 1.15 : g.R * 1.45;
+        const f = d > want ? 60 : -40;
+        m.vx += dx/d * f * dt + rnd(-40, 40)*dt; m.vy += dy/d * f * dt + rnd(-40, 40)*dt;
+        m.vx *= Math.exp(-dt*1.2); m.vy *= Math.exp(-dt*1.2);
+        m.x += m.vx*dt; m.y += m.vy*dt;
+        if (a && a.mode === "micelle" && d < want*1.02 && t > 1 && Math.random() < dt*.8) m.stuck = true;
+      } else if (a && a.mode === "micelle" && this.mics.length){
+        const mi = this.mics[this.mol.indexOf(m) % this.mics.length];
+        if (t > 2.4){ m.x += (mi.x - m.x) * Math.min(1, dt*1.5) + rnd(-1, 1); m.y += (mi.y - m.y) * Math.min(1, dt*1.5) + rnd(-1, 1); }
+      }
+      m.rot += dt * 2;
+      ctx.strokeStyle = C.water; ctx.fillStyle = C.water; ctx.lineWidth = 1.2;
+      if (m.sfm){
+        const ux = Math.cos(m.rot), uy = Math.sin(m.rot), L = lipLen*.9;
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - ux*L, m.y - uy*L); ctx.stroke();
+        ctx.beginPath(); ctx.arc(m.x, m.y, headR*.85, 0, Math.PI*2); ctx.fill();
+      } else {
+        ctx.globalAlpha = .6; ctx.beginPath(); ctx.arc(m.x, m.y, headR*.7, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+      }
+    }
+    // issiqlik pufakchalari
+    if (heat > 0){
+      ctx.strokeStyle = `rgba(255,140,90,${.5*heat})`; ctx.lineWidth = 1.5;
+      for (let k = 0; k < 14; k++){ const x = (k*97 + t*40) % this.c.w, y = this.c.h - ((t*60 + k*53) % this.c.h); ctx.beginPath(); ctx.arc(x, y, 3 + (k%3)*2, 0, Math.PI*2); ctx.stroke(); }
+    }
+    // o'lcham yozuvi
+    ctx.fillStyle = C.dim; ctx.font = "12px ui-monospace,monospace"; ctx.textAlign = "center";
+    ctx.fillText("OIV virioni · ≈120 nm · soddalashtirilgan model", g.cx, this.c.h - 8);
+  },
+  leave(){},
+};
+
+/* ----- 4. Tez test (immunoxromatografiya) ----- */
+V[3] = {
+  el: $("#v3"),
+  init(){
+    this.c = makeCanvas("c-strip");
+    this.parts = []; this.pos = null; this.t = 0; this.lineC = 0; this.lineT = 0; this.flow = 0;
+    $("#lf-pos").addEventListener("click", () => this.demo(true));
+    $("#lf-neg").addEventListener("click", () => this.demo(false));
+    $("#lf-reveal").addEventListener("click", () => { S.casShown = !S.casShown; save(); this.render(); });
+    $("#cassettes").addEventListener("click", e => {
+      const b = e.target.closest("[data-pick]"); if (!b || S.casShown) return;
+      S.cas[b.dataset.id] = b.dataset.pick; save(); this.render();
+    });
+    this.render();
+  },
+  render(){
+    $("#cassettes").innerHTML = CASSETTES.map(c => {
+      const p = S.cas[c.id];
+      const btns = ["pos", "neg", "inv"].map(k => {
+        let cls = p === k ? "pick" : "";
+        if (S.casShown){ if (k === c.ans) cls = "right"; else if (p === k) cls = "wrong"; }
+        return `<button class="${cls}" data-id="${c.id}" data-pick="${k}">${CAS_ANS[k]}</button>`;
+      }).join("");
+      return `<div class="cas"><div class="id">${c.id}</div>
+        <div class="body-c"><div class="win">
+          ${c.c ? `<div class="ln c" style="opacity:${c.c}"></div>` : ""}${c.t ? `<div class="ln t" style="opacity:${c.t}"></div>` : ""}
+        </div><span class="lt c">C</span><span class="lt t">T</span><div class="well"></div><span class="s">S</span></div>
+        <div class="choice">${btns}</div>
+        <div class="ex">${S.casShown ? c.ex : "&nbsp;"}</div></div>`;
+    }).join("");
+    $("#lf-reveal").textContent = S.casShown ? "Javoblarni yashirish" : "Javoblarni ko'rsatish";
+    $("#lf-credit").classList.toggle("show", S.casShown);
+    renderCredits();
+  },
+  demo(pos){
+    this.pos = pos; this.t = 0; this.lineC = 0; this.lineT = 0; this.parts = [];
+    for (let k = 0; k < 160; k++) this.parts.push({u:rnd(.18, .28), v:rnd(.1, .9), sp:rnd(.09, .16), st:0, delay:rnd(0, 1.6)});
+  },
+  frame(dt){
+    if (!this.c.fit()) return;
+    const ctx = this.c.ctx, W = this.c.w, H = this.c.h; this.c.clear();
+    const x0 = 20, x1 = W - 20, y0 = H*.26, h = H*.42, L = x1 - x0;
+    const X = u => x0 + u*L;
+    // zonalar
+    const zones = [[0, .14, "#3a3328", "Namuna (S)"], [.14, .3, "#4a2a2e", "Konjugat: kolloid oltin + antigen"], [.3, .88, "#ECE7DD", ""], [.88, 1, "#3a3328", "So'rg'ich"]];
+    ctx.font = "12px system-ui"; ctx.textAlign = "center";
+    for (const [a, b, col, lb] of zones){
+      ctx.fillStyle = col; ctx.fillRect(X(a), y0, X(b) - X(a), h);
+      if (lb){ ctx.fillStyle = C.muted; ctx.fillText(lb, (X(a) + X(b))/2, y0 - 8); }
+    }
+    ctx.fillStyle = C.muted; ctx.fillText("Nitrotsellyuloza membrana  →  kapillyar oqim", X(.59), y0 + h + 18);
+    const uT = .52, uC = .72;
+    // chiziq zonalari
+    for (const [u, lb, k] of [[uT, "T (test)", "lineT"], [uC, "C (kontrol)", "lineC"]]){
+      ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.setLineDash([4, 4]); ctx.strokeRect(X(u) - 6, y0 + 2, 12, h - 4); ctx.setLineDash([]);
+      ctx.fillStyle = `rgba(179,18,42,${clamp(this[k], 0, 1)})`; ctx.fillRect(X(u) - 6, y0 + 2, 12, h - 4);
+      ctx.fillStyle = C.text; ctx.fillText(lb, X(u), y0 - 8);
+    }
+    if (this.pos === null){
+      ctx.fillStyle = C.dim; ctx.fillText("Yuqoridagi tugmalardan birini bosing — namuna tomiziladi", W/2, y0 + h/2 + 4);
+      return;
+    }
+    this.t += dt;
+    for (const p of this.parts){
+      if (this.t < p.delay) continue;
+      if (!p.st){
+        p.u += p.sp * dt; p.v = clamp(p.v + rnd(-.3, .3)*dt, .05, .95);
+        if (this.pos && Math.abs(p.u - uT) < .006 && Math.random() < .55){ p.st = 1; p.u = uT + rnd(-.004, .004); this.lineT += .012; }
+        else if (Math.abs(p.u - uC) < .006 && Math.random() < .5){ p.st = 1; p.u = uC + rnd(-.004, .004); this.lineC += .012; }
+        if (p.u > .95) p.u = .95;
+      }
+      if (p.st) continue;
+      ctx.fillStyle = "#C2183A"; ctx.beginPath(); ctx.arc(X(p.u), y0 + p.v*h, 2.6, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = C.text; ctx.textAlign = "left";
+    if (this.t > 5){
+      ctx.fillText(this.pos ? "Natija: T + C → antitana topildi (musbat)" : "Natija: faqat C → antitana yo'q (manfiy)", x0, H - 6);
+    }
+  },
+};
+
+/* ----- 5. Mif yoki fakt ----- */
+V[4] = {
+  el: $("#v4"),
+  init(){
+    $("#mf-btns").addEventListener("click", e => { const b = e.target.closest("[data-mf]"); if (b) this.answer(b.dataset.mf === "1"); });
+    $("#mf-prev").addEventListener("click", () => this.goto(S.mf.i - 1));
+    $("#mf-next").addEventListener("click", () => this.step());
+    this.render();
+  },
+  answer(v){ if (S.mf.ans[S.mf.i] !== undefined) return; S.mf.ans[S.mf.i] = v; save(); this.render(); },
+  goto(i){ S.mf.i = clamp(i, 0, MYTHS.length - 1); save(); this.render(); },
+  step(){ if (S.mf.i < MYTHS.length - 1) this.goto(S.mf.i + 1); else go(5); },
+  render(){
+    const i = S.mf.i, m = MYTHS[i], a = S.mf.ans[i];
+    $("#mf-no").textContent = `Da'vo ${i + 1} / ${MYTHS.length}`;
+    $("#mf-pips").innerHTML = MYTHS.map((x, k) => `<i class="${k === i ? "cur" : S.mf.ans[k] !== undefined ? (S.mf.ans[k] === x.fact ? "ok" : "") : ""}"></i>`).join("");
+    $("#mf-text").textContent = "“" + m.s + "”";
+    $$("#mf-btns button").forEach(b => {
+      const v = b.dataset.mf === "1";
+      b.className = a === undefined ? "" : v === m.fact ? "right" : (v === a ? "wrong" : "");
+    });
+    const ex = $("#mf-explain"); ex.classList.toggle("show", a !== undefined); ex.innerHTML = a !== undefined ? esc(m.ex) : "";
+    ex.style.borderColor = m.fact ? "var(--green)" : "var(--red)";
+    $("#mf-credit").classList.toggle("show", a !== undefined);
+    $("#mf-prev").disabled = i === 0;
+    $("#mf-next").textContent = i === MYTHS.length - 1 ? "Viktorinaga →" : "Keyingisi →";
+    renderCredits();
+  },
+};
+
+/* ----- 6. Viktorina ----- */
+V[5] = {
+  el: $("#v5"),
+  init(){
+    $("#q-answers").addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b) this.answer(+b.dataset.a); });
+    $("#q-prev").addEventListener("click", () => this.goto(S.q.i - 1));
+    $("#q-next").addEventListener("click", () => this.step());
+    this.render();
+  },
+  answer(k){ if (S.q.ans[S.q.i] !== undefined) return; S.q.ans[S.q.i] = k; save(); this.render(); },
+  goto(i){ S.q.i = clamp(i, 0, QUIZ.length - 1); save(); this.render(); },
+  step(){ if (S.q.i < QUIZ.length - 1) this.goto(S.q.i + 1); else go(6); },
+  render(){
+    const i = S.q.i, q = QUIZ[i], a = S.q.ans[i];
+    $("#q-no").textContent = `Savol ${i + 1} / ${QUIZ.length}`;
+    $("#q-pips").innerHTML = QUIZ.map((x, k) => `<i class="${k === i ? "cur" : S.q.ans[k] !== undefined ? (S.q.ans[k] === x.ok ? "ok" : "") : ""}"></i>`).join("");
+    $("#q-text").textContent = q.q;
+    $("#q-answers").innerHTML = q.a.map((t, k) => {
+      let cls = "";
+      if (a !== undefined) cls = k === q.ok ? "right" : k === a ? "wrong" : "dim";
+      return `<button class="${cls}" data-a="${k}"><span class="L">${"ABCD"[k]}</span><span>${esc(t)}</span></button>`;
+    }).join("");
+    const ex = $("#q-explain"); ex.classList.toggle("show", a !== undefined); ex.innerHTML = a !== undefined ? q.ex : "";
+    $("#q-credit").classList.toggle("show", a !== undefined);
+    $("#q-prev").disabled = i === 0;
+    $("#q-next").textContent = i === QUIZ.length - 1 ? "Yakunga →" : "Keyingi savol →";
+    renderCredits();
+  },
+};
+
+/* ----- 7. Yakun ----- */
+V[6] = {
+  el: $("#v6"), parts:[],
+  init(){
+    this.cf = makeCanvas("confetti");
+    $("#show-concl").addEventListener("click", () => $$("#concl li").forEach((li, k) => setTimeout(() => li.classList.add("in"), k * 450)));
+  },
+  enter(){ $$("#concl li").forEach(li => li.classList.remove("in")); this.renderRank(true); },
+  renderRank(anim){
+    const order = S.teams.map((t, i) => ({...t, i})).sort((a, b) => b.score - a.score);
+    const top = order[0].score;
+    const winners = order.filter(t => t.score === top && top > 0);
+    $("#win-title").textContent = winners.length === 0 ? "Natijalar" : winners.length === 1 ? `G'olib: ${winners[0].name}` : "G'oliblar: " + winners.map(w => w.name).join(", ");
+    $("#rank").innerHTML = order.map((t, k) => `<div class="rrow ${t.score === top && top > 0 ? "win" : ""} ${anim ? "" : "in"}">
+      <span class="pl">${k + 1}</span><span class="nm"><i class="dot" style="background:${TEAM_COLORS[t.i]};width:.7rem;height:.7rem"></i><span>${esc(t.name)}</span>${t.score === top && top > 0 ? '<span class="badge">g\'olib</span>' : ""}</span><span class="sc">${t.score}</span></div>`).join("");
+    if (anim){
+      $$("#rank .rrow").reverse().forEach((r, k) => setTimeout(() => r.classList.add("in"), 200 + k * 260));
+      if (top > 0) setTimeout(() => this.burst(), 200 + order.length * 260);
+    }
+  },
+  burst(){
+    if (!this.cf.fit()) return;
+    const W = this.cf.w, cols = [C.acc, "#FF8A8A", C.text, C.gold, C.acc2];
+    this.parts = Array.from({length:160}, () => ({x:W/2 + rnd(-80, 80), y:this.cf.h*.35, vx:rnd(-320, 320), vy:rnd(-420, -120), a:rnd(0, 6), va:rnd(-8, 8), w:rnd(5, 9), h:rnd(8, 14), c:cols[Math.floor(Math.random()*cols.length)]}));
+    this.life = 6;
+  },
+  frame(dt){
+    if (!this.parts.length || !this.cf.fit()) return;
+    const ctx = this.cf.ctx; this.cf.clear(); this.life -= dt;
+    for (const p of this.parts){
+      p.vy += 300*dt; p.vx *= Math.exp(-.8*dt); p.x += p.vx*dt; p.y += p.vy*dt; p.a += p.va*dt;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = clamp(this.life / 1.5, 0, 1);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h*Math.abs(Math.cos(p.a*1.3))); ctx.restore();
+    }
+    if (this.life <= 0){ this.parts = []; this.cf.clear(); }
+  },
+};
+
+/* =====================================================================
+   NAVIGATSIYA
+   ===================================================================== */
+const LAST = SECTIONS.length - 1;
+function viewEl(v){ return v === "menu" ? V.menu.el : V[v].el; }
+function go(v){
+  const prev = S.view;
+  if (prev !== v && V[prev] && V[prev].leave) V[prev].leave();
+  $$(".view").forEach(el => el.classList.remove("active"));
+  S.view = v; save();
+  viewEl(v).classList.add("active");
+  $("#crumb").innerHTML = v === "menu" ? `<b>Asosiy menyu</b>` : `<span class="num">${v + 1}/${SECTIONS.length}</span><b>${SECTIONS[v].title}</b>`;
+  $("#f-prev").disabled = v === "menu";
+  $("#f-next").disabled = v === LAST;
+  $("#f-next").textContent = v === "menu" ? "Boshlash →" : "Keyingi →";
+  timerReset();
+  canvases.forEach(c => c.fit());
+  if (V[v].enter) V[v].enter();
+  renderCredits();
+}
+function next(){ const v = S.view; if (v === "menu") go(0); else if (v < LAST) go(v + 1); }
+function prev(){ const v = S.view; if (v === 0) go("menu"); else if (Number.isInteger(v)) go(v - 1); }
+function setLesson(on){ S.lesson = on; document.body.classList.toggle("lesson", on); $("#f-lesson").classList.toggle("on", on); save(); }
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fullscreen(){
+  const d = document.documentElement;
+  try {
+    if (!fsEl()) (d.requestFullscreen ? d.requestFullscreen() : d.webkitRequestFullscreen && d.webkitRequestFullscreen())?.catch?.(() => {});
+    else (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen())?.catch?.(() => {});
+  } catch(e) {}
+}
+function syncFull(){ const on = !!fsEl(); $("#f-full").classList.toggle("on", on); $("#f-full").textContent = on ? "⛶ Chiqish" : "⛶ To'liq ekran"; }
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $("#f-full").style.display = "none";
+document.addEventListener("fullscreenchange", syncFull);
+document.addEventListener("webkitfullscreenchange", syncFull);
+
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g){ go(+g.dataset.go); return; }
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  if (a.dataset.act === "settings") openSettings();
+  if (a.dataset.act === "help") openHelp();
+});
+$("#f-prev").addEventListener("click", prev);
+$("#f-next").addEventListener("click", next);
+$("#f-menu").addEventListener("click", () => go("menu"));
+$("#f-reset").addEventListener("click", openReset);
+$("#f-lesson").addEventListener("click", () => setLesson(!S.lesson));
+$("#f-full").addEventListener("click", fullscreen);
+
+document.addEventListener("keydown", e => {
+  if (modal.classList.contains("show")){ if (e.key === "Escape") closeModal(); return; }
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" && e.target.type === "text") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const m = /^(Digit|Numpad)([1-5])$/.exec(e.code);
+  if (m){ e.preventDefault(); addScore(+m[2] - 1, e.shiftKey ? -1 : 1); return; }
+  if (e.key === "?" || (e.code === "Slash" && e.shiftKey)){ e.preventDefault(); openHelp(); return; }
+  switch (e.key){
+    case "ArrowRight": e.preventDefault(); next(); return;
+    case "ArrowLeft": e.preventDefault(); prev(); return;
+  }
+  if (e.code === "Space"){
+    const v = S.view, sub = {1:V[1], 4:V[4], 5:V[5]}[v];
+    if (sub){ e.preventDefault(); sub.step(); }
+    return;
+  }
+  switch (e.code){
+    case "KeyT": timerToggle(); break;
+    case "KeyP": setLesson(!S.lesson); break;
+    case "KeyF": fullscreen(); break;
+  }
+});
+window.addEventListener("resize", () => canvases.forEach(c => c.fit()));
+
+/* =====================================================================
+   ISHGA TUSHIRISH
+   ===================================================================== */
+for (const k of ["menu", 0, 1, 2, 3, 4, 5, 6]) if (V[k].init) V[k].init();
+renderTeams();
+setLesson(S.lesson);
+go(S.view === "menu" || (Number.isInteger(S.view) && S.view >= 0 && S.view <= LAST) ? S.view : "menu");
+
+let lastT = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const v = V[S.view];
+  if (v && v.frame && !document.hidden) v.frame(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

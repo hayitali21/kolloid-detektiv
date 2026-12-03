@@ -45,3 +45,24 @@ const TUBE6_PH = 4.1; // qo'llanma qiymati. Hisob bo'yicha ≈4.46 — o'qituvch
 Jamoa nomlari, ballar va joriy bo'lim brauzerda (`localStorage`) saqlanadi.
 
 > Animatsiyalar — jarayonning soddalashtirilgan ta'limiy modeli, haqiqiy o'lchov natijasi emas.
+
+---
+
+# Biz OITSga qarshimiz
+
+Kolloid kimyo fanidan interaktiv dastur: nazariya, o'yinlar va savollar. Fayl: `oits/index.html`.
+
+**Onlayn:** https://hayitali21.github.io/kolloid-detektiv/oits/
+
+| № | Bo'lim | Vaqt | Kolloid kimyo bilan bog'liqligi |
+|---|---|---|---|
+| 1 | O'lchamni top | 3 daq | Dispers sistemalar: OIV (≈120 nm) — kolloid soha chegarasida |
+| 2 | Virus va kolloidlar (8 kalit) | 5 daq | Lipid qobiq, SFM, kolloid oltin, elektroforez, lateks, nanosuspenziya |
+| 3 | Qobiqni buz (o'yin) | 4 daq | Sovun/spirt/issiqlik virus qobig'ini qanday buzadi — mitsellalar |
+| 4 | Tez test laboratoriyasi (o'yin) | 4 daq | Kolloid oltin bilan immunoxromatografiya, natijani o'qish |
+| 5 | Mif yoki fakt | 4 daq | 10 ta da'vo |
+| 6 | Viktorina | 5 daq | 9 ta savol |
+| 7 | Yakun | 2 daq | Reyting va xulosa |
+
+Tugmalar avvalgi o'yindagidek: `→/←`, `Space` (bo'lim ichida keyingi qadam), `1–5` ball, `T` taymer, `P` dars rejimi, `F` to'liq ekran.
+Savol va matnlarni `oits/index.html` boshidagi `THEORY`, `MYTHS`, `QUIZ` massivlarida tahrirlash mumkin.
