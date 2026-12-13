@@ -45,3 +45,11 @@ const TUBE6_PH = 4.1; // qo'llanma qiymati. Hisob bo'yicha ≈4.46 — o'qituvch
 Jamoa nomlari, ballar va joriy bo'lim brauzerda (`localStorage`) saqlanadi.
 
 > Animatsiyalar — jarayonning soddalashtirilgan ta'limiy modeli, haqiqiy o'lchov natijasi emas.
+
+---
+
+## Tibbiy kimyo — laboratoriya ishlari
+
+Pedyatriya ishi yo'nalishi uchun 10 ta laboratoriya ishi bitta sahifada (`tibbiy-kimyo/index.html`).
+
+**Onlayn:** https://hayitali21.github.io/kolloid-detektiv/tibbiy-kimyo/

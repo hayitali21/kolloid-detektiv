@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tibbiy kimyo — laboratoriya ishlari</title>
+<meta name="description" content="Tibbiy kimyo fanidan 10 ta laboratoriya ishi: maqsad, jihozlar, tajribalar va reaksiyalar. Pedyatriya ishi yo'nalishi talabalari uchun.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+<style>
+:root{
+  --bg:#F7F6F2; --card:#FFFFFF; --text:#1D1B18; --muted:#6B665C; --line:#E7E3DA;
+  --accent:#6D4AFF; --accent-soft:#EFEBFF; --teal:#0E9F8A; --teal-soft:#E3F6F2;
+  --amber:#B7791F; --amber-soft:#FDF3E1;
+  --radius:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#111114;--card:#1A1A1F;--text:#ECEAE4;--muted:#9C978C;--line:#2B2A30;
+    --accent:#9D86FF;--accent-soft:#25203D;--teal:#3CC9B2;--teal-soft:#14302B;--amber:#E7B45A;--amber-soft:#33281A;
+    --shadow:none}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+sub,sup{font-size:.72em;line-height:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.logo{font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo:hover{text-decoration:none}
+.logo span{font-size:22px}
+.bar .sp{flex:1}
+.ig{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;color:#fff;font-weight:600;font-size:14px;
+  background:linear-gradient(45deg,#F58529,#DD2A7B 45%,#8134AF 75%,#515BD4);white-space:nowrap}
+.ig:hover{text-decoration:none;filter:brightness(1.07)}
+.ig svg{width:17px;height:17px}
+
+/* hero */
+.hero{padding:56px 0 30px;text-align:center}
+.tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:5px 12px;border-radius:999px}
+.hero h1{font-size:clamp(32px,6vw,50px);line-height:1.1;margin:18px 0 12px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:600px;margin:0 auto}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px;font-size:14px;color:var(--muted)}
+.meta span{background:var(--card);border:1px solid var(--line);padding:4px 12px;border-radius:999px}
+
+/* search + toc */
+.search{position:relative;margin:10px 0 18px}
+.search input{width:100%;font:inherit;padding:13px 16px 13px 44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:40px}
+.toc a{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font-size:15px;line-height:1.4;transition:border-color .15s,transform .15s}
+.toc a:hover{border-color:var(--accent);text-decoration:none;transform:translateY(-1px)}
+.toc b{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:14px}
+.empty{display:none;text-align:center;color:var(--muted);padding:20px}
+
+/* lab cards */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:28px clamp(18px,4vw,34px);margin-bottom:24px}
+.lab-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px}
+.num{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--teal))}
+.lab-head small{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lab h2{font-size:clamp(19px,3vw,23px);line-height:1.3;letter-spacing:-.01em}
+.lab h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.lab p{margin:6px 0}
+.goal{background:var(--teal-soft);border-left:4px solid var(--teal);padding:12px 16px;border-radius:0 10px 10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:14px;background:var(--bg);border:1px solid var(--line);padding:3px 10px;border-radius:8px}
+.exp{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+.exp summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:600;display:flex;gap:10px;align-items:center}
+.exp summary::-webkit-details-marker{display:none}
+.exp summary::before{content:"›";font-size:20px;line-height:1;color:var(--accent);transition:transform .15s}
+.exp[open] summary::before{transform:rotate(90deg)}
+.exp[open] summary{border-bottom:1px solid var(--line)}
+.exp .body{padding:12px 16px}
+.exp ol,.exp ul,.lab ul{padding-left:22px}
+.exp li,.lab li{margin:4px 0}
+.eq{font-weight:500;font-size:16px;background:var(--accent-soft);color:var(--text);padding:10px 14px;border-radius:10px;margin:10px 0;overflow-x:auto}
+.res{color:var(--teal);font-weight:600}
+.note{background:var(--amber-soft);border-left:4px solid var(--amber);padding:10px 14px;border-radius:0 10px 10px 0;font-size:15px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:center}
+th{background:var(--bg);font-weight:600}
+.tbl{overflow-x:auto}
+.hidden{display:none}
+
+/* general */
+.general{margin-top:40px}
+.general h2{font-size:24px;margin-bottom:10px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+
+footer{margin-top:50px;padding:34px 0 44px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:15px}
+footer .author{font-size:17px;color:var(--text);margin-bottom:12px}
+footer .src{margin-top:16px;font-size:13.5px;max-width:560px;margin-left:auto;margin-right:auto}
+.top{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;cursor:pointer;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s}
+.top.show{opacity:1;pointer-events:auto}
+@media (max-width:520px){.ig .t{display:none}.ig{padding:8px}.logo b{font-size:15px}}
+@media print{.bar,.search,.toc,.top,.ig{display:none!important}.lab{box-shadow:none;break-inside:avoid-page}.exp .body{display:block}details{display:block}}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap">
+  <a class="logo" href="#"><span>⚗️</span><b>Tibbiy kimyo · Lab</b></a>
+  <div class="sp"></div>
+  <a class="ig" href="https://www.instagram.com/hayitali1612/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+    <span class="t">@hayitali1612</span>
+  </a>
+</div></div>
+
+<main class="wrap">
+<header class="hero">
+  <span class="tag">Pedyatriya ishi · 60910300</span>
+  <h1>Tibbiy kimyo<br><em>laboratoriya ishlari</em></h1>
+  <p>Barcha 10 ta laboratoriya ishi bitta sahifada: maqsad, kerakli jihozlar, tajribalar ketma-ketligi va reaksiya tenglamalari.</p>
+  <div class="meta"><span>🧪 10 ta laboratoriya</span><span>⏱ har biri 2 soat</span><span>📱 telefonda qulay</span></div>
+</header>
+
+<div class="search">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="q" type="search" placeholder="Qidirish: masalan «biuret», «bufer», «Fe³⁺», «sovun»…" autocomplete="off">
+</div>
+<nav class="toc" id="toc"></nav>
+<p class="empty" id="empty">Hech narsa topilmadi 🤔</p>
+
+<!-- ================= 1 ================= -->
+<section class="lab" id="lab1">
+  <div class="lab-head"><div class="num">1</div><div><small>1-laboratoriya ishi</small>
+  <h2>Biogen s-, p- va d-elementlar ionlarining analitik reaksiyalari. Noorganogen elementlar ionlariga sifat reaksiyalari</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Talabalarni biogen va noorganogen elementlar kimyosi hamda sifat analizi asoslari bilan tanishtirish.</p>
+  <h3>Kerakli jihozlar va reaktivlar</h3>
+  <div class="chips"><span>stakan</span><span>shisha tayoqcha</span><span>voronka</span><span>filtr qog'oz</span><span>probirkalar</span><span>gaz gorelkasi</span><span>kolbalar</span><span>elektr isitgich</span><span>Ca²⁺, Cr³⁺, Fe³⁺, Fe²⁺, Mn²⁺, Co²⁺, Zn²⁺, Ba²⁺, Hg²⁺, Pb²⁺ tuzlari va ularga xos reagentlar</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>1-tajriba. Ca²⁺ ioniga reaksiya (Na₂C₂O₄)</summary><div class="body">
+    <p>5–6 tomchi CaCl₂ eritmasiga 5–6 tomchi Na₂C₂O₄ reaktivi qo'shiladi.</p>
+    <p class="eq">CaCl₂ + Na₂C₂O₄ → CaC₂O₄↓ + 2NaCl</p>
+    <p class="res">Natija: oq cho'kma hosil bo'ladi.</p></div></details>
+  <details class="exp"><summary>2-tajriba. Cr³⁺ ioniga reaksiya (NaOH)</summary><div class="body">
+    <p>5–6 tomchi CrCl₃ eritmasiga cho'kma hosil bo'lguncha NaOH reaktivi qo'shiladi.</p>
+    <p class="eq">CrCl₃ + 3NaOH → Cr(OH)₃↓ + 3NaCl</p></div></details>
+  <details class="exp"><summary>3-tajriba. Fe³⁺ ioniga reaksiya (NH₄CNS va K₄[Fe(CN)₆])</summary><div class="body">
+    <p><b>a)</b> 4–5 tomchi FeCl₃ eritmasiga 4–5 tomchi NH₄CNS qo'shiladi — <span class="res">qonga o'xshash qizil rang</span> hosil bo'ladi.</p>
+    <p class="eq">FeCl₃ + 3NH₄CNS → Fe(CNS)₃ + 3NH₄Cl</p>
+    <p><b>b)</b> 4–5 tomchi FeCl₃ eritmasiga 4–5 tomchi K₄[Fe(CN)₆] qo'shiladi — <span class="res">«berlin zangorisi»</span> hosil bo'ladi.</p>
+    <p class="eq">4FeCl₃ + 3K₄[Fe(CN)₆] → Fe₄[Fe(CN)₆]₃↓ + 12KCl</p></div></details>
+  <details class="exp"><summary>4-tajriba. Fe²⁺ ioniga reaksiya (K₃[Fe(CN)₆])</summary><div class="body">
+    <p>4–5 tomchi FeSO₄ eritmasiga 4–5 tomchi K₃[Fe(CN)₆] qo'shiladi.</p>
+    <p class="eq">3FeSO₄ + 2K₃[Fe(CN)₆] → Fe₃[Fe(CN)₆]₂↓ + 3K₂SO₄</p>
+    <p class="res">Natija: «turnbul ko'ki» hosil bo'ladi.</p></div></details>
+  <details class="exp"><summary>5-tajriba. Mn²⁺ ioniga reaksiya (NaOH)</summary><div class="body">
+    <p>4–5 tomchi Mn(NO₃)₂ eritmasiga 4–5 tomchi NaOH qo'shiladi.</p>
+    <p class="eq">Mn(NO₃)₂ + 2NaOH → Mn(OH)₂↓ + 2NaNO₃</p>
+    <p class="res">Natija: oq cho'kma hosil bo'ladi.</p></div></details>
+  <details class="exp"><summary>6-tajriba. Zn²⁺ ioniga reaksiya (K₄[Fe(CN)₆])</summary><div class="body">
+    <p>4–5 tomchi ZnCl₂ eritmasiga 4–5 tomchi K₄[Fe(CN)₆] qo'shiladi.</p>
+    <p class="eq">2ZnCl₂ + K₄[Fe(CN)₆] → Zn₂[Fe(CN)₆]↓ + 4KCl</p>
+    <p class="res">Natija: oq cho'kma hosil bo'ladi.</p></div></details>
+  <details class="exp"><summary>7-tajriba. Co²⁺ ioniga reaksiya (Na₂CO₃)</summary><div class="body">
+    <p>4–5 tomchi CoCl₂ eritmasiga 4–5 tomchi Na₂CO₃ qo'shiladi.</p>
+    <p class="eq">CoCl₂ + Na₂CO₃ → CoCO₃↓ + 2NaCl</p>
+    <p class="res">Natija: pushti rangli cho'kma hosil bo'ladi.</p></div></details>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="lab" id="lab2">
+  <div class="lab-head"><div class="num">2</div><div><small>2-laboratoriya ishi</small>
+  <h2>Bufer eritmalarni tayyorlash. Oz miqdorda HCl va NaOH qo'shilganda eritmalarning pH qiymatiga ta'siri</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Turli xil bufer eritmalarni tayyorlash va ularning bufer sig'imini aniqlash usullarini o'rganish.</p>
+  <h3>Kerakli jihozlar va reaktivlar</h3>
+  <div class="chips"><span>pH-metr</span><span>indikatorlar</span><span>o'lchov kolbalari</span><span>o'lchov stakanlari</span><span>gaz gorelkasi</span><span>sirka kislota (CH₃COOH)</span><span>natriy atsetat (CH₃COONa)</span></div>
+  <h3>Nazariy qism</h3>
+  <p>Ba'zi eritmalarga kuchli kislota yoki ishqor qo'shilsa yoki ular suyultirilsa, vodorod ionlari konsentratsiyasi ma'lum chegaragacha o'zgarmaydi. Bunday eritmalar <b>bufer eritmalar</b> deyiladi.</p>
+  <p>Bufer eritma <b>kuchsiz kislota + uning kuchli asos bilan hosil qilgan tuzi</b> yoki <b>kuchsiz asos + uning kuchli kislota bilan hosil qilgan tuzi</b> aralashmasidan iborat.</p>
+  <p><b>Bufer sig'imi</b> — bufer eritmaning pH ini bir birlikka o'zgartirish uchun zarur bo'lgan kuchli kislota yoki asosning gramm-ekvivalentlari soni. Kislota va tuz konsentratsiyasi qancha yuqori bo'lsa, bufer sig'imi shuncha katta.</p>
+  <p class="note">🩸 Bufer tizimlar qon va to'qimalarda vodorod ionlarining doimiy konsentratsiyasini saqlab turadi, tuproqda pH ning keskin o'zgarishiga yo'l qo'ymaydi.</p>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>Turli pH ga ega atsetatli bufer eritmalarni tayyorlash</summary><div class="body">
+    <ol>
+      <li>0,1 mol/l CH₃COOH va CH₃COONa eritmalaridan foydalaniladi.</li>
+      <li>5 ta bir xil probirkaga jadvaldagi hajmlarda kislota va tuz eritmalari solinadi.</li>
+      <li>Har biriga 3 tomchidan metil zarg'aldoq (metiloranj) qo'shib aralashtiriladi, rangi qayd etiladi.</li>
+      <li>pH ning nazariy qiymati Genderson–Gasselbax tenglamasi bo'yicha hisoblanadi:</li>
+    </ol>
+    <p class="eq">pH = pK<sub>kislota</sub> − lg (V<sub>kislota</sub> / V<sub>tuz</sub>) &nbsp;&nbsp; pK(CH₃COOH) = 4,74</p>
+    <p>Kislota va tuz konsentratsiyasi bir xil bo'lgani uchun konsentratsiya o'rniga hajmlarni qo'yish mumkin. Nisbiy xatolik:</p>
+    <p class="eq">Xatolik = (pH<sub>nazariy</sub> − pH<sub>tajribada</sub>) / pH<sub>nazariy</sub> · 100%</p>
+    <div class="tbl"><table>
+      <tr><th rowspan="2">№</th><th colspan="2">Bufer aralashma tarkibi, ml</th><th rowspan="2">pH nazariy</th><th rowspan="2">pH amaliy</th><th rowspan="2">Xatolik, %</th></tr>
+      <tr><th>CH₃COOH</th><th>CH₃COONa</th></tr>
+      <tr><td>1</td><td>10</td><td>10</td><td>4,74</td><td></td><td></td></tr>
+      <tr><td>2</td><td>15</td><td>5</td><td>4,26</td><td></td><td></td></tr>
+      <tr><td>3</td><td>12</td><td>8</td><td>4,56</td><td></td><td></td></tr>
+      <tr><td>4</td><td>8</td><td>12</td><td>4,92</td><td></td><td></td></tr>
+      <tr><td>5</td><td>5</td><td>15</td><td>5,22</td><td></td><td></td></tr>
+    </table></div>
+    <p class="note">«pH nazariy» ustuni yuqoridagi formula bo'yicha hisoblab qo'yildi (yordam uchun). «Amaliy» va «Xatolik» ustunlarini tajribada o'zingiz to'ldirasiz.</p>
+  </div></details>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="lab" id="lab3">
+  <div class="lab-head"><div class="num">3</div><div><small>3-laboratoriya ishi</small>
+  <h2>Alkalimetriya usuli. Oshqozon shirasidagi HCl ning miqdorini aniqlash</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Oshqozon shirasidagi xlorid kislotani aniqlash va uning miqdorini topish.</p>
+  <h3>Kerakli jihozlar va reaktivlar</h3>
+  <div class="chips"><span>oshqozon shirasi</span><span>0,5% HCl</span><span>0,5% NaOH</span><span>1% CuSO₄</span><span>lakmus qog'ozi</span><span>fenolftalein</span><span>dimetilaminoazobenzol</span><span>distillangan suv</span><span>fibrin</span><span>shtativli probirkalar</span><span>suv hammomi</span><span>termometr</span><span>spirt lampa</span><span>muzli stakan</span><span>50 ml kolbachalar</span><span>pipetka</span><span>byuretka</span><span>pintset, qaychi</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>a) Erkin va umumiy HCl miqdorini titrlash</summary><div class="body">
+    <ol>
+      <li>Kolbaga 1 ml oshqozon shirasi solinadi, fenolftalein va dimetilaminoazobenzol indikatorlari qo'shiladi.</li>
+      <li>Qizil rang sarg'ish rangga kirguncha 0,5% NaOH bilan titrlanadi → sarflangan NaOH bo'yicha <b>erkin HCl</b> miqdori topiladi.</li>
+      <li>Sarg'ish rang qizil rangga kirgandan so'ng titrlash davom ettiriladi → bu vaqtgacha sarflangan NaOH <b>umumiy HCl</b> miqdorini ko'rsatadi.</li>
+    </ol>
+    <p class="eq">HCl + NaOH → NaCl + H₂O</p></div></details>
+  <details class="exp"><summary>b) Oshqozon shirasining hazm qilish qobiliyatini aniqlash</summary><div class="body">
+    <ol>
+      <li>6 ta probirka nomerlanadi, har biriga bir xil miqdorda fibrin solinadi.</li>
+      <li>Oshqozon shirasi 3 qismga bo'linadi: 1-qismi qaynatiladi, 2-qismiga NaOH qo'shib kislota neytrallanadi, 3-qismi o'zgarmaydi.</li>
+    </ol>
+    <div class="tbl"><table>
+      <tr><th>Probirka</th><th>Nima solinadi</th><th>Sharoit</th></tr>
+      <tr><td>1</td><td>Oshqozon shirasi (o'zgarmagan)</td><td>37–38 °C suv hammomi</td></tr>
+      <tr><td>2</td><td>Qaynatilgan oshqozon shirasi</td><td>37–38 °C</td></tr>
+      <tr><td>3</td><td>Neytrallangan oshqozon shirasi</td><td>37–38 °C</td></tr>
+      <tr><td>4</td><td>0,5% HCl</td><td>37–38 °C</td></tr>
+      <tr><td>5</td><td>Distillangan suv</td><td>37–38 °C</td></tr>
+      <tr><td>6</td><td>Oshqozon shirasi (o'zgarmagan)</td><td>muzli stakan</td></tr>
+    </table></div>
+    <ol start="3">
+      <li>10 daqiqadan keyin barcha probirkalar olinib, vodoprovod suvida sovutiladi.</li>
+      <li>Biuret reaksiyasi o'tkaziladi: <b>oqsil</b> — zangori-binafsha, <b>peptonlar</b> — qizil-binafsha rang beradi.</li>
+      <li>Shu asosda qaysi probirkada fibrin hazm bo'lgani aniqlanadi.</li>
+    </ol></div></details>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="lab" id="lab4">
+  <div class="lab-head"><div class="num">4</div><div><small>4-laboratoriya ishi</small>
+  <h2>Kompleks birikmalarning hosil bo'lishini o'rganish. Suvning qattiqligini kompleksonometrik titrlash usuli bilan aniqlash</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Suvning qattiqligini standart usullar bilan aniqlash va suvni ion almashish usuli bilan yumshatishni o'rganish.</p>
+  <h3>Kerakli asbob va reaktivlar</h3>
+  <div class="chips"><span>0,1 N HCl standart eritmasi</span><span>metiloranj</span><span>erioxrom qora indikatori</span><span>ammoniyli bufer eritma</span><span>EDTA (trilon B) eritmasi</span><span>kationit KU-4</span><span>osh tuzi eritmasi</span><span>3 ta 50 ml konussimon kolba</span><span>kranli kolonka</span><span>turli suv namunalari</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>Vaqtinchalik (karbonatli) qattiqlikni aniqlash</summary><div class="body">
+    <ol>
+      <li>3 ta 50 ml konussimon kolbaga 20 ml dan vodoprovod suvi quyiladi.</li>
+      <li>Ustiga 1–2 tomchi metiloranj tomiziladi.</li>
+      <li>Rang sariqdan to'q sariq-qizg'ish rangga o'tguncha 0,1 N HCl bilan titrlanadi.</li>
+    </ol>
+    <p class="eq">Ca(HCO₃)₂ + 2HCl → CaCl₂ + 2CO₂↑ + 2H₂O</p>
+    <p>Vaqtinchalik qattiqlik:</p>
+    <p class="eq">Q<sub>vaqt</sub> = V<sub>HCl</sub> · N<sub>HCl</sub> · 1000 / 20 &nbsp; (mg-ekv/l)</p>
+    <div class="tbl"><table>
+      <tr><th>№</th><th>Qattiqlik turi</th><th>Suv hajmi, ml</th><th>Indikator</th><th>Sarflangan kislota, ml</th><th>Qattiqlik, mmol/l</th></tr>
+      <tr><td>1</td><td></td><td>20</td><td>metiloranj</td><td></td><td></td></tr>
+      <tr><td>2</td><td></td><td>20</td><td>metiloranj</td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td>20</td><td>metiloranj</td><td></td><td></td></tr>
+    </table></div></div></details>
+  <details class="exp"><summary>Suvni ion almashinish usuli bilan yumshatish</summary><div class="body">
+    <ol>
+      <li>Kolonka sifatida uzunligi 50–60 sm, diametri 2–3 sm, uchiga kran o'rnatilgan trubka (byuretka) ishlatiladi.</li>
+      <li>Kolonka KU-4 kationiti bilan 40–50 sm balandlikda to'ldiriladi.</li>
+      <li>Kationitni Na⁺ ionlariga to'yintirish uchun kolonkadan 600–700 ml 8–10% li osh tuzi eritmasi o'tkaziladi.</li>
+      <li>So'ng kationit 1–2 l distillangan suv bilan Cl⁻ ionlari to'liq yo'qolguncha yuviladi.</li>
+      <li>Yumshatiladigan 200–250 ml suv kran orqali bir xil tezlikda o'tkaziladi.</li>
+      <li>Dastlabki 50–100 ml suv tashlab yuboriladi, keyingisi kolbaga yig'iladi va umumiy qattiqligi yuqoridagi usulda aniqlanadi.</li>
+    </ol>
+    <p class="eq">2R–Na + Ca²⁺ → R₂Ca + 2Na⁺</p></div></details>
+</section>
+
+<!-- ================= 5 ================= -->
+<section class="lab" id="lab5">
+  <div class="lab-head"><div class="num">5</div><div><small>5-laboratoriya ishi</small>
+  <h2>Kolloid eritmalarning olinishi va kolloid eritmalarning xossalarini o'rganish</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Kolloid eritmalarni olish, tozalash va kimyoviy xossalariga oid tajribalarni o'rganish.</p>
+  <h3>Kerakli jihozlar va reaktivlar</h3>
+  <div class="chips"><span>100 ml o'lchov silindri</span><span>2 ta yassi tagli kolba</span><span>2% kanifol (etil spirtda)</span><span>oltingugurtning spirtdagi eritmasi</span><span>2% FeCl₃</span><span>0,05 N KI</span><span>0,05 N AgNO₃</span><span>Na₂S₂O₃ (kristall)</span><span>1 N SnCl₄</span><span>0,1 N HCl</span><span>1% NH₄Cl</span><span>5–10% NH₃ (suvli)</span><span>benzol, pista moyi</span><span>2% sovun (spirtda)</span><span>1N K₂SO₄, BaCl₂</span><span>1% tannin</span><span>1% jelatin zoli</span><span>yod eritmasi</span><span>kraxmal</span><span>Fe(OH)₃ zoli</span><span>kollodiy xaltacha / dializator</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>1-tajriba. Oltingugurt va kanifol gidrozollarining olinishi</summary><div class="body">
+    <p>Distillangan suvni chayqatib turib, unga oltingugurtning absolyut spirtdagi to'yingan eritmasi tomchilab quyiladi — <span class="res">sutdek oppoq, shaffof zol</span> olinadi.</p>
+    <p>100 ml distillangan suvni qattiq chayqatib turib, kanifolning spirtdagi 2% li eritmasidan tomchilab 5–10 ml qo'shiladi — <span class="res">sutdek oppoq, ancha barqaror zol</span> hosil bo'ladi.</p>
+    <p class="note">Bu — <b>erituvchini almashtirish</b> (kondensatsiya) usuli.</p></div></details>
+  <details class="exp"><summary>2-tajriba. Gidroliz yo'li bilan temir (III) gidroksid zolini olish</summary><div class="body">
+    <p>100 ml distillangan suv qaynaguncha isitiladi, qaynab turgan suvga 2% li FeCl₃ eritmasidan tomchilab 5–10 ml qo'shiladi. <span class="res">Tiniq qizil-qo'ng'ir</span> Fe(OH)₃ kolloid eritmasi hosil bo'ladi.</p>
+    <p class="eq">FeCl₃ + 3H₂O ⇄ Fe(OH)₃ + 3HCl</p>
+    <p>Agregatning sirtqi molekulalari HCl bilan reaksiyaga kirishadi:</p>
+    <p class="eq">Fe(OH)₃ + HCl → FeOCl + 2H₂O &nbsp;&nbsp; FeOCl ⇄ FeO⁺ + Cl⁻</p>
+    <p>Misella formulasi:</p>
+    <p class="eq">{ [m Fe(OH)₃] · n FeO⁺ · (n−x) Cl⁻ }<sup>x+</sup> · x Cl⁻</p>
+    <p style="font-size:14px;color:var(--muted)">[m Fe(OH)₃] — agregat (yadro); {…}<sup>x+</sup> — granula; butun ifoda — misella.</p></div></details>
+  <details class="exp"><summary>3-tajriba. Kumush yodid zolining olinishi</summary><div class="body">
+    <p><b>A.</b> 3 ta konussimon kolbaning har biriga 0,05 N KI eritmasidan 20 ml quyiladi. Qattiq chayqatib turib, birinchisiga 0,05 N AgNO₃ dan 16 ml, ikkinchisiga 18 ml, uchinchisiga 20 ml qo'shiladi.</p>
+    <p><b>B.</b> Tajriba takrorlanadi, ammo avval har bir kolbaga 20 ml dan AgNO₃, so'ng KI eritmasidan mos ravishda 16, 18 va 20 ml qo'shiladi.</p>
+    <p class="eq">AgNO₃ + KI → AgI↓ + KNO₃</p>
+    <p>AgNO₃ ortiqcha bo'lsa (musbat zol):</p>
+    <p class="eq">{ [m AgI] · n Ag⁺ · (n−x) NO₃⁻ }<sup>x+</sup> · x NO₃⁻</p>
+    <p>KI ortiqcha bo'lsa (manfiy zol):</p>
+    <p class="eq">{ [m AgI] · n I⁻ · (n−x) K⁺ }<sup>x−</sup> · x K⁺</p></div></details>
+  <details class="exp"><summary>4-tajriba. Jelatina zolini dializ qilish</summary><div class="body">
+    <p>Kollodiydan tayyorlangan xaltachaga 1% li jelatina eritmasi quyiladi, ozgina NaCl qo'shiladi va distillangan suvga botirib qo'yiladi.</p>
+    <p>2 soatdan keyin tashqi suvdan namuna olinib, Cl⁻ ioni bor-yo'qligi tekshiriladi; jelatina bor-yo'qligi 2% li tannin bilan sinaladi (tanin + jelatina o'ziga xos rang beradi). So'ng yarim soatdan keyin yana namuna olinadi va natijalar yozib boriladi.</p></div></details>
+  <details class="exp"><summary>5-tajriba. Kraxmal zolini dializ qilish</summary><div class="body">
+    <ol>
+      <li>Texnik tarozida 2 g kraxmal tortib olinadi, chinni kosachaga solinib, 5–10 ml suv bilan shisha tayoqcha yordamida aralashtiriladi.</li>
+      <li>Aralashma qaynab turgan 100 ml distillangan suvga tez quyiladi.</li>
+      <li>Tiniq kraxmal zoliga ozgina 1 N K₂SO₄ qo'shiladi va hammasi suvli dializatorga botirilgan kollodiy xaltachaga quyiladi.</li>
+      <li>Har yarim soatda dializatordagi suyuqlikdan namuna olinib, SO₄²⁻ ioni (BaCl₂ bilan) va kraxmal (yod bilan) bor-yo'qligi tekshiriladi.</li>
+    </ol></div></details>
+  <details class="exp"><summary>6-tajriba. Temir (III) gidroksid zolini dializ qilish</summary><div class="body">
+    <p>Fe(OH)₃ kolloid eritmasi dializatorga yoki kollodiy xaltachaga quyiladi va distillangan suvli idishga botiriladi. Har yarim soatda tashqi suyuqlikdan namuna olib, Cl⁻ ionlari (AgNO₃ bilan) tekshiriladi. Cl⁻ miqdorining kamayishi va xaltachadagi kolloid eritmaning o'zgarishi kuzatiladi.</p></div></details>
+</section>
+
+<!-- ================= 6 ================= -->
+<section class="lab" id="lab6">
+  <div class="lab-head"><div class="num">6</div><div><small>6-laboratoriya ishi</small>
+  <h2>Aldegid va ketonlarning oksidlanish reaksiyalari. Oksidlanishga CH₃COOH barqarorligi. Etil spirtning oksidlanishi</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Spirtlar va karbon kislotalarning kimyoviy xossalariga oid tajribalarni o'rganish.</p>
+  <h3>Kerakli jihozlar va reaktivlar</h3>
+  <div class="chips"><span>chinni chashka</span><span>natriy metall (kerosin ostida)</span><span>pinset, pichoq</span><span>filtrlar</span><span>fenolftalein</span><span>5% NaOH</span><span>CuSO₄</span><span>etil spirti (96% va absolyut)</span><span>etilenglikol</span><span>glitserin</span><span>suvsiz CuSO₄</span><span>xloroform</span><span>Ag₂O ning ammiakli eritmasi</span><span>10% NaOH</span><span>soat oynasi</span><span>suvsiz CH₃COONa</span><span>H₂SO₄ (1:1)</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>Natriy alkogolyatning olinishi va xossalari</summary><div class="body">
+    <p>3 ml spirtli chinni idishga kerosin va oksid qatlamdan filtr qog'oz bilan tozalangan bir don kattaligidagi natriy metali qo'shiladi. Natriy eriganida suv bilan suyultirib, bir tomchi fenolftalein qo'shiladi.</p>
+    <p class="eq">2C₂H₅OH + 2Na → 2C₂H₅ONa + H₂↑</p>
+    <p class="eq">C₂H₅ONa + H₂O → C₂H₅OH + NaOH</p>
+    <p class="res">Natija: muhit ishqoriy bo'lgani uchun eritma pushti-qizil rangga kiradi.</p>
+    <p class="note">⚠️ Natriy metali bilan faqat pinset yordamida, ehtiyotkorlik bilan ishlang.</p></div></details>
+  <details class="exp"><summary>Etil spirtida suvni aniqlash</summary><div class="body">
+    <p>Ikki probirkaga bir qoshiq suvsiz (oq) CuSO₄ solinadi. Biriga 10 tomchi 96% li etil spirti, ikkinchisiga mutlaq (absolyut) etil spirti qo'shiladi.</p>
+    <p class="eq">CuSO₄ (oq) + 5H₂O → CuSO₄·5H₂O (ko'k)</p>
+    <p class="res">Natija: 96% spirtli probirkada suv bo'lgani uchun CuSO₄ ko'karadi; absolyut spirtda rang o'zgarmaydi.</p></div></details>
+  <details class="exp"><summary>Xloroformdan chumoli kislotasini olish</summary><div class="body">
+    <p>Probirkaga 1 ml xloroform va 2 ml NaOH eritmasi solib, xloroform hidi yo'qolguncha va bir xil eritma olinmaguncha iliq suv hammomida qizdiriladi. Olingan eritmaning aldegid xususiyatlari (masalan, kumush ko'zgu reaksiyasi) tekshiriladi.</p>
+    <p class="eq">CHCl₃ + 4NaOH → HCOONa + 3NaCl + 2H₂O</p></div></details>
+  <details class="exp"><summary>Sirka kislotasini natriy atsetatdan ajratish</summary><div class="body">
+    <p>Soat oynasida natriy atsetat donasini bir tomchi sulfat kislota bilan namlang va hidi orqali nima hosil bo'lganini aniqlang.</p>
+    <p class="eq">2CH₃COONa + H₂SO₄ → 2CH₃COOH + Na₂SO₄</p>
+    <p class="res">Natija: sirka hidi seziladi.</p></div></details>
+</section>
+
+<!-- ================= 7 ================= -->
+<section class="lab" id="lab7">
+  <div class="lab-head"><div class="num">7</div><div><small>7-laboratoriya ishi</small>
+  <h2>Vino kislotada ikkita karboksil guruhi borligini isbotlash. Vino kislotada gidroksil guruhlarni borligini isbotlash</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Ko'p atomli karbon kislotalarga xos reaksiyalarni amalda bajarishni o'rganish.</p>
+  <h3>Kerakli asbob va reaktivlar</h3>
+  <div class="chips"><span>1% vino kislota</span><span>1% KOH</span><span>probirkali shtativlar</span><span>pipetkalar</span><span>tomizgichlar</span><span>5% sirka kislota</span><span>5% salitsil kislota (spirtda)</span><span>FeCl₃ eritmasi</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>Vino kislotada ikkita karboksil guruh borligini isbotlash</summary><div class="body">
+    <ol>
+      <li>Probirkaga 5–10 tomchi 1% li vino kislota eritmasi solinadi.</li>
+      <li>5–10 tomchi 1% li KOH tomizilib, uzoq aralashtiriladi.</li>
+      <li>Vaqt o'tishi bilan <span class="res">oq kristall cho'kma</span> — vino kislotaning kaliyli nordon tuzi hosil bo'ladi.</li>
+    </ol>
+    <p class="eq">HOOC–CH(OH)–CH(OH)–COOH + KOH → HOOC–CH(OH)–CH(OH)–COOK↓ + H₂O</p>
+    <p style="font-size:14px;color:var(--muted)">Ortiqcha KOH qo'shilsa, ikkinchi COOH ham neytrallanib, cho'kma eriydi — bu ikkita karboksil guruh borligini ko'rsatadi.</p></div></details>
+  <details class="exp"><summary>Sirka va salitsil kislotalarga sifat reaksiyalari</summary><div class="body">
+    <ol>
+      <li>Birinchi probirkaga 5% li sirka kislota, ikkinchisiga 5% li salitsil kislotaning spirtdagi eritmasi quyiladi.</li>
+      <li>Ikkalasiga 1 ml dan FeCl₃ qo'shib aralashtiriladi.</li>
+      <li>Birinchi probirka <span class="res">sariq</span>, ikkinchisi <span class="res">binafsha</span> rangga kiradi (fenol OH guruhi tufayli).</li>
+    </ol>
+    <p class="eq">3CH₃COOH + FeCl₃ → (CH₃COO)₃Fe + 3HCl</p></div></details>
+</section>
+
+<!-- ================= 8 ================= -->
+<section class="lab" id="lab8">
+  <div class="lab-head"><div class="num">8</div><div><small>8-laboratoriya ishi</small>
+  <h2>Glisinning ningidrin bilan reaksiyasi. Ksantoprotein, Fol va biuret reaksiyalari</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Aminokislotalar va oqsillarga xos reaksiyalarni amalda bajarishni o'rganish.</p>
+  <h3>Kerakli jihozlar va reaktivlar</h3>
+  <div class="chips"><span>1% tuxum oqsili</span><span>1% jelatina</span><span>qon zardobi</span><span>10% va 30% NaOH</span><span>1% CuSO₄</span><span>5% qo'rg'oshin atsetat</span><span>Fol reaktivi</span><span>25% HNO₃</span><span>2% gidroxinon</span><span>sulfit-karbonat eritmasi</span><span>ammoniy molibdat</span><span>0,1% glitsin</span><span>0,1% ningidrin</span><span>kazein kukuni</span><span>suv hammomi</span><span>pipetkalar, tomizgichlar</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>1-tajriba. Biuret reaksiyasi</summary><div class="body">
+    <p>Peptid bog'i (–CO–NH–) kuchli ishqoriy muhitda mis sulfat bilan <b>ko'k-binafsha yoki qizil-binafsha</b> rang beradi. Reaksiyani barcha oqsillar, peptonlar va kamida ikkita peptid bog'i bo'lgan peptidlar beradi. Rang to'qligi peptid zanjiri uzunligiga bog'liq.</p>
+    <ol>
+      <li>3 ta probirkaga mos ravishda 5–10 tomchi tuxum oqsili, qon oqsili va jelatina eritmasi solinadi.</li>
+      <li>Hammasiga 10 tomchidan 10% NaOH va 1 tomchidan 1% CuSO₄ qo'shib aralashtiriladi.</li>
+      <li class="res">Uchala probirkada qizil-binafsha yoki ko'k-binafsha rang hosil bo'ladi.</li>
+    </ol></div></details>
+  <details class="exp"><summary>2-tajriba. Fol reaksiyasi (oltingugurtli aminokislotalar)</summary><div class="body">
+    <p>Sistein va sistin ishqorda qizdirilganda S oson ajralib, Na₂S hosil qiladi; u qo'rg'oshin atsetat bilan qora PbS cho'kmasini beradi.</p>
+    <ol>
+      <li>3 ta probirkaga 1 ml tuxum oqsili, qon zardobi va 1 ml jelatina eritmasi quyiladi.</li>
+      <li>Har biriga 1 ml 30% NaOH qo'shib, 2–5 daqiqa qizdiriladi.</li>
+      <li>Sovutilgach 0,5 ml 5% qo'rg'oshin atsetat qo'shiladi.</li>
+      <li class="res">1- va 2-probirkada qora cho'kma hosil bo'ladi; jelatinada oltingugurtli aminokislotalar yo'qligi uchun cho'kma hosil bo'lmaydi.</li>
+    </ol>
+    <p class="eq">HS–CH₂–CH(NH₂)–COOH + 2NaOH → HO–CH₂–CH(NH₂)–COOH + Na₂S + H₂O</p>
+    <p class="eq">(CH₃COO)₂Pb + 2NaOH → Pb(ONa)₂ + 2CH₃COOH</p>
+    <p class="eq">Na₂S + Pb(ONa)₂ + 2H₂O → PbS↓ + 4NaOH</p></div></details>
+  <details class="exp"><summary>3-tajriba. Kazeinni gidrolizlash, oqsil va fosfat kislotani aniqlash</summary><div class="body">
+    <p>Kazein (fosfoprotein) ishqoriy muhitda oqsil va fosfat kislotaga parchalanadi. Oqsil — biuret reaksiyasi bilan, fosfat — molibden probasi bilan aniqlanadi.</p>
+    <p><b>A.</b></p>
+    <ol>
+      <li>100 mg quruq kazeinga 5 ml 10% NaOH qo'shib, 30 daqiqa vaqti-vaqti bilan chayqatgan holda qaynab turgan suv hammomida qoldiriladi.</li>
+      <li>Sovutilgach 10 tomchi gidrolizatga 5 tomchi NaOH va tomchilab 1% CuSO₄ qo'shiladi.</li>
+      <li class="res">Qizil-binafsha yoki ko'k-binafsha rang — kazeinda oqsil borligini ko'rsatadi.</li>
+    </ol>
+    <p><b>B.</b></p>
+    <ol>
+      <li>20 tomchi gidrolizatga 10 tomchi 25% HNO₃ va 10 tomchi ammoniy molibdat eritmasi qo'shib, 5 daqiqa qoldiriladi.</li>
+      <li>Cho'kma filtrlanadi, filtratga 10 tomchi 2% gidroxinon qo'shib, 5 daqiqa qoldiriladi.</li>
+      <li>So'ng 20 tomchi sulfit-karbonat eritmasi asta-sekin qo'shiladi.</li>
+      <li class="res">Eritmaning ko'k rangga bo'yalishi fosfat kislota borligini bildiradi (molibden ko'ki).</li>
+    </ol></div></details>
+  <details class="exp"><summary>4-tajriba. Aminokislotalarning ningidrin bilan reaksiyasi</summary><div class="body">
+    <p>Probirkaga 1 ml 0,1% glitsin solib, bir necha tomchi 0,1% ningidrin qo'shiladi va qaynaguncha qizdiriladi.</p>
+    <p class="res">Rang avval pushti, so'ng qizil va nihoyat ko'k-binafsha bo'ladi; biroz kutilsa rang kuchayadi.</p>
+    <p>α-aminokislota ningidrin ta'sirida oksidlanib NH₃, CO₂ va aldegidga parchalanadi; qaytarilgan ningidrin ammiak va ortiqcha ningidrin bilan kondensatlanib ko'k rangli birikma (Ruemann binafshasi) hosil qiladi.</p></div></details>
+  <details class="exp"><summary>5-tajriba. Oltingugurt saqlovchi aminokislotalarga xos reaksiya</summary><div class="body">
+    <p>1 ml 1% tuxum oqsiliga shuncha 30% NaOH va bir tomchi 5% qo'rg'oshin atsetat qo'shib qizdiriladi.</p>
+    <p class="res">Avval qo'ng'ir, so'ng qora PbS cho'kmasi hosil bo'ladi.</p>
+    <p class="eq">Na₂S + Pb(CH₃COO)₂ → PbS↓ + 2CH₃COONa</p></div></details>
+  <details class="exp"><summary>Ksantoprotein reaksiyasi (tirozin, oqsillar)</summary><div class="body">
+    <p>Mavzuda ko'rsatilgan, lekin qo'llanmada tartibi berilmagan. Umumiy tartib: 1 ml oqsil eritmasiga 5–6 tomchi konsentrlangan HNO₃ qo'shib ehtiyotlik bilan qizdiriladi — <span class="res">sariq rang</span> hosil bo'ladi; sovutib ammiak yoki NaOH qo'shilsa, rang <span class="res">to'q sariq</span>qa o'tadi (aromatik halqaning nitrolanishi).</p>
+    <p class="note">Bu tajriba tartibi umumiy darslik bo'yicha qo'shildi — o'qituvchingiz ko'rsatmasiga amal qiling.</p></div></details>
+</section>
+
+<!-- ================= 9 ================= -->
+<section class="lab" id="lab9">
+  <div class="lab-head"><div class="num">9</div><div><small>9-laboratoriya ishi</small>
+  <h2>D-glyukozadagi gidroksil guruhlarini aniqlash. Glyukozani mis gliseratining ishqoriy eritmasi — Gaynes reaktivi yordamida ochish</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Glyukozada aldegid guruhi va OH guruhlari borligini isbotlash.</p>
+  <h3>Kerakli jihozlar va reaktivlar</h3>
+  <div class="chips"><span>0,5% glyukoza</span><span>2 N NaOH</span><span>0,2 N CuSO₄</span><span>saxaroza eritmasi</span><span>Feling reaktivi</span><span>kumush oksidning ammiakli eritmasi</span><span>0,2 N AgNO₃</span><span>40% NaOH</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>Tajriba I. Glyukozada OH guruhlarini aniqlash</summary><div class="body">
+    <p>Probirkaga 1 tomchi glyukoza va 5 tomchi NaOH solinadi, so'ng 1 tomchi CuSO₄ qo'shib chayqatiladi. Avval hosil bo'lgan mavimsi Cu(OH)₂ cho'kmasi bir zumda eriydi.</p>
+    <p class="res">Natija: mis saxaratning shaffof, ko'k rangli eritmasi — bir nechta qo'shni OH guruh borligining isboti.</p></div></details>
+  <details class="exp"><summary>Tajriba II. Mis saxaratni qizdirish (aldegid guruhi)</summary><div class="body">
+    <p>Oldingi eritmaga 5–6 tomchi suv qo'shiladi (suyuqlik balandligi 10–15 mm). Probirka burchak ostida ushlanib, faqat yuqori qismi qizdiriladi (pastki qismi nazorat uchun).</p>
+    <p class="res">Ko'k eritma CuOH hosil bo'lishi tufayli sariq rangga, uzoqroq qizdirilsa qizil Cu₂O cho'kmasiga aylanadi.</p>
+    <p class="eq">2CuOH → Cu₂O↓ + H₂O</p></div></details>
+  <details class="exp"><summary>Tajriba III. Feling reaktivi bilan reaksiya</summary><div class="body">
+    <p>Probirkaga 3 tomchi glyukoza va 1 tomchi Feling reaktivi solinadi. Yuqori qismi muloyimlik bilan qizdiriladi.</p>
+    <p class="res">Qizdirilgan qism to'q sariq (CuOH), keyin qizil Cu₂O cho'kmasiga aylanadi.</p>
+    <p class="eq">R–CHO + 2Cu(OH)₂ → R–COOH + Cu₂O↓ + 2H₂O</p></div></details>
+  <details class="exp"><summary>Tajriba IV. Kumush ko'zgu reaksiyasi</summary><div class="body">
+    <p>Probirkaga 1 tomchi AgNO₃, 2 tomchi NaOH solinadi va Ag₂O cho'kmasi eriguncha tomchilab ammiak qo'shiladi. So'ng 1 tomchi glyukoza qo'shib, ozgina isitiladi.</p>
+    <p class="eq">R–CHO + 2[Ag(NH₃)₂]OH → R–COONH₄ + 2Ag↓ + 3NH₃ + H₂O</p>
+    <p class="res">Probirka devorlarida yorqin kumush ko'zgu qoplamasi hosil bo'ladi.</p></div></details>
+  <details class="exp"><summary>Tajriba V. Glyukozaning ishqor bilan qizdirilishi</summary><div class="body">
+    <p>4 tomchi glyukozaga 2 tomchi NaOH qo'shib, 2–3 daqiqa muloyim qaynatiladi.</p>
+    <p class="res">Eritma sarg'ayadi, keyin qora-jigarrang bo'ladi — monosaxaridlar ishqorda qizdirilganda qatronlanadi, parchalanadi va qisman oksidlanadi.</p></div></details>
+</section>
+
+<!-- ================= 10 ================= -->
+<section class="lab" id="lab10">
+  <div class="lab-head"><div class="num">10</div><div><small>10-laboratoriya ishi</small>
+  <h2>Sovun olish va xossalarini tekshirish. Sovundan erkin yog' kislotalarini ajratish. Yog' kislotalarining to'yinmaganligini isbotlash</h2></div></div>
+  <h3>Maqsad</h3>
+  <p class="goal">Sovunni laboratoriya sharoitida olish usulini va uning xossalarini o'rganish.</p>
+  <h3>Kerakli jihozlar va reaktivlar</h3>
+  <div class="chips"><span>o'simlik yoki hayvon yog'i</span><span>30% KOH (spirtli)</span><span>15% HCl</span><span>10% CaCl₂</span><span>distillangan suv</span><span>shisha nayli rezina tiqinli keng probirka</span><span>sinov naychalari</span><span>suv hammomi</span></div>
+  <h3>Ishni bajarish tartibi</h3>
+  <details class="exp" open><summary>1. Yog'larni sovunlash</summary><div class="body">
+    <ol>
+      <li>Keng probirkaga 1 sm³ o'simlik yog'i (yoki ~1 g hayvon yog'i) va 10 sm³ KOH ning spirtli eritmasi solinadi.</li>
+      <li>Probirka og'zi nayli tiqin bilan berkitilib, qaynoq suv hammomida 25–30 daqiqa qizdiriladi. <b>Mo'rili shkafda bajariladi!</b></li>
+      <li>Qizdirilgandan keyin 10 sm³ issiq suv quyiladi — yog' kislotalarining kaliy tuzlari (kaliyli sovun) eritmasi hosil bo'ladi.</li>
+    </ol>
+    <p class="eq">Triglitserid + 3KOH → C₃H₅(OH)₃ + 3R–COOK</p>
+    <p class="note">⚠️ Bu preparat bilan qo'l, yuz yuvish va maishiy maqsadlarda ishlatish qat'iyan man etiladi!</p></div></details>
+  <details class="exp"><summary>2. Erkin yog' kislotalarini ajratib olish</summary><div class="body">
+    <p>1-topshiriqda olingan eritmaning 3 sm³ iga, suyuqlik yuzasiga suzuvchi erkin yog' kislotalari ajralguncha, 15% HCl ehtiyotkorlik bilan qismlab qo'shiladi.</p>
+    <p class="eq">R–COOK + HCl → R–COOH↓ + KCl</p></div></details>
+  <details class="exp"><summary>3. Erimaydigan sovun hosil bo'lishi</summary><div class="body">
+    <p>1-topshiriqdagi eritmaning 2 sm³ iga 1 sm³ 10% CaCl₂ qo'shiladi. Yuqori karbon kislotalarning suvda erimaydigan kaltsiy tuzlari cho'kmaga tushadi.</p>
+    <p class="eq">2R–COOK + CaCl₂ → (R–COO)₂Ca↓ + 2KCl</p>
+    <p style="font-size:14px;color:var(--muted)">Shu sababli qattiq suvda sovun yaxshi ko'piklanmaydi.</p></div></details>
+  <details class="exp"><summary>4. Yog' kislotalarining to'yinmaganligini isbotlash</summary><div class="body">
+    <p>Mavzuda ko'rsatilgan, qo'llanmada tartibi berilmagan. Umumiy tartib: ajratib olingan yog' kislotalariga (yoki o'simlik yog'iga) bromli suv yoki suyultirilgan KMnO₄ tomchilab qo'shiladi — <span class="res">rangsizlanishi</span> qo'sh bog' (C=C) borligini ko'rsatadi.</p>
+    <p class="eq">–CH=CH– + Br₂ → –CHBr–CHBr–</p>
+    <p class="note">Bu tajriba tartibi umumiy darslik bo'yicha qo'shildi — o'qituvchingiz ko'rsatmasiga amal qiling.</p></div></details>
+</section>
+
+<!-- ================= common ================= -->
+<section class="general" id="umumiy">
+  <div class="lab">
+    <h2>📋 Har bir ish uchun umumiy qismlar</h2>
+    <h3>V. Olingan natijalar tahlili — ishning unumi</h3>
+    <p class="eq">W<sub>unum</sub> = W<sub>amaliy</sub> × 100% / W<sub>nazariy</sub></p>
+    <h3>VI. Xulosa</h3>
+    <p>Olingan natijalar bo'yicha aniqlangan ma'lumotlarning adabiyotlarda berilgan ma'lumotlar bilan mos kelishi bo'yicha solishtirish natijalariga ko'ra qisqa xulosa qilinadi.</p>
+    <h3>VII. Foydalanilgan adabiyotlar</h3>
+    <ol>
+      <li>Alimxodjayeva N.T., Tadjiyeva X.S., Ikramova Z.A., Suleymanova G.G. <i>Tibbiy kimyo.</i> Darslik, 1–2 qism. Toshkent, 2019.</li>
+      <li>Masharipov S.M., Tadjiyeva X.S. <i>Tibbiy kimyodan amaliy mashg'ulotlar.</i> O'quv qo'llanma. Toshkent, 2020.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p class="author">Sayt muallifi: <b>Hayitali</b></p>
+  <a class="ig" href="https://www.instagram.com/hayitali1612/" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+    <span>@hayitali1612</span>
+  </a>
+  <p class="src">Manba: Majidov S.A. «Tibbiy kimyo fanidan laboratoriya ishlari uchun uslubiy ko'rsatma». Guliston davlat universiteti, 2025. Sayt talabalar uchun qulaylik maqsadida tayyorlangan.</p>
+</div></footer>
+
+<button class="top" id="top" aria-label="Yuqoriga">↑</button>
+
+<script>
+const labs=[...document.querySelectorAll('section.lab')];
+const toc=document.getElementById('toc');
+labs.forEach((s,i)=>{
+  const a=document.createElement('a');a.href='#'+s.id;
+  a.innerHTML='<b>'+(i+1)+'</b><span>'+s.querySelector('h2').textContent+'</span>';
+  toc.appendChild(a);
+});
+const tocLinks=[...toc.children];
+const q=document.getElementById('q'),empty=document.getElementById('empty');
+const norm=t=>t.toLowerCase().replace(/⁺/g,'+').replace(/[⁻−]/g,'-').replace(/[ʻʼ‘’`']/g,"'").replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).replace(/[⁰¹²³⁴-⁹]/g,c=>({'⁰':0,'¹':1,'²':2,'³':3}[c]??String(c.charCodeAt(0)-8304)));
+const texts=labs.map(s=>norm(s.textContent));
+q.addEventListener('input',()=>{
+  const v=norm(q.value.trim());let n=0;
+  labs.forEach((s,i)=>{
+    const hit=!v||texts[i].includes(v);
+    s.classList.toggle('hidden',!hit);tocLinks[i].classList.toggle('hidden',!hit);
+    if(hit)n++;
+    if(v&&hit)s.querySelectorAll('details').forEach(d=>{d.open=norm(d.textContent).includes(v)});
+  });
+  empty.style.display=n?'none':'block';
+});
+const upBtn=document.getElementById('top');
+addEventListener('scroll',()=>upBtn.classList.toggle('show',scrollY>600),{passive:true});
+upBtn.onclick=()=>scrollTo({top:0});
+addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+</script>
+</body>
+</html>
